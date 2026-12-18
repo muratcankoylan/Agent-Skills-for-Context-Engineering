@@ -2,6 +2,15 @@
 
 This document provides the complete evaluation framework for measuring context compression quality, including probe types, scoring rubrics, and LLM judge configuration.
 
+## Contents
+
+- [Probe Types](#probe-types): recall, artifact, continuation, and decision probes
+- [Scoring Rubrics](#scoring-rubrics): accuracy, context awareness, artifact trail, completeness, continuity, instruction following
+- [LLM Judge Configuration](#llm-judge-configuration): system prompt, judge input format, judge output format
+- [Benchmark Results Reference](#benchmark-results-reference)
+- [Statistical Considerations](#statistical-considerations)
+- [Implementation Notes](#implementation-notes): probe generation, grading process, blinding
+
 ## Probe Types
 
 ### Recall Probes

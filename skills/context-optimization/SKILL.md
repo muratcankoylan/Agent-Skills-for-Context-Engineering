@@ -120,6 +120,21 @@ Track these metrics to validate optimization effectiveness:
 
 Iterate on strategies based on measured results. If an optimization technique does not measurably improve the target metric, remove it — optimization machinery itself consumes tokens and adds latency.
 
+### Optimization Loop
+
+Copy this checklist into the task notes and apply one technique per pass:
+
+```markdown
+- [ ] 1. Measure the current context: tokens per component (system prompt, tool definitions, retrieved documents, message history, tool outputs) and utilization of the window
+- [ ] 2. Pick the first action for the dominant component from the Optimization Decision Framework table
+- [ ] 3. Apply that one technique and record what changed
+- [ ] 4. Re-measure token use and task quality against the Performance Targets for that technique
+  - If tokens did not drop, or quality fell below target, revert the change and return to step 2 with the table's second action
+- [ ] 5. If the change touched the prompt prefix or tool order, re-check the cache hit rate
+  - If the hit rate fell, restore the previous prefix and return to step 3
+- [ ] 6. Keep the change and log the before and after numbers; return to step 1 when another component dominates
+```
+
 ## Examples
 
 **Example 1: Compaction Trigger**
@@ -203,6 +218,9 @@ This skill owns token-efficiency tactics and budget policy. Adjacent skills own 
 Internal reference:
 - [Optimization Techniques Reference](./references/optimization_techniques.md) - Read when: implementing a specific optimization technique and needing detailed code patterns, threshold tables, or integration examples beyond what the skill body provides
 
+Bundled script:
+- [compaction.py](./scripts/compaction.py) - Read when: implementing observation masking (`ObservationStore`), budget triggers (`ContextBudget`), or cache-stable prompt assembly (`design_stable_prompt`, `calculate_cache_metrics`). Run `python scripts/compaction.py` from this skill directory for a demo. Standard library only; `estimate_token_count` approximates from character count. For exact counts on OpenAI models, run `pip install tiktoken` and replace it as its docstring shows; for other providers, use their token-counting API.
+
 Related skills in this collection:
 - context-fundamentals - Read when: unfamiliar with context window mechanics, token counting, or attention distribution basics
 - context-degradation - Read when: diagnosing why agent performance has dropped and needing to identify which degradation pattern is occurring before selecting an optimization
@@ -218,6 +236,6 @@ External resources:
 ## Skill Metadata
 
 **Created**: 2025-12-20
-**Last Updated**: 2026-05-15
+**Last Updated**: 2026-12-18
 **Author**: Agent Skills for Context Engineering Contributors
-**Version**: 2.1.0
+**Version**: 2.1.1

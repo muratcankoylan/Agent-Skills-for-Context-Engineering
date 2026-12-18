@@ -4,7 +4,7 @@
 This is a generated view of canonical repository artifacts, not a second source of truth.
 
 - Schema: `1.0.0`
-- Source tree: `sha256:aeb3eae7f461c32f9587f1d989d847a3c282e1361399847fe5a9a47e20dd1d60`
+- Source tree: `sha256:9cfb794faf4d2f452d724f0364c1c38b972a4f19435cb153be90aaaae048e5ae`
 - Unresolved references: `0`
 
 | Artifact | Count |

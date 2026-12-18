@@ -191,6 +191,9 @@ Read this skill first to build the mental models; read the operational skill tha
 Internal reference:
 - [Context Components Reference](./references/context-components.md) - Read when: debugging a specific context component (system prompts, tool definitions, message history, tool outputs) or implementing chunking, observation masking, or budget allocation tables
 
+Bundled script:
+- [context_manager.py](./scripts/context_manager.py) - Read when: a concrete version of the anatomy above helps, such as per-component token accounting, priority-based assembly within a budget, or lazy reference loading; start from `build_agent_context`. Run `python scripts/context_manager.py` from this skill directory for a demo that prints a usage report. Standard library only; `estimate_token_count` is a character-ratio heuristic, so swap in the model's tokenizer before relying on its budgets.
+
 Related skills in this collection:
 - context-degradation - Read when: agent performance drops as conversations grow or context fills beyond 60% capacity
 - context-optimization - Read when: token costs are too high or compaction/compression strategies are needed
@@ -205,6 +208,6 @@ External resources:
 ## Skill Metadata
 
 **Created**: 2025-12-20
-**Last Updated**: 2026-05-15
+**Last Updated**: 2026-12-18
 **Author**: Agent Skills for Context Engineering Contributors
-**Version**: 2.2.0
+**Version**: 2.2.1
