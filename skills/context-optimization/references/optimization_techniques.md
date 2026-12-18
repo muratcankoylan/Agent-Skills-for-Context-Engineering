@@ -2,6 +2,18 @@
 
 This document provides detailed technical reference for context optimization techniques and strategies.
 
+## Contents
+
+- [Compaction Strategies](#compaction-strategies): summary-based compaction, token budget allocation, compaction thresholds
+- [Observation Masking Patterns](#observation-masking-patterns): selective masking, masking implementation
+- [KV-Cache Optimization](#kv-cache-optimization): prefix stability, cache-friendly design
+- [Context Partitioning Strategies](#context-partitioning-strategies): sub-agent isolation, partition planning
+- [Optimization Decision Framework](#optimization-decision-framework): when to optimize, what to apply, how to evaluate
+- [Common Pitfalls](#common-pitfalls)
+- [Monitoring and Alerting](#monitoring-and-alerting): key metrics, alert thresholds
+- [Integration Patterns](#integration-patterns): agent framework, memory systems
+- [Performance Benchmarks](#performance-benchmarks): compaction, masking, and cache performance
+
 ## Compaction Strategies
 
 ### Summary-Based Compaction

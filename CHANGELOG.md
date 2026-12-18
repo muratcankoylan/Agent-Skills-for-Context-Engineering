@@ -26,6 +26,13 @@ All notable changes to this project are documented here. Versions follow semanti
 
 - CI router dry-run cap raised from `--max-runs 120` to `--max-runs 126` (63 router prompts times two attempts); the 2 USD budget gate is unchanged.
 
+#### Skill authoring audit: context-compression, context-fundamentals, context-optimization (#145)
+
+- References sections link the bundled scripts with a read-when line, the demo command, and dependency notes: `compression_evaluator.py` and `tests/` (context-compression), `context_manager.py` (context-fundamentals), and `compaction.py` (context-optimization, with `pip install tiktoken` as the optional route to exact OpenAI token counts).
+- `## Contents` lists at the top of `evaluation-framework.md`, `context-components.md`, and `optimization_techniques.md`.
+- Copyable `- [ ]` checklists with go-back lines. Anchored iterative summarization in context-compression gains a probe step that returns to summarization when a probe fails; context-optimization gains an Optimization Loop built from its decision table, performance targets, and cache gotchas.
+- Skill versions 1.3.1, 2.2.1, and 2.1.1. Descriptions unchanged, so router benchmark prompts and the CI router dry-run cap are unaffected.
+
 #### long-horizon-prompting 1.1.0: handoff contracts and evidenced blocking review
 
 - `skills/long-horizon-prompting/SKILL.md`: new Handoff Contracts section covering per-worker output contracts with named, typed checks, degenerate-value rejection, gated handoffs, recall with acceptance criteria and a retry cap, and a rule that simulating a delegated role in the orchestrator's own turn does not count. The Verification Bottleneck gains a blocking rule (only an evidenced violation of a named check blocks the return) and reviser investment. Pre-launch evaluation now treats a single run as an anecdote. Also adds a CONTRACTS block to the skeleton example, a role-prompt-to-contract example, guidelines 15 to 18, and gotchas 11 to 14 (review slot machine, simulated delegation, strong auditor with weak reviser, single-run validation). Workflow is now nine steps, ending in a bounded red-team pass.

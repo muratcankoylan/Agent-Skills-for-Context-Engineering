@@ -139,11 +139,17 @@ This matters most when the agent cannot distinguish essential complexity (busine
 
 ### Implement Anchored Iterative Summarization Step by Step
 
-1. Define explicit summary sections matching the agent's domain (debugging, migration, feature development)
-2. On first compression trigger, summarize the truncated history into those sections
-3. On subsequent compressions, summarize only newly truncated content — do not re-summarize the existing summary
-4. Merge new information into existing sections rather than regenerating them, deduplicating by file path and decision identity
-5. Tag which information came from which compression cycle — this enables debugging when summaries drift
+Copy this checklist into the task notes and tick each step as it completes:
+
+```markdown
+- [ ] 1. Define explicit summary sections matching the agent's domain (debugging, migration, feature development)
+- [ ] 2. On first compression trigger, summarize the truncated history into those sections
+- [ ] 3. On subsequent compressions, summarize only newly truncated content; do not re-summarize the existing summary
+- [ ] 4. Merge new information into existing sections rather than regenerating them, deduplicating by file path and decision identity
+- [ ] 5. Tag which information came from which compression cycle; this enables debugging when summaries drift
+- [ ] 6. Before discarding the source turns, probe the merged summary with recall, artifact, continuation, and decision questions
+  - If any probe fails, keep the source turns, return to step 2 (step 3 on later cycles) for the span that lost the detail, then probe again
+```
 
 ### Select the Right Approach for the Session Profile
 
@@ -263,6 +269,10 @@ This skill connects to several others in the collection:
 Internal reference:
 - [Evaluation Framework Reference](./references/evaluation-framework.md) - Read when: building or calibrating a probe-based evaluation pipeline, or when needing scoring rubrics and LLM judge configuration for compression quality assessment
 
+Bundled script and tests:
+- [compression_evaluator.py](./scripts/compression_evaluator.py) - Read when: wiring probe generation, rubric scoring, or anchored iterative summarization into a harness; the module docstring lists the public API (`ProbeGenerator`, `CompressionEvaluator`, `StructuredSummarizer`, `evaluate_compression_quality`). Run `python scripts/compression_evaluator.py` from this skill directory for a demo. Standard library only; the LLM judge calls are stubs and token estimates are heuristic, so replace both before trusting scores.
+- [tests/](./tests/) - Run when: changing the evaluator's scoring heuristics, with `python -m unittest discover -s tests` from this skill directory.
+
 Related skills in this collection:
 - context-degradation - Read when: diagnosing why agent performance drops over long sessions, before applying compression as a mitigation
 - context-optimization - Read when: compression alone is insufficient and broader optimization strategies (pruning, caching, routing) are needed
@@ -278,6 +288,6 @@ External resources:
 ## Skill Metadata
 
 **Created**: 2025-12-22
-**Last Updated**: 2026-05-15
+**Last Updated**: 2026-12-18
 **Author**: Agent Skills for Context Engineering Contributors
-**Version**: 1.3.0
+**Version**: 1.3.1

@@ -2,6 +2,16 @@
 
 This document provides detailed technical reference for each context component in agent systems.
 
+## Contents
+
+- [System Prompt Engineering](#system-prompt-engineering): section structure, altitude calibration
+- [Tool Definition Specification](#tool-definition-specification): schema structure, description engineering
+- [Retrieved Document Management](#retrieved-document-management): identifier design, document chunking strategy
+- [Message History Management](#message-history-management): turn representation, summary injection pattern
+- [Tool Output Optimization](#tool-output-optimization): response formats, observation masking
+- [Context Budget Estimation](#context-budget-estimation): token counting approximation, context budget allocation
+- [Progressive Disclosure Implementation](#progressive-disclosure-implementation): skill activation pattern, reference loading pattern
+
 ## System Prompt Engineering
 
 ### Section Structure

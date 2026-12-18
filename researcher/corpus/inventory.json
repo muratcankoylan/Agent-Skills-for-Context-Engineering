@@ -2594,7 +2594,7 @@
           "path": "skills/compaction-control-profiling/SKILL.md"
         },
         {
-          "digest": "sha256:0af9be7b7f837997ab127fcecf1c8a62f1ae0116e0028e04f2b5b7ec72e84f15",
+          "digest": "sha256:edb7810c1ba0a023becd52e387f47bb6b4d7401664a8155ba6e77ff314104017",
           "id": "context-compression",
           "path": "skills/context-compression/SKILL.md"
         },
@@ -2604,12 +2604,12 @@
           "path": "skills/context-degradation/SKILL.md"
         },
         {
-          "digest": "sha256:03b56e1c40edc6314b1f204498c3ba40163a32e63bdbceaeba93513ccddcaba6",
+          "digest": "sha256:3468f0ea007429b8c7fb35fa34ad743608f45476089820af6ed2510053aec93e",
           "id": "context-fundamentals",
           "path": "skills/context-fundamentals/SKILL.md"
         },
         {
-          "digest": "sha256:f89cb27df4f6f517ff915c0489975eae79a26ca8649febda495b2be62d383341",
+          "digest": "sha256:998f4cb570926681371edc8b81ffb689ab566c8047c4391c78e3a7403ab1947d",
           "id": "context-optimization",
           "path": "skills/context-optimization/SKILL.md"
         },
@@ -3398,12 +3398,12 @@
     ]
   },
   "repository_revision": {
-    "digest": "sha256:aeb3eae7f461c32f9587f1d989d847a3c282e1361399847fe5a9a47e20dd1d60",
+    "digest": "sha256:9cfb794faf4d2f452d724f0364c1c38b972a4f19435cb153be90aaaae048e5ae",
     "git_commit_excluded_to_avoid_self_reference": true,
     "kind": "canonical_source_tree"
   },
   "schema_version": "1.0.0",
-  "source_tree_digest": "sha256:aeb3eae7f461c32f9587f1d989d847a3c282e1361399847fe5a9a47e20dd1d60",
+  "source_tree_digest": "sha256:9cfb794faf4d2f452d724f0364c1c38b972a4f19435cb153be90aaaae048e5ae",
   "sources": [
     {
       "digest": "sha256:c7e1b683a02d425fe3fc05fb3ab1b0d4a7ee81d4349647d7aacd7110f7c83060",
@@ -3976,9 +3976,9 @@
       "size_bytes": 26356
     },
     {
-      "digest": "sha256:0af9be7b7f837997ab127fcecf1c8a62f1ae0116e0028e04f2b5b7ec72e84f15",
+      "digest": "sha256:edb7810c1ba0a023becd52e387f47bb6b4d7401664a8155ba6e77ff314104017",
       "path": "skills/context-compression/SKILL.md",
-      "size_bytes": 18798
+      "size_bytes": 19887
     },
     {
       "digest": "sha256:4e1896f641ddc99cc9cb14322606c6133b9fd520c84d3af0541e64f553c7f928",
@@ -3986,14 +3986,14 @@
       "size_bytes": 19180
     },
     {
-      "digest": "sha256:03b56e1c40edc6314b1f204498c3ba40163a32e63bdbceaeba93513ccddcaba6",
+      "digest": "sha256:3468f0ea007429b8c7fb35fa34ad743608f45476089820af6ed2510053aec93e",
       "path": "skills/context-fundamentals/SKILL.md",
-      "size_bytes": 17013
+      "size_bytes": 17532
     },
     {
-      "digest": "sha256:f89cb27df4f6f517ff915c0489975eae79a26ca8649febda495b2be62d383341",
+      "digest": "sha256:998f4cb570926681371edc8b81ffb689ab566c8047c4391c78e3a7403ab1947d",
       "path": "skills/context-optimization/SKILL.md",
-      "size_bytes": 16305
+      "size_bytes": 17818
     },
     {
       "digest": "sha256:e87dcb36c7a6521b1f8a006cae0aa34d7f374081f317cbf8feff0b3dd730edc1",
