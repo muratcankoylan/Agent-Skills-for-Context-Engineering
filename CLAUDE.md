@@ -16,7 +16,8 @@ Context engineering is the discipline of curating everything that enters a model
 - `researcher/` - File-based research-to-skill operating system: rubrics, mechanism registry, claim provenance, corpus index, run state machine, adversarial benchmarks, continuous loop, launchd service definitions
 - `template/SKILL.md` - Canonical skill template (use when creating new skills)
 - `SKILL.md` (root) - Collection-level metadata and skill map
-- `.claude-plugin/marketplace.json` - Claude Code marketplace manifest (single bundled plugin, v2.6.0)
+- `.claude-plugin/marketplace.json` - Claude Code marketplace manifest (single bundled plugin, v2.6.0); the plugin entry lists the skills and sets `strict: true`
+- `.claude-plugin/plugin.json` - Claude Code plugin manifest (identity fields only, no component lists, v2.6.0); without it Claude Code namespaces skills by the install directory instead of `context-engineering`
 - `.plugin/plugin.json` - Open Plugins format manifest (v2.6.0)
 
 ## Build & Test Commands
@@ -98,7 +99,7 @@ When creating or editing skills:
 8. **Explicit boundaries**: every `When to Activate` section needs positive triggers plus a `Do not activate` block routing adjacent work to the right skill
 9. **Include a Gotchas section**: experience-derived failure modes are the highest-signal content in any skill
 10. **Update root README.md** when adding new skills
-11. **Update marketplace/plugin manifests** when adding skills (`.claude-plugin/marketplace.json`, `.plugin/plugin.json`)
+11. **Update marketplace/plugin manifests** when adding skills (`.claude-plugin/marketplace.json`, `.plugin/plugin.json`); bump the version in `.claude-plugin/plugin.json` on release
 12. **Update the corpus index** (`researcher/corpus/index.json`) to map the new skill to activation scenarios, mechanism IDs, and claim IDs
 13. **Update mechanisms and claims**: add registry entries for reusable behavior changes and `claim-*` provenance for numeric, benchmark, volatile, or vendor-performance claims
 14. **Run `validate_platform_compat.py --require-reference-validator`, `validate_repo.py --strict`, `skill_health.py --strict --no-history`, `check_activation_cases.py`, and `run_benchmarks.py`** before committing skill changes

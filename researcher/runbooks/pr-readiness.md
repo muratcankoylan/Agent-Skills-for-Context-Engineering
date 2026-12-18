@@ -31,6 +31,7 @@ If publishing a new skill, update:
 - [ ] `README.md`
 - [ ] root `SKILL.md`
 - [ ] `.claude-plugin/marketplace.json`
+- [ ] `.claude-plugin/plugin.json` when the version changes
 - [ ] `.plugin/plugin.json` when description or version needs to reflect the new scope
 - [ ] `CLAUDE.md` and `CONTRIBUTING.md` if authoring or packaging rules changed
 

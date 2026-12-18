@@ -27,6 +27,7 @@ def copy_fixture(source: Path, target: Path) -> None:
     target.mkdir(parents=True, exist_ok=True)
     for relative in [
         ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
         ".plugin/plugin.json",
         "SKILL.md",
         "README.md",
@@ -264,6 +265,15 @@ class RepositoryInventoryTests(unittest.TestCase):
         temporary, root = self.fixture()
         self.addCleanup(temporary.cleanup)
         path = root / ".plugin/plugin.json"
+        value = json.loads(path.read_text(encoding="utf-8"))
+        value["version"] = "999.0.0"
+        path.write_text(json.dumps(value), encoding="utf-8")
+        self.assertIn("PLUGIN_VERSION_MISMATCH", finding_codes(root))
+
+    def test_claude_plugin_version_mismatch_is_reported(self) -> None:
+        temporary, root = self.fixture()
+        self.addCleanup(temporary.cleanup)
+        path = root / ".claude-plugin/plugin.json"
         value = json.loads(path.read_text(encoding="utf-8"))
         value["version"] = "999.0.0"
         path.write_text(json.dumps(value), encoding="utf-8")

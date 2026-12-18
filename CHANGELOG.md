@@ -41,6 +41,13 @@ All notable changes to this project are documented here. Versions follow semanti
 - README and root SKILL.md summaries mention per-worker handoff contracts.
 - Regenerated `researcher/corpus/inventory.json`, `researcher/generated/corpus-summary.md`, and schema evidence under `researcher/schemas/generated/`.
 
+### Fixed
+
+- Claude Code skill namespace (#114): installed skills were namespaced by the install directory, a commit SHA such as `9f062cad10b9:context-fundamentals`, because Claude Code only reads a plugin manifest from `.claude-plugin/plugin.json`. Added that manifest with identity fields only (name `context-engineering`, version 2.6.0, description, author, repository, license), so skills resolve as `context-engineering:context-fundamentals` and the installed version shows 2.6.0. `.plugin/plugin.json` stays in place for Open Plugins hosts.
+- The marketplace plugin entry now sets `strict: true`. With `strict: false` and a plugin manifest present, Claude Code 2.1.236 refuses to load the plugin ("conflicting manifests"), so moving the Open Plugins manifest as suggested in the issue would have broken installs. Skills are still listed only in the marketplace entry.
+- `validate_repo.py --strict` now checks `.claude-plugin/plugin.json`: same name as the marketplace plugin (error), same version as marketplace metadata (warning), no component lists (error), and no `strict: false` marketplace entry alongside it (error). The inventory tracks the manifest's version with the other version surfaces.
+- Regenerated `researcher/corpus/inventory.json`, `researcher/generated/corpus-summary.md`, and schema evidence under `researcher/schemas/generated/`.
+
 ## [2.6.0] - 2026-10-01
 
 ### Added
