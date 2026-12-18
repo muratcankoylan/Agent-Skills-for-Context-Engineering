@@ -119,7 +119,7 @@ Option B - Direct install via command:
 /plugin install context-engineering@context-engineering-marketplace
 ```
 
-This installs all published skills in a single plugin. Skills are activated automatically based on your task context.
+This installs all published skills in a single plugin. Skills are activated automatically based on your task context. Installed skills are namespaced by the plugin name, for example `context-engineering:context-fundamentals`.
 
 ### Skill Activation Scenarios
 

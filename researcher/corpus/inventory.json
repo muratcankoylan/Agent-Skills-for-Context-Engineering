@@ -1327,12 +1327,17 @@
       ]
     },
     "manifests": {
-      "count": 3,
+      "count": 4,
       "owner": "publication manifests",
       "records": [
         {
           "id": "claude-marketplace",
           "path": ".claude-plugin/marketplace.json",
+          "version": "2.6.0"
+        },
+        {
+          "id": "claude-plugin",
+          "path": ".claude-plugin/plugin.json",
           "version": "2.6.0"
         },
         {
@@ -1394,6 +1399,7 @@
         ]
       },
       "versions": {
+        "claude_plugin": "2.6.0",
         "collection_skill": "2.6.0",
         "marketplace": "2.6.0",
         "open_plugin": "2.6.0"
@@ -2695,7 +2701,7 @@
           "path": "researcher/scripts/validate_governance.py"
         },
         {
-          "digest": "sha256:5ea42cd39cf030d35c44075e76b1be615bd1c6b717e67ff3a7e161e518876388",
+          "digest": "sha256:3ec1bd106ca4c8e33931e535df6eb942a27658a3b10caf6f72e2e7ef3ad9db31",
           "id": "repository-inventory",
           "owns": [
             "identifier uniqueness",
@@ -2737,7 +2743,7 @@
           "path": "researcher/scripts/validate_platform_compat.py"
         },
         {
-          "digest": "sha256:578c88644d0839ba8e9846108f48c6e36d56e1bbda4b733d760cc2865834bdb7",
+          "digest": "sha256:15197a746a05f457128c70a81274e3a9d216fdcb7e28548760ee7269bf9fe0fa",
           "id": "repository-structure",
           "owns": [
             "content invariants",
@@ -2829,6 +2835,7 @@
       ]
     },
     "plugin_versions": {
+      "claude_plugin": "2.6.0",
       "collection_skill": "2.6.0",
       "marketplace": "2.6.0",
       "open_plugin": "2.6.0"
@@ -3398,17 +3405,22 @@
     ]
   },
   "repository_revision": {
-    "digest": "sha256:aeb3eae7f461c32f9587f1d989d847a3c282e1361399847fe5a9a47e20dd1d60",
+    "digest": "sha256:8930353e0eaef41ce9391b69b1f7aca58091177864e07fb7e6bb1c1b24110521",
     "git_commit_excluded_to_avoid_self_reference": true,
     "kind": "canonical_source_tree"
   },
   "schema_version": "1.0.0",
-  "source_tree_digest": "sha256:aeb3eae7f461c32f9587f1d989d847a3c282e1361399847fe5a9a47e20dd1d60",
+  "source_tree_digest": "sha256:8930353e0eaef41ce9391b69b1f7aca58091177864e07fb7e6bb1c1b24110521",
   "sources": [
     {
-      "digest": "sha256:c7e1b683a02d425fe3fc05fb3ab1b0d4a7ee81d4349647d7aacd7110f7c83060",
+      "digest": "sha256:31fdff76381f05fb96994c09059d5d15cfaca3274af220cfc4b92482f9841fe4",
       "path": ".claude-plugin/marketplace.json",
-      "size_bytes": 2231
+      "size_bytes": 2230
+    },
+    {
+      "digest": "sha256:7307b4353339746f2074e4edc1c9adccf7b9d24cb977988800985389a7886903",
+      "path": ".claude-plugin/plugin.json",
+      "size_bytes": 1124
     },
     {
       "digest": "sha256:1f8a6ad42916a2f7183794e15dc73ac4eb1a7010e5580e328d0e5bf1726ca190",
@@ -3891,9 +3903,9 @@
       "size_bytes": 54898
     },
     {
-      "digest": "sha256:5ea42cd39cf030d35c44075e76b1be615bd1c6b717e67ff3a7e161e518876388",
+      "digest": "sha256:3ec1bd106ca4c8e33931e535df6eb942a27658a3b10caf6f72e2e7ef3ad9db31",
       "path": "researcher/scripts/build_inventory.py",
-      "size_bytes": 56436
+      "size_bytes": 56841
     },
     {
       "digest": "sha256:91d32d5ebcdbaf8d5a417ed29f43ace7ce126bf427ef6c64176b67612d24987b",
@@ -3951,9 +3963,9 @@
       "size_bytes": 8654
     },
     {
-      "digest": "sha256:578c88644d0839ba8e9846108f48c6e36d56e1bbda4b733d760cc2865834bdb7",
+      "digest": "sha256:15197a746a05f457128c70a81274e3a9d216fdcb7e28548760ee7269bf9fe0fa",
       "path": "researcher/scripts/validate_repo.py",
-      "size_bytes": 33210
+      "size_bytes": 35806
     },
     {
       "digest": "sha256:ba09b1c3ff4ad79de01c5d2bb308edbdc9658ba07114d1e3e0165b0bddb0e65a",
@@ -4074,7 +4086,7 @@
       "path": "researcher/scripts/validate_governance.py"
     },
     {
-      "digest": "sha256:5ea42cd39cf030d35c44075e76b1be615bd1c6b717e67ff3a7e161e518876388",
+      "digest": "sha256:3ec1bd106ca4c8e33931e535df6eb942a27658a3b10caf6f72e2e7ef3ad9db31",
       "id": "repository-inventory",
       "owns": [
         "identifier uniqueness",
@@ -4116,7 +4128,7 @@
       "path": "researcher/scripts/validate_platform_compat.py"
     },
     {
-      "digest": "sha256:578c88644d0839ba8e9846108f48c6e36d56e1bbda4b733d760cc2865834bdb7",
+      "digest": "sha256:15197a746a05f457128c70a81274e3a9d216fdcb7e28548760ee7269bf9fe0fa",
       "id": "repository-structure",
       "owns": [
         "content invariants",

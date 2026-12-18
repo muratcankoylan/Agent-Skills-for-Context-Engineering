@@ -861,9 +861,11 @@ class InventoryBuilder:
 
     def build_manifests(self) -> dict[str, Any]:
         marketplace_path = self.root / ".claude-plugin" / "marketplace.json"
+        claude_plugin_path = self.root / ".claude-plugin" / "plugin.json"
         plugin_path = self.root / ".plugin" / "plugin.json"
         root_skill_path = self.root / "SKILL.md"
         marketplace = self.load_json(marketplace_path)
+        claude_plugin = self.load_json(claude_plugin_path)
         plugin = self.load_json(plugin_path)
         root_skill_digest, _ = self.add_source(root_skill_path)
         root_version: str | None = None
@@ -888,9 +890,11 @@ class InventoryBuilder:
                 raw_paths = plugins[0].get("skills", [])
                 if isinstance(raw_paths, list):
                     marketplace_skills = sorted(Path(value).name for value in raw_paths if isinstance(value, str))
+        claude_plugin_version = claude_plugin.get("version") if isinstance(claude_plugin, dict) else None
         plugin_version = plugin.get("version") if isinstance(plugin, dict) else None
         versions = {
             "marketplace": marketplace_version,
+            "claude_plugin": claude_plugin_version,
             "open_plugin": plugin_version,
             "collection_skill": root_version,
         }
@@ -905,6 +909,7 @@ class InventoryBuilder:
             )
         records = [
             {"id": "claude-marketplace", "path": self.relative(marketplace_path), "version": marketplace_version},
+            {"id": "claude-plugin", "path": self.relative(claude_plugin_path), "version": claude_plugin_version},
             {"id": "open-plugin", "path": self.relative(plugin_path), "version": plugin_version},
             {
                 "id": "collection-skill",

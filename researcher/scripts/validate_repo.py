@@ -18,6 +18,20 @@ from typing import Any
 from skill_frontmatter import parse_frontmatter as parse_skill_frontmatter
 
 
+# Component fields of a Claude Code plugin manifest. The bundled plugin declares
+# its skills in the marketplace entry, so .claude-plugin/plugin.json carries
+# identity fields only.
+CLAUDE_PLUGIN_COMPONENT_KEYS = (
+    "skills",
+    "commands",
+    "agents",
+    "hooks",
+    "mcpServers",
+    "lspServers",
+    "outputStyles",
+)
+
+
 REQUIRED_RESEARCHER_FILES = [
     "README.md",
     "source-registry.md",
@@ -229,7 +243,52 @@ class Validator:
                 f"plugin name {plugin_name!r} differs from marketplace plugin {marketplace_plugin_name!r}",
             )
         self.validate_open_plugin_manifest(plugin_path, plugin, skill_names)
+        self.validate_claude_plugin_manifest(marketplace_path, plugin_entry, marketplace_version)
         self.validate_documented_plugin_commands({marketplace_plugin_name})
+
+    def validate_claude_plugin_manifest(
+        self,
+        marketplace_path: Path,
+        plugin_entry: dict[str, Any],
+        marketplace_version: str,
+    ) -> None:
+        """Check the manifest Claude Code uses to name the installed plugin.
+
+        Without `.claude-plugin/plugin.json`, Claude Code namespaces every skill by
+        the install directory (the release version or a commit SHA) instead of the
+        plugin name. With the manifest present, a `strict: false` marketplace entry
+        makes the plugin fail to load with a conflicting-manifests error, and
+        component lists in both files would be merged by the host.
+        """
+        claude_plugin_path = self.root / ".claude-plugin" / "plugin.json"
+        claude_plugin = self.load_json(claude_plugin_path)
+        if not isinstance(claude_plugin, dict):
+            return
+        claude_plugin_name = str(claude_plugin.get("name", ""))
+        marketplace_plugin_name = str(plugin_entry.get("name", ""))
+        if claude_plugin_name != marketplace_plugin_name:
+            self.error(
+                claude_plugin_path,
+                f"plugin name {claude_plugin_name!r} differs from marketplace plugin {marketplace_plugin_name!r}",
+            )
+        claude_plugin_version = str(claude_plugin.get("version", ""))
+        if claude_plugin_version != marketplace_version:
+            self.warn(
+                claude_plugin_path,
+                f"plugin version {claude_plugin_version} differs from marketplace metadata {marketplace_version}",
+            )
+        if plugin_entry.get("strict") is False:
+            self.error(
+                marketplace_path,
+                "plugin entry must not set strict: false while .claude-plugin/plugin.json exists; "
+                "Claude Code refuses to load the plugin with conflicting manifests",
+            )
+        component_keys = sorted(key for key in CLAUDE_PLUGIN_COMPONENT_KEYS if key in claude_plugin)
+        if component_keys:
+            self.error(
+                claude_plugin_path,
+                f"declare components in .claude-plugin/marketplace.json only, found: {component_keys}",
+            )
 
     def validate_open_plugin_manifest(
         self,
