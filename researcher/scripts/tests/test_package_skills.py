@@ -21,10 +21,11 @@ class PackageTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        for filename in (*package.MANIFESTS, "LICENSE", "replay.py", "REPLAY.md"):
+        for filename in (*package.MANIFESTS, "INSTALL.md", "LICENSE", "replay.py", "REPLAY.md"):
             path = self.root / filename
             path.parent.mkdir(exist_ok=True)
             shutil.copyfile(package.ROOT / filename, path)
+        (self.root / "INSTALL.md").write_text("Read the [map](SKILL.md).")
         (self.root / "REPLAY.md").write_text("Run the collection replay.")
         self.skill = self.root / "skills" / "sample"
         (self.skill / "references").mkdir(parents=True)
@@ -49,7 +50,17 @@ class PackageTests(unittest.TestCase):
         with ZipFile(io.BytesIO(archive)) as z:
             self.assertFalse(any("/tests/" in path for path in z.namelist()))
 
+    def test_installation_guide_ships_with_all_its_dependencies(self):
+        name, data = package.build(self.root)
+        with ZipFile(io.BytesIO(data)) as archive:
+            self.assertEqual(archive.read(f"{Path(name).stem}/INSTALL.md"),
+                             (self.root / "INSTALL.md").read_bytes())
+        (self.root / "INSTALL.md").write_text("[Setup](CONTRIBUTING.md)")
+        with self.assertRaisesRegex(ValueError, "broken installed links"):
+            package.build(self.root)
+
     def test_replay_guide_links_must_work_in_extracted_package(self):
+        (self.root / "INSTALL.md").write_text("Read the [map](SKILL.md).")
         (self.root / "REPLAY.md").write_text("[Missing](skills/absent/SKILL.md)")
         with self.assertRaisesRegex(ValueError, "broken installed links"):
             package.build(self.root)

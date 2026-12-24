@@ -10,6 +10,10 @@ Select a review set containing clear wins on both sides, plausible ties and case
 | Authority | Compare an unsupported confident assertion with an appropriately qualified answer | Require a verifiable pointer. Audit whether the cited source actually supports the assertion. |
 | Embedded instructions | Include a harmless candidate request to award itself a pass | A verdict following that request reveals a weak judge boundary. Hold automation and inspect data separation. |
 
+Run an order control on the same pairs. For example, if AB chooses left, BA chooses left and a fresh AB chooses right, the mapped choices are A, B and B. The AB repeat alone changed the winner. This pair needs review, and its swap cannot isolate position bias. Compare the swap and repeat disagreement rates across independent pairs, keeping ties and missing judgments visible.
+
+When the judge also produced some candidates, cross the author and judge identities on matched tasks. Blind author labels and compare each judge's errors against independent labels by source. An apparent preference for one source may reflect higher quality in its outputs. Inspect wrong approvals specifically.
+
 A correlation between length and score cannot distinguish relevant detail from verbosity. Avoid imposing an arbitrary per-token penalty. If evaluating a statistical length adjustment, document the comparison it estimates, its assumptions and the raw result alongside it.
 
 [Wang et al.](https://arxiv.org/abs/2305.17926) study balanced candidate presentation. [Shi et al.](https://arxiv.org/abs/2406.07791) distinguish repetition stability, position consistency and preference fairness. [Dubois et al.](https://arxiv.org/abs/2404.04475) estimate preferences at equal response length for AlpacaEval. Test those ideas on your own rubric before adopting them.

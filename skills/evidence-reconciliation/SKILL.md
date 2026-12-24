@@ -3,30 +3,31 @@ name: evidence-reconciliation
 description: "Resolve conflicting agent reports, documents or tool results. Trace claims to independent observations, check scope and revisions, and identify what the evidence leaves unresolved."
 ---
 
-# Reconcile conflicting reports
+# Resolve conflicting reports
 
-Write down the exact proposition the decision depends on. “What timeout is configured for build B?” and “What stopped request T7?” can have different answers. Split them before comparing sources.
+State the decision that depends on the answer. Split questions with different truth conditions. “What timeout was configured for build B?” requires the effective setting. “What ended request T7?” requires an event tied to that request. A single elapsed time can settle neither question.
 
 ## Trace reports to observations
 
-Follow each citation back to a passage, measurement or execution record. Keep a locator and the original units, revision, population and effective time wherever they could change the answer. Flag a source you cannot inspect. Only a search with known coverage can support a claim of absence.
+Follow each claim back to the closest inspectable record. Preserve the source locator, exact scope, revision, units and effective time. Record the publication or retrieval time separately when the question is historical. Mark inaccessible sources explicitly. An empty search supports absence only within the coverage you can establish.
 
-For a paper, verify the publication and the cited proposition separately. Reopen the table, check its caption, row, column and footnotes, then recompute any conversion. A matching number in the training column cannot establish test performance. [Google DeepMind’s curation workflow](https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/) pairs extracted values with source locations for inspection.
+For a research claim, verify the paper and the proposition separately. Reopen the table, read its caption, row, column and footnotes, then reproduce any conversion. The training column cannot establish test performance. [Google DeepMind’s curation workflow](https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/) links extracted values to source locations for inspection.
 
-Group summaries and mirrors by the observation they derive from. Two analyses of one dataset may offer different explanations but still share the same measurement. Keep both explanations. When origins are unclear, say that independence is unknown. A newer repost can carry an obsolete result.
+Group mirrors and summaries by the observation they repeat. Two analyses of one dataset can provide independent interpretations of a shared measurement. Retain both interpretations and identify the common input. When the lineage is unknown, leave independence unresolved.
 
-| Record | What it establishes |
+| Original observation | What it supports |
 | --- | --- |
-| Three workers quote two mirrors of release note A, defaults table | One source gives a 30 s default for build A. |
-| Trace T7 on build B ends after 30 s | One observed duration. The trace omits the cancellation cause. |
-| Effective configuration for B at revision 17 sets `timeout_seconds=45` | The configured timeout at that revision is 45 s. |
+| Release note A, defaults table, quoted by three workers using two mirrors | One source gives a 30 s default for build A. |
+| Trace T7 on build B, elapsed time 30 s | One observed duration. The trace omits the cancellation cause. |
+| Effective configuration for B, revision 17, `timeout_seconds=45` | The configured timeout at that revision is 45 s. |
 
-Report **45 s for B at revision 17**, citing the effective configuration. Leave T7's cause open and request the cancellation record if it matters. Remove the configuration record and even the configured value becomes unknown. Counting more copies of note A cannot settle either question.
+A defensible incident note reads “Build B used a 45 s timeout at revision 17 (effective configuration, `timeout_seconds`). T7 ended at 30 s (request trace). Cause unresolved. Check the caller's cancellation event for T7 before changing the server setting.” Remove the configuration record and the setting also becomes unknown.
 
-## Decide what survives comparison
+## Check whether the disagreement is real
 
-Convert units only when the definitions match. For a rate, recover both numerator and denominator before comparing it with another rate. If a source issues a correction, apply it only to the affected records and retain a link to the superseded version.
+- **Different scope.** Match build, population, interval and definition before converting units. Compare a rate only after recovering its numerator and denominator. In the [worked comparison](references/conflicts.md#example-with-shared-origins), excluding abstentions reverses the apparent ranking.
+- **Different revisions.** Verify which correction supersedes which records and when it took effect. Keep both locators for historical queries. A newer repost can carry an obsolete result.
+- **Different units of work.** Reconcile distinct items and attempts by ID. The [attempt and item example](references/conflicts.md#distinguish-a-contradiction-from-a-change-in-what-was-measured) shows why a dashboard and a billing report can legitimately differ.
+- **Same claim, incompatible records.** Preserve both values. Check the smallest original record or authorized measurement that could distinguish them. When the quantity is stochastic, inspect sample sizes and uncertainty before treating variation as a contradiction.
 
-When comparable observations still disagree, preserve the competing values and the decision each would imply. Check the smallest original record or authorized measurement that could distinguish them. Stop when the alternatives lead to the same action or the investigation reaches its limit. Say which decision, if any, must wait.
-
-For a worked comparison with missing cases, see the [evaluation table and reversal tests](references/conflicts.md).
+State the action each remaining interpretation would permit. Stop investigating when they support the same action or the investigation reaches its limit. Give the supported conclusion and its locator, any live alternative, what must wait and the observation that would change the decision. Leave unresolved facts explicit even when the action is clear.

@@ -29,7 +29,7 @@ def verify_install(root: Path) -> None:
     validator.validate_manifests(validator.validate_skills())
     if validator.findings:
         raise ValueError("; ".join(item.message for item in validator.findings))
-    for document in [root / "SKILL.md", root / "REPLAY.md", *skills, *(root / "skills").glob("*/references/*.md")]:
+    for document in [root / "SKILL.md", root / "INSTALL.md", root / "REPLAY.md", *skills, *(root / "skills").glob("*/references/*.md")]:
         scope = root if document.parent == root else root / "skills" / document.relative_to(root).parts[1]
         body = parse_body(document.read_text(encoding="utf-8"))
         links = [str(document.parent.relative_to(scope) / raw) for raw in body.local_links]
@@ -53,7 +53,7 @@ def build(root: Path) -> tuple[str, bytes]:
     if f"**Version**: {version}" not in (root / "SKILL.md").read_text(encoding="utf-8").splitlines():
         raise ValueError("collection version differs")
     name = f"context-engineering-{version}"
-    entries = [root / path for path in (*MANIFESTS, "SKILL.md", "LICENSE", "replay.py", "REPLAY.md")]
+    entries = [root / path for path in (*MANIFESTS, "SKILL.md", "INSTALL.md", "LICENSE", "replay.py", "REPLAY.md")]
     for pattern in ("*/SKILL.md", "*/references/*.md", "*/scripts/*.py"):
         entries.extend((root / "skills").glob(pattern))
     buffer = io.BytesIO()

@@ -407,7 +407,7 @@
       }
     },
     "claims": {
-      "count": 75,
+      "count": 77,
       "owner": "researcher/claims/index.jsonl",
       "records": [
         {
@@ -586,6 +586,20 @@
           "volatility": "low"
         },
         {
+          "digest": "sha256:977ede8edf030cf6b28b6da50e9f4059c36fcd72a7a31f26262b07c32adff603",
+          "id": "claim-eval-rc4-recovery",
+          "line": 77,
+          "owning_skill": "evaluation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:4ea9723dee51b759d3b78364f2533b97b23169a4a60b27c094d5ac78b5a3eb82",
+          "id": "claim-eval-retention-pilot",
+          "line": 76,
+          "owning_skill": "evaluation",
+          "volatility": "low"
+        },
+        {
           "digest": "sha256:7fc08e6b3fde6a8c324179c9932fda74ca34359e82f5a0b7c70f967603e3113f",
           "id": "claim-evaluation-browsecomp-variance",
           "line": 1,
@@ -670,7 +684,7 @@
           "volatility": "high"
         },
         {
-          "digest": "sha256:b2a7eb17f175b02a3da7293ac7a5296b93691c62d176a7613c003199f71bc91e",
+          "digest": "sha256:fa38a928b72c3cc0eb2f9747bf52cd8c5d66c4cf2c9e75051af1231bb1e745f8",
           "id": "claim-long-horizon-give-up-drift",
           "line": 23,
           "owning_skill": "long-horizon-prompting",
@@ -705,7 +719,7 @@
           "volatility": "medium"
         },
         {
-          "digest": "sha256:fbbea17c10c5592ce0a53335dfa4a585681d183ba66b371f61529e26b32531c0",
+          "digest": "sha256:a75b5708b444a44759e7b7feac280e3a99462b26f5c474fce3626d5bc30fdf26",
           "id": "claim-long-horizon-state-ledger",
           "line": 22,
           "owning_skill": "long-horizon-prompting",
@@ -789,7 +803,7 @@
           "volatility": "high"
         },
         {
-          "digest": "sha256:9aa2a72f358d4b228603901fc6168a1ef4448fcc42f6d272aa0837931ece2aaf",
+          "digest": "sha256:b09853315dfb1988051c06069cf3e40b1c113169bc4adfce2a16dc85fa810eae",
           "id": "claim-self-improvement-scorer-visibility",
           "line": 17,
           "owning_skill": "self-improvement-loops",
@@ -1086,6 +1100,8 @@
             "claim-eval-rc3-controller",
             "claim-eval-rc3-dispatch",
             "claim-eval-rc3-routing",
+            "claim-eval-rc4-recovery",
+            "claim-eval-retention-pilot",
             "claim-evaluation-browsecomp-variance",
             "claim-paired-regressions"
           ],
@@ -1478,37 +1494,37 @@
       "owner": "examples/*/README.md",
       "records": [
         {
-          "digest": "sha256:e80dc5fe7391c3a5745c574814a1502d24ba9acea91fcbb5dc7ec7d38eb43545",
+          "digest": "sha256:5af133a53ac903f66f6de916c74e1b168cd13f4496eaeda40b5f52ded7c5b6f2",
           "id": "book-sft-pipeline",
           "path": "examples/book-sft-pipeline"
         },
         {
-          "digest": "sha256:4ac5d0f82bfa76166bad86e703f4e84c3f50d5d9592d356d46db5a6aa2f19855",
+          "digest": "sha256:a2c114ab5cd068ff8675f6eb40156e27321971cecaf055072b71f209f214ee88",
           "id": "digital-brain-skill",
           "path": "examples/digital-brain-skill"
         },
         {
-          "digest": "sha256:992a48638bd735919965863c713d9cc3064f805ad6cbe8d8be6ff81854ad2354",
+          "digest": "sha256:3d4781dafeeb6049b2d1b083062e4d5457b6173e49996780554f7d05f9b66bf7",
           "id": "instruction-surface-smoke-test",
           "path": "examples/instruction-surface-smoke-test"
         },
         {
-          "digest": "sha256:7fc92a28b3a7f72f36a37a76b30409556a739481dc519ae74a7e2942a90da60a",
+          "digest": "sha256:a7953009eed845bb212bee23691cdf27772e658ab4287db23fec6ac4bd459854",
           "id": "interleaved-thinking",
           "path": "examples/interleaved-thinking"
         },
         {
-          "digest": "sha256:49d4acda9bacc90c9c632985561fc006de8bca371b2cb0600cca83d38dc15d85",
+          "digest": "sha256:3059bf17d0965e7ea5eb4c9762c18e3ca3044ad07dd013ee88b3b1ecf44be8a9",
           "id": "llm-as-judge-skills",
           "path": "examples/llm-as-judge-skills"
         },
         {
-          "digest": "sha256:0a641a5bab582a0fd8bf93fef8fe7fd0173af10a93f03ec9f70a55dea5de8d85",
+          "digest": "sha256:b00ccbf0b6f5145063fecd292502a363f11afce6f4b3ee4c2331c70289d94dc2",
           "id": "long-horizon-prompt-lab",
           "path": "examples/long-horizon-prompt-lab"
         },
         {
-          "digest": "sha256:a819cf042650a3b5e458bf97b2697d4263bb08d7bd9a26fa0ba6c2381423cdf7",
+          "digest": "sha256:e31a65824279ca03800d2343940a34de5614cce471d322daa3d9d83a3e592653",
           "id": "x-to-book-system",
           "path": "examples/x-to-book-system"
         }
@@ -1575,23 +1591,23 @@
         {
           "id": "claude-plugin",
           "path": ".claude-plugin/plugin.json",
-          "version": "3.0.0-rc.3"
+          "version": "3.0.0-rc.4"
         },
         {
           "id": "claude-marketplace",
           "path": ".claude-plugin/marketplace.json",
-          "version": "3.0.0-rc.3"
+          "version": "3.0.0-rc.4"
         },
         {
           "id": "open-plugin",
           "path": ".plugin/plugin.json",
-          "version": "3.0.0-rc.3"
+          "version": "3.0.0-rc.4"
         },
         {
-          "digest": "sha256:3feb29d8947070470c21c45686d44ce0babfeb31e61d18b94f12a334e83cf351",
+          "digest": "sha256:acbdf1b3e6d017192382007e3f577f2e00a6b1a81344e4330380a071c4bc87ae",
           "id": "collection-skill",
           "path": "SKILL.md",
-          "version": "3.0.0-rc.3"
+          "version": "3.0.0-rc.4"
         }
       ],
       "skill_sets": {
@@ -1649,10 +1665,10 @@
         ]
       },
       "versions": {
-        "claude_plugin": "3.0.0-rc.3",
-        "collection_skill": "3.0.0-rc.3",
-        "marketplace": "3.0.0-rc.3",
-        "open_plugin": "3.0.0-rc.3"
+        "claude_plugin": "3.0.0-rc.4",
+        "collection_skill": "3.0.0-rc.4",
+        "marketplace": "3.0.0-rc.4",
+        "open_plugin": "3.0.0-rc.4"
       }
     },
     "mechanism_ledgers": {
@@ -2907,122 +2923,122 @@
       "owner": "skills/*/SKILL.md",
       "records": [
         {
-          "digest": "sha256:efe26d45eefbb0c3bfcd9b72b14e05556b61e81863a406571146191180f5af39",
+          "digest": "sha256:9121a8dece892aca9119a8952b0f54934908e66a6651491f0fe71bb3146608b5",
           "id": "advanced-evaluation",
           "path": "skills/advanced-evaluation/SKILL.md"
         },
         {
-          "digest": "sha256:bf6338b8bd94322ff655f90416802fb2911c5d50641c0edd843840ec1250e2a2",
+          "digest": "sha256:fcc9b6fe4b4a01c5a69fe841b8c1d60de324f74e7d73ad598d4bd6ba64d736a5",
           "id": "bdi-mental-states",
           "path": "skills/bdi-mental-states/SKILL.md"
         },
         {
-          "digest": "sha256:0ef9797d21c4a675407320cbeb2d7797b86941b46709f7cf99f22974582be7e9",
+          "digest": "sha256:07caed976d2e9a16ee5e0c41ca77aa2499f19c8e0b320dabb3868ee0da6a1f53",
           "id": "compaction-control-profiling",
           "path": "skills/compaction-control-profiling/SKILL.md"
         },
         {
-          "digest": "sha256:51cbc0d75c7c6630e3be6dd559976c3fe35492318737535b6cd080eb1e5abed2",
+          "digest": "sha256:8aab111a2a3ab81d440e4572907b539886eadf9bb9d32e245a0294b251ec8bb9",
           "id": "context-compression",
           "path": "skills/context-compression/SKILL.md"
         },
         {
-          "digest": "sha256:407d7d8be02b1dae4f6aeb0d64dd9bba2a432c075b236db64244a4c626ee3a83",
+          "digest": "sha256:38a16099db686f314e74e82821094d36642cc88c7fdd0e1054efeba3b3cee2d2",
           "id": "context-degradation",
           "path": "skills/context-degradation/SKILL.md"
         },
         {
-          "digest": "sha256:1a71ba40014f095716971cb71cdcb7964c08d0debd0b2f6810fd146653735876",
+          "digest": "sha256:4e324e67a5c89ba0cdd3a55b51de0dafa0ded7b4718f3e1fc5b7ac60ea2d4532",
           "id": "context-fundamentals",
           "path": "skills/context-fundamentals/SKILL.md"
         },
         {
-          "digest": "sha256:771f73a2ae4e97cb714529c482ddaba2829e472ab6e0f5e4583ae6ab19aa27c8",
+          "digest": "sha256:c67e720ff63fb749ffe0c82e6c2d0b95feaee4454094087cc92c8ec2255b37ae",
           "id": "context-optimization",
           "path": "skills/context-optimization/SKILL.md"
         },
         {
-          "digest": "sha256:168ab0340d87adb482c956388430e11d2a4cbbe3b80ac1f44703df3ecb419617",
+          "digest": "sha256:89f83389fe35ee7f4348d5a162276b8289d1af382db80bfc388785912a107495",
           "id": "evaluation",
           "path": "skills/evaluation/SKILL.md"
         },
         {
-          "digest": "sha256:0deffa78e6eb3d329007ac53bcc3c2bee01007fb4e857f8bc76fc8fc665c60b4",
+          "digest": "sha256:4172516a7e7e5ba34763b8d018ba0b0cb8f36a9be9fb1fd144d34458f6de5281",
           "id": "evidence-reconciliation",
           "path": "skills/evidence-reconciliation/SKILL.md"
         },
         {
-          "digest": "sha256:e8fda6a057a81c30a96311e138a08e77319beacf36cf447c5a74a3f325a11d08",
+          "digest": "sha256:2b6883cf303618160d3e8805c5c356a4390fe4a4bfffd30ca33e90d193807ff4",
           "id": "filesystem-context",
           "path": "skills/filesystem-context/SKILL.md"
         },
         {
-          "digest": "sha256:30f50579213908459e83d0ad975919d26a64fdcbd7a5248dc14c8cbad7270df3",
+          "digest": "sha256:15807caa06c29a2d2b974bb21a8b0a3b037dfc58ad9717a7ccac595c634d7e98",
           "id": "harness-engineering",
           "path": "skills/harness-engineering/SKILL.md"
         },
         {
-          "digest": "sha256:9a0301e24dca2de4ee7611f669fdc409bf1523d33d9b915d1cf66b7075a85c8d",
+          "digest": "sha256:c9cf4a639a725304b5bda8c56d93569143966403a875782dd56b1da2a851463c",
           "id": "hosted-agents",
           "path": "skills/hosted-agents/SKILL.md"
         },
         {
-          "digest": "sha256:dc7b07dc8b7b6dabdbac3dd3c172df7a68b13288eaae19f5fe4ae29414b43fb4",
+          "digest": "sha256:8df99fd72db54b7bdda7a64940db497df3098e71f57c5326faf6822b3bc80ca7",
           "id": "instruction-surface-security",
           "path": "skills/instruction-surface-security/SKILL.md"
         },
         {
-          "digest": "sha256:751e21d135492cb56242f6f58e4271d8b7ae9f7283b4934206147920f2a555bd",
+          "digest": "sha256:5b7a30ac211585886d1f1306de96130f672d24842cc0937e99b7fa0b9aaf6b62",
           "id": "latent-briefing",
           "path": "skills/latent-briefing/SKILL.md"
         },
         {
-          "digest": "sha256:b64ce24702bb0458cdc4a1421acce02cfe035c2e75cc1cbdab3e7642bc991d64",
+          "digest": "sha256:05a67b875d09016922b1d1ca83afc66ec5d5b8339002bd28dd6b33bec78005b3",
           "id": "long-horizon-prompting",
           "path": "skills/long-horizon-prompting/SKILL.md"
         },
         {
-          "digest": "sha256:2a785a69ecae0fa0ae602c8d5a28144f43aa05082ebcc98b6e90d831d23a1b5b",
+          "digest": "sha256:009774c8b31927db9493987a5db44450fe2a90e0d9810fd5903b6c0e9d2dba47",
           "id": "memory-systems",
           "path": "skills/memory-systems/SKILL.md"
         },
         {
-          "digest": "sha256:96d9d5cfd802a73aeda663bf2cd41d4116eb4022b7538b83fc6bb02db28f13ea",
+          "digest": "sha256:d4156f3bfaa6e853b6dc05fcc6f3ee6b3a4d64b6b45834c951593e707ac0a134",
           "id": "mid-run-steering",
           "path": "skills/mid-run-steering/SKILL.md"
         },
         {
-          "digest": "sha256:ce3ea5f685f5da4076ddc2fc829eb7bd8a61d03e51d0f7279a555dfa5d197175",
+          "digest": "sha256:56a1248824ee07da304986c83fce874b3b52195657a9daa35d9964f2e6f097e3",
           "id": "multi-agent-patterns",
           "path": "skills/multi-agent-patterns/SKILL.md"
         },
         {
-          "digest": "sha256:d03d54f4e8c687de41ea8765305f3c7351cb9cb80031e7f01f7e7ab82d4ae998",
+          "digest": "sha256:a9806747234296cbcddd09082881e5773f46dcb2c5ab8f4fda8db9103f0cfde1",
           "id": "project-development",
           "path": "skills/project-development/SKILL.md"
         },
         {
-          "digest": "sha256:7359c6887c67da6cafd15220b2783433387b63ce965f6ffb9ddd1f0ece2718f9",
+          "digest": "sha256:4812b95269ae1ef48809998cec9d928431811502fe7b6561435c9f84e01ad134",
           "id": "retrieval-diagnostics",
           "path": "skills/retrieval-diagnostics/SKILL.md"
         },
         {
-          "digest": "sha256:b6ab54ca591149f90a1cbed6d7ec71bdac3da970be1512ecf95616bbf3f5f91f",
+          "digest": "sha256:555022d8700901997672e3ee50c4ff3c314b0089ae7872d0816bb168b119981f",
           "id": "runtime-continuity",
           "path": "skills/runtime-continuity/SKILL.md"
         },
         {
-          "digest": "sha256:8fcbfba15435d122af83cf62a2f75210189f1f6e66ccaefee3267cb7cc071e3c",
+          "digest": "sha256:d9fa87d3595d60ba8f8c76b47166569e2dbc28adadb7eb0cca46145b375369d1",
           "id": "self-improvement-loops",
           "path": "skills/self-improvement-loops/SKILL.md"
         },
         {
-          "digest": "sha256:aad08d41ca05f8e236a7a2f84dbc6cc0143482e7de599be6baaea3bd7f62d50a",
+          "digest": "sha256:0ccebc0810f783dd94acf51fe244d348710108dbc6a6ae329ed2dbee39198947",
           "id": "self-managed-context",
           "path": "skills/self-managed-context/SKILL.md"
         },
         {
-          "digest": "sha256:1088a87887c531df3bbad4db46ef560e0950172a3f69da61d8f6508b758f6614",
+          "digest": "sha256:b35ec3e64c475e2407306207d550c6e3f9bd61e368201cfa2be94342d43b6a0a",
           "id": "tool-design",
           "path": "skills/tool-design/SKILL.md"
         }
@@ -3043,7 +3059,7 @@
           "path": "researcher/scripts/validate_governance.py"
         },
         {
-          "digest": "sha256:505ba9ea1d62dbeb563dc1c4151d45e1f82e1a16a28f293922dabfaef02efcb2",
+          "digest": "sha256:2fb3473f8269c376a45869642986dc8a4e5bd0793019d7a0a3fe7cb32cbb4a39",
           "id": "repository-inventory",
           "owns": [
             "identifier uniqueness",
@@ -3085,7 +3101,7 @@
           "path": "researcher/scripts/validate_platform_compat.py"
         },
         {
-          "digest": "sha256:768b1c39a0e1b26fd147094789c88ec8f42b5a58d75c7078c6e3d24996fce033",
+          "digest": "sha256:7119ca346c081dbfa8058da9f802921f6a2ab1429ec0f6c64e9e8dce34fd157a",
           "id": "plugin-archive",
           "owns": [
             "release file selection",
@@ -3199,10 +3215,10 @@
       ]
     },
     "plugin_versions": {
-      "claude_plugin": "3.0.0-rc.3",
-      "collection_skill": "3.0.0-rc.3",
-      "marketplace": "3.0.0-rc.3",
-      "open_plugin": "3.0.0-rc.3"
+      "claude_plugin": "3.0.0-rc.4",
+      "collection_skill": "3.0.0-rc.4",
+      "marketplace": "3.0.0-rc.4",
+      "open_plugin": "3.0.0-rc.4"
     }
   },
   "relationships": {
@@ -3490,6 +3506,16 @@
       },
       {
         "claim_id": "claim-eval-rc3-routing",
+        "relationship": "owned",
+        "skill_id": "evaluation"
+      },
+      {
+        "claim_id": "claim-eval-rc4-recovery",
+        "relationship": "owned",
+        "skill_id": "evaluation"
+      },
+      {
+        "claim_id": "claim-eval-retention-pilot",
         "relationship": "owned",
         "skill_id": "evaluation"
       },
@@ -3896,72 +3922,77 @@
     ]
   },
   "repository_revision": {
-    "digest": "sha256:bc46203907d47507b858a7f0ec48575cf20140cba86ce0cde8b83c939680d4e6",
+    "digest": "sha256:df409f76085b7fa0dce98ec78135cc405ea04e7aad22d9bda5fb311762ea50c6",
     "git_commit_excluded_to_avoid_self_reference": true,
     "kind": "canonical_source_tree"
   },
   "schema_version": "1.0.0",
-  "source_tree_digest": "sha256:bc46203907d47507b858a7f0ec48575cf20140cba86ce0cde8b83c939680d4e6",
+  "source_tree_digest": "sha256:df409f76085b7fa0dce98ec78135cc405ea04e7aad22d9bda5fb311762ea50c6",
   "sources": [
     {
-      "digest": "sha256:75653b9c9c0a0211bcd4590e441e2c57887f1638afb837d0b8b25640e0aadb82",
+      "digest": "sha256:0013bb08529aa21effc56912b4c45dc32e4ba71fb826b6ad3b44c896ec4a0b35",
       "path": ".claude-plugin/marketplace.json",
       "size_bytes": 1485
     },
     {
-      "digest": "sha256:044c969d88bba638c01b7bfbfb78e212058e661f3e466efd6cd4c533d0b30f85",
+      "digest": "sha256:754c9ef57786320f230c944365d7027e807c376a50c0af10398aa5b34baf90a8",
       "path": ".claude-plugin/plugin.json",
       "size_bytes": 226
     },
     {
-      "digest": "sha256:4662afed334ed5636172421de1e4b64d194a34532739d02cd8c17012be3a27d6",
+      "digest": "sha256:d6c8e1ac1e74b6c99092d7d0588498d8585eeec8fd6980e113276c458527558a",
       "path": ".plugin/plugin.json",
       "size_bytes": 251
     },
     {
-      "digest": "sha256:ff5cc2e79b55cd70580c0c27eadd49fc51b1175ba7dcacb6738bad3b36f9caa2",
+      "digest": "sha256:4be5ff1b2eda31745b234fb29ad8cab3bbde07ac89355dde8620796db4ff9718",
+      "path": "INSTALL.md",
+      "size_bytes": 3432
+    },
+    {
+      "digest": "sha256:38b9c22a6a37321419d313172a9032b19e257316ea7adae644755a116000f376",
       "path": "REPLAY.md",
-      "size_bytes": 2763
+      "size_bytes": 2968
     },
     {
-      "digest": "sha256:3feb29d8947070470c21c45686d44ce0babfeb31e61d18b94f12a334e83cf351",
+      "digest": "sha256:acbdf1b3e6d017192382007e3f577f2e00a6b1a81344e4330380a071c4bc87ae",
       "path": "SKILL.md",
-      "size_bytes": 3556
+      "size_bytes": 4291
     },
     {
-      "digest": "sha256:e80dc5fe7391c3a5745c574814a1502d24ba9acea91fcbb5dc7ec7d38eb43545",
+      "digest": "sha256:5af133a53ac903f66f6de916c74e1b168cd13f4496eaeda40b5f52ded7c5b6f2",
       "path": "examples/book-sft-pipeline/README.md",
-      "size_bytes": 2795
+      "size_bytes": 2745
     },
     {
-      "digest": "sha256:4ac5d0f82bfa76166bad86e703f4e84c3f50d5d9592d356d46db5a6aa2f19855",
+      "digest": "sha256:a2c114ab5cd068ff8675f6eb40156e27321971cecaf055072b71f209f214ee88",
       "path": "examples/digital-brain-skill/README.md",
-      "size_bytes": 7416
+      "size_bytes": 7390
     },
     {
-      "digest": "sha256:992a48638bd735919965863c713d9cc3064f805ad6cbe8d8be6ff81854ad2354",
+      "digest": "sha256:3d4781dafeeb6049b2d1b083062e4d5457b6173e49996780554f7d05f9b66bf7",
       "path": "examples/instruction-surface-smoke-test/README.md",
-      "size_bytes": 7949
+      "size_bytes": 8115
     },
     {
-      "digest": "sha256:7fc92a28b3a7f72f36a37a76b30409556a739481dc519ae74a7e2942a90da60a",
+      "digest": "sha256:a7953009eed845bb212bee23691cdf27772e658ab4287db23fec6ac4bd459854",
       "path": "examples/interleaved-thinking/README.md",
-      "size_bytes": 19372
+      "size_bytes": 19140
     },
     {
-      "digest": "sha256:49d4acda9bacc90c9c632985561fc006de8bca371b2cb0600cca83d38dc15d85",
+      "digest": "sha256:3059bf17d0965e7ea5eb4c9762c18e3ca3044ad07dd013ee88b3b1ecf44be8a9",
       "path": "examples/llm-as-judge-skills/README.md",
-      "size_bytes": 19306
+      "size_bytes": 5919
     },
     {
-      "digest": "sha256:0a641a5bab582a0fd8bf93fef8fe7fd0173af10a93f03ec9f70a55dea5de8d85",
+      "digest": "sha256:b00ccbf0b6f5145063fecd292502a363f11afce6f4b3ee4c2331c70289d94dc2",
       "path": "examples/long-horizon-prompt-lab/README.md",
-      "size_bytes": 6569
+      "size_bytes": 5869
     },
     {
-      "digest": "sha256:a819cf042650a3b5e458bf97b2697d4263bb08d7bd9a26fa0ba6c2381423cdf7",
+      "digest": "sha256:e31a65824279ca03800d2343940a34de5614cce471d322daa3d9d83a3e592653",
       "path": "examples/x-to-book-system/README.md",
-      "size_bytes": 10108
+      "size_bytes": 10138
     },
     {
       "digest": "sha256:500c1d138249a135e462e2fcbdbab0874e6ef841c7ca005560106bb727359722",
@@ -4022,6 +4053,66 @@
       "digest": "sha256:99d38ce29fc1fb163b3622bf8c42a4f6a29dc07556f84dc85919d5c562528c41",
       "path": "researcher/benchmarks/effectiveness/rc3-answers.jsonl",
       "size_bytes": 10510
+    },
+    {
+      "digest": "sha256:cfd9227836b320231587e2fe79013a134470b801885c2b93d60baa7465f6bd1e",
+      "path": "researcher/benchmarks/effectiveness/recovery/README.md",
+      "size_bytes": 4412
+    },
+    {
+      "digest": "sha256:b1cb134fe5383cb20ff671ffee09a8a07e7a575a160a0df534d8ba20987a4ce6",
+      "path": "researcher/benchmarks/effectiveness/recovery/captures.json",
+      "size_bytes": 10397
+    },
+    {
+      "digest": "sha256:224fb2c4d67114894a90412e913dfed4cd1baf36cf7b3b5b4fbfe5846be66b30",
+      "path": "researcher/benchmarks/effectiveness/recovery/grade.py",
+      "size_bytes": 4523
+    },
+    {
+      "digest": "sha256:8fa09f19b8ddbc5515a64d6aa8314143036651efa485379e2daff3f68c6fe8af",
+      "path": "researcher/benchmarks/effectiveness/recovery/task.md",
+      "size_bytes": 2203
+    },
+    {
+      "digest": "sha256:ca7dc75009e4b7289e88d8b9887c0f4a64f73407003be8cc391e983b1e39bd1f",
+      "path": "researcher/benchmarks/effectiveness/retention/README.md",
+      "size_bytes": 11828
+    },
+    {
+      "digest": "sha256:8283ebcb7f841b1e04bb9f81f72f4f2de787d6f65875c9e241f4c79f01240ea3",
+      "path": "researcher/benchmarks/effectiveness/retention/earlier.json",
+      "size_bytes": 1166
+    },
+    {
+      "digest": "sha256:19cb13322e56775b202447d67640eaeecc3c198881f57f4b78ecfbdf8598ff1a",
+      "path": "researcher/benchmarks/effectiveness/retention/grade.py",
+      "size_bytes": 1462
+    },
+    {
+      "digest": "sha256:16950af710ceed0fcd697bbffd0d6f46e1d7fd6a285c7cfd445c06a16eee0794",
+      "path": "researcher/benchmarks/effectiveness/retention/key.json",
+      "size_bytes": 1581
+    },
+    {
+      "digest": "sha256:2be578936c54e650a536c040088016b64681f22ea48ace9d8ae5823e797708aa",
+      "path": "researcher/benchmarks/effectiveness/retention/none.json",
+      "size_bytes": 1169
+    },
+    {
+      "digest": "sha256:2be578936c54e650a536c040088016b64681f22ea48ace9d8ae5823e797708aa",
+      "path": "researcher/benchmarks/effectiveness/retention/preview.json",
+      "size_bytes": 1169
+    },
+    {
+      "digest": "sha256:2be578936c54e650a536c040088016b64681f22ea48ace9d8ae5823e797708aa",
+      "path": "researcher/benchmarks/effectiveness/retention/revised.json",
+      "size_bytes": 1169
+    },
+    {
+      "digest": "sha256:86cfb7e2e830e42d3a1398959c1cd62f24085e6aa25e132d0004c99dec7134aa",
+      "path": "researcher/benchmarks/effectiveness/retention/tasks.json",
+      "size_bytes": 8985
     },
     {
       "digest": "sha256:0d26ea0187578c6eacffe98d16572443641eacee6944eec7f2e43ef20e2f9286",
@@ -4259,14 +4350,14 @@
       "size_bytes": 611
     },
     {
-      "digest": "sha256:00abbe153a5f7ad01681cfd22b43acee9be982cafbb1562896a7faf585d2eebb",
+      "digest": "sha256:e3e1a70629a50762415986e5e8d5f928a2edb22db6538dc2a0e5ecf7f46ee2b4",
       "path": "researcher/claims/index.jsonl",
-      "size_bytes": 47100
+      "size_bytes": 48013
     },
     {
-      "digest": "sha256:f9009696b6b59457cc786acfe7115f1aedcfbd5cce447e3f0ab5cf1eb91cb1f4",
+      "digest": "sha256:f46d8942c64d1754a5f83532d8b17faee82e263e2a10a46eda97374db129fa58",
       "path": "researcher/corpus/index.json",
-      "size_bytes": 12120
+      "size_bytes": 12177
     },
     {
       "digest": "sha256:a8a2d73c1d22f496702737d572dedadfc63298fd4e658d9a5574d58690fba0e5",
@@ -4454,14 +4545,14 @@
       "size_bytes": 2240
     },
     {
-      "digest": "sha256:5e84b0a22d65a99333e941d3be489d7e4119361cf2b56c5492ee75dad8f6bb72",
+      "digest": "sha256:96b3b2db6a2be2bbecd42cae7672408af53e12ac030222cf9c2b273c4a6a82a6",
       "path": "researcher/schemas/generated/current-artifacts-report.json",
       "size_bytes": 604
     },
     {
-      "digest": "sha256:3ba009b2ba0e14d5cbb10dc7d8bc4eea09e0cf00502d03b71d4c4404106a372d",
+      "digest": "sha256:50140d3f00b314b92bf3feb2af932e2e94415fa40166c2ed6270cfde30426dce",
       "path": "researcher/schemas/generated/migration-dry-run.json",
-      "size_bytes": 59965
+      "size_bytes": 61032
     },
     {
       "digest": "sha256:38983589a7cb0d6763831d6c842b5c97d5b519393637e620ed3b454cc4d86d69",
@@ -4604,9 +4695,9 @@
       "size_bytes": 54898
     },
     {
-      "digest": "sha256:505ba9ea1d62dbeb563dc1c4151d45e1f82e1a16a28f293922dabfaef02efcb2",
+      "digest": "sha256:2fb3473f8269c376a45869642986dc8a4e5bd0793019d7a0a3fe7cb32cbb4a39",
       "path": "researcher/scripts/build_inventory.py",
-      "size_bytes": 58025
+      "size_bytes": 58402
     },
     {
       "digest": "sha256:6b02412fee212f83e61fa258a8c200802e19818fdae415b625c01ff5fd6e6b54",
@@ -4634,9 +4725,9 @@
       "size_bytes": 9002
     },
     {
-      "digest": "sha256:768b1c39a0e1b26fd147094789c88ec8f42b5a58d75c7078c6e3d24996fce033",
+      "digest": "sha256:7119ca346c081dbfa8058da9f802921f6a2ab1429ec0f6c64e9e8dce34fd157a",
       "path": "researcher/scripts/package_skills.py",
-      "size_bytes": 4563
+      "size_bytes": 4598
     },
     {
       "digest": "sha256:b094b484599b0ce805da28c1bf56b6d2433293a4897995e9b9797fb7b0327a28",
@@ -4699,29 +4790,29 @@
       "size_bytes": 9310
     },
     {
-      "digest": "sha256:efe26d45eefbb0c3bfcd9b72b14e05556b61e81863a406571146191180f5af39",
+      "digest": "sha256:9121a8dece892aca9119a8952b0f54934908e66a6651491f0fe71bb3146608b5",
       "path": "skills/advanced-evaluation/SKILL.md",
-      "size_bytes": 3301
+      "size_bytes": 4536
     },
     {
-      "digest": "sha256:c5f3e033b5d51817494881777f9315dbbb76e910551de36a1261f966e4e780fa",
+      "digest": "sha256:3265fd436124165eb819d3de8c22624597f64b26c1a8f1414fc6aba326b91828",
       "path": "skills/advanced-evaluation/references/bias-mitigation.md",
-      "size_bytes": 2025
+      "size_bytes": 2716
     },
     {
-      "digest": "sha256:237d707834ce332db40fcbe2fa451b2e033b4072612178b2d86bd6c10684c9bb",
+      "digest": "sha256:a8676a0f59e40569f0debdf05daee3e5023937f5581f811761b60f7fd80a1345",
       "path": "skills/advanced-evaluation/references/evaluation-pipeline.md",
-      "size_bytes": 1559
+      "size_bytes": 4212
     },
     {
-      "digest": "sha256:a697e899c4e315419a258dcae81af1238ec8ad84bbbb51761ef1fde38db8091b",
+      "digest": "sha256:cfe112dd4f98f87cc5d5e34b3fa8119b8ac9ce506bc9048ae64d600df8bd46f9",
       "path": "skills/advanced-evaluation/references/implementation-patterns.md",
-      "size_bytes": 2843
+      "size_bytes": 3636
     },
     {
-      "digest": "sha256:424609e4ef70ad3cdaa0eefe50db080590944922018e26f84ed22203c8314141",
+      "digest": "sha256:4f31a1932fd1d60c68b7459365426e15c8a88ab32467e04393abe67cfb454c0e",
       "path": "skills/advanced-evaluation/references/metrics-guide.md",
-      "size_bytes": 2429
+      "size_bytes": 5398
     },
     {
       "digest": "sha256:ceb4bf68dd090a3e47978d432cde9720b3e8a7e5cb29f0a4375d91f494dcb9d2",
@@ -4729,54 +4820,54 @@
       "size_bytes": 1028
     },
     {
-      "digest": "sha256:bf6338b8bd94322ff655f90416802fb2911c5d50641c0edd843840ec1250e2a2",
+      "digest": "sha256:fcc9b6fe4b4a01c5a69fe841b8c1d60de324f74e7d73ad598d4bd6ba64d736a5",
       "path": "skills/bdi-mental-states/SKILL.md",
-      "size_bytes": 3026
+      "size_bytes": 4660
     },
     {
-      "digest": "sha256:b61890014d40dc1b37e57dcb25e35a3f5c9fba1009c868ad139261130609414e",
+      "digest": "sha256:e935af6550c997b329bde7bdc1ac9e3b94a16f0b004ecf1b96360d132db629f0",
       "path": "skills/bdi-mental-states/references/bdi-ontology-core.md",
-      "size_bytes": 2433
+      "size_bytes": 4723
     },
     {
-      "digest": "sha256:802ff8c465aa83f5e993fd29d1fc90ec282da0e4f638b56b697d43da9444d749",
+      "digest": "sha256:7623742c407169178335f2cbc6d2ab50364ac3a4ebbc089f7c5a7ab472f2969d",
       "path": "skills/bdi-mental-states/references/framework-integration.md",
-      "size_bytes": 2082
+      "size_bytes": 4568
     },
     {
-      "digest": "sha256:88610da64faff94fd095ebc7b8e862a97a5c1b49783578e1c66ecdeb251786de",
+      "digest": "sha256:16bbe5ae6216c0e04d41f98831abf45243f31c85e86c467333aad98bca5c9192",
       "path": "skills/bdi-mental-states/references/rdf-examples.md",
-      "size_bytes": 2503
+      "size_bytes": 2725
     },
     {
-      "digest": "sha256:0b1f7396d8dff44e0749a4dde74d1dd582db2e72761bf896758deb61eba07a75",
+      "digest": "sha256:6194d3ebefe5ae6f793b1362715afea33cc80e8fb40fb2dc282050112cac60d6",
       "path": "skills/bdi-mental-states/references/sparql-competency.md",
-      "size_bytes": 4046
+      "size_bytes": 8058
     },
     {
-      "digest": "sha256:0ef9797d21c4a675407320cbeb2d7797b86941b46709f7cf99f22974582be7e9",
+      "digest": "sha256:07caed976d2e9a16ee5e0c41ca77aa2499f19c8e0b320dabb3868ee0da6a1f53",
       "path": "skills/compaction-control-profiling/SKILL.md",
-      "size_bytes": 4587
+      "size_bytes": 4982
     },
     {
-      "digest": "sha256:ac19b2dbffae2f7cdbc147ddd2d7436836470638a6d108d4483f49bd0e4b7a2b",
+      "digest": "sha256:bbb178c99422d95cb9731d9394d7834d85497025bb17d9267dd8bb7d9b92a98e",
       "path": "skills/compaction-control-profiling/references/evidence.md",
-      "size_bytes": 13919
+      "size_bytes": 12938
     },
     {
-      "digest": "sha256:e0b4c130d326e48b7ee72bb603629cf7270dec2e6bd84eeef80d3358c1f96cf7",
+      "digest": "sha256:f9fff7a98e16181fcd1b5b839eb7875e80d400c123c44d96563ddd865c578618",
       "path": "skills/compaction-control-profiling/references/profiling-protocol.md",
-      "size_bytes": 16612
+      "size_bytes": 17113
     },
     {
-      "digest": "sha256:51cbc0d75c7c6630e3be6dd559976c3fe35492318737535b6cd080eb1e5abed2",
+      "digest": "sha256:8aab111a2a3ab81d440e4572907b539886eadf9bb9d32e245a0294b251ec8bb9",
       "path": "skills/context-compression/SKILL.md",
-      "size_bytes": 3983
+      "size_bytes": 5005
     },
     {
-      "digest": "sha256:60c951c65a3d5f8f952f7339a9299bb151ebe20dfa7f8892f6bbdc70226be8de",
+      "digest": "sha256:8bf42826151bbd2bc603779d9326a33e1355f4b444867bd700e2ecaf616bc372",
       "path": "skills/context-compression/references/evaluation-framework.md",
-      "size_bytes": 4460
+      "size_bytes": 8569
     },
     {
       "digest": "sha256:8909bf4f851a867dcb153079b5de905825961ae46db5cebf7f98fb9c0db045cc",
@@ -4784,14 +4875,14 @@
       "size_bytes": 5085
     },
     {
-      "digest": "sha256:407d7d8be02b1dae4f6aeb0d64dd9bba2a432c075b236db64244a4c626ee3a83",
+      "digest": "sha256:38a16099db686f314e74e82821094d36642cc88c7fdd0e1054efeba3b3cee2d2",
       "path": "skills/context-degradation/SKILL.md",
-      "size_bytes": 4582
+      "size_bytes": 4753
     },
     {
-      "digest": "sha256:b9bc7c28406e1d3bfc3a5bfe1181c4611504f2706b9a3f74f11c99e5c080009d",
+      "digest": "sha256:2c1e28b695a39adccf58dd70c51c7e2355126a6f038d1068f0717faae9e9c72d",
       "path": "skills/context-degradation/references/patterns.md",
-      "size_bytes": 3300
+      "size_bytes": 7722
     },
     {
       "digest": "sha256:3ed9b727e10560e221e3dd44e2c5c7483f352da80252828233789b78cfe9c079",
@@ -4799,14 +4890,14 @@
       "size_bytes": 3625
     },
     {
-      "digest": "sha256:1a71ba40014f095716971cb71cdcb7964c08d0debd0b2f6810fd146653735876",
+      "digest": "sha256:4e324e67a5c89ba0cdd3a55b51de0dafa0ded7b4718f3e1fc5b7ac60ea2d4532",
       "path": "skills/context-fundamentals/SKILL.md",
-      "size_bytes": 3169
+      "size_bytes": 4340
     },
     {
-      "digest": "sha256:44114c69853d72e489bb4840c76830b847bccdb4893d70f151ab955d4945ec31",
+      "digest": "sha256:a23f0fecf34cbd18048a2e67f281763a8760d8ed23e97eea7cb4dcbf63c369bd",
       "path": "skills/context-fundamentals/references/context-components.md",
-      "size_bytes": 2688
+      "size_bytes": 7014
     },
     {
       "digest": "sha256:1bb874e3918c73388c4b6a75ccbca42aa6a9d1cea200febd1096ed1d8974d50e",
@@ -4814,14 +4905,14 @@
       "size_bytes": 9171
     },
     {
-      "digest": "sha256:771f73a2ae4e97cb714529c482ddaba2829e472ab6e0f5e4583ae6ab19aa27c8",
+      "digest": "sha256:c67e720ff63fb749ffe0c82e6c2d0b95feaee4454094087cc92c8ec2255b37ae",
       "path": "skills/context-optimization/SKILL.md",
-      "size_bytes": 3857
+      "size_bytes": 4688
     },
     {
-      "digest": "sha256:32e061c975b511871ec30944c70a49a092f4c8360100b5319dd58c61ed01d856",
+      "digest": "sha256:cfb0ce427a8e9cd043fec89417434d2f6af2aa489dbc76de657299a87e4e6291",
       "path": "skills/context-optimization/references/optimization_techniques.md",
-      "size_bytes": 3314
+      "size_bytes": 6761
     },
     {
       "digest": "sha256:60c2e121e3dfd21a1635269bad078aabb83b24a7d23f382f156913ec7ad0eb06",
@@ -4829,14 +4920,14 @@
       "size_bytes": 2951
     },
     {
-      "digest": "sha256:168ab0340d87adb482c956388430e11d2a4cbbe3b80ac1f44703df3ecb419617",
+      "digest": "sha256:89f83389fe35ee7f4348d5a162276b8289d1af382db80bfc388785912a107495",
       "path": "skills/evaluation/SKILL.md",
-      "size_bytes": 4122
+      "size_bytes": 5399
     },
     {
-      "digest": "sha256:52152e913b776262461c0ec00e88660d17b06bf72e9e389fcd998d36eee780fe",
+      "digest": "sha256:f8cb0398511a1e2f091c447ae3ad8008fc24b4e4f01cb84d68a8a02363472935",
       "path": "skills/evaluation/references/metrics.md",
-      "size_bytes": 5500
+      "size_bytes": 11982
     },
     {
       "digest": "sha256:ad0f86a0da70dd0760da02bcaf97d0bfeb4895de1075bd4aa94139a8746463e6",
@@ -4844,24 +4935,24 @@
       "size_bytes": 2770
     },
     {
-      "digest": "sha256:0deffa78e6eb3d329007ac53bcc3c2bee01007fb4e857f8bc76fc8fc665c60b4",
+      "digest": "sha256:4172516a7e7e5ba34763b8d018ba0b0cb8f36a9be9fb1fd144d34458f6de5281",
       "path": "skills/evidence-reconciliation/SKILL.md",
-      "size_bytes": 2964
+      "size_bytes": 3788
     },
     {
-      "digest": "sha256:36ce9a680ec23f28e33ef511307b97449ca4c09d5f325ebc868a0799e4d9f41f",
+      "digest": "sha256:742fd857fad5f0400f43ffdfceffd5b5bdf661231b544973ffe128ad0144ab5c",
       "path": "skills/evidence-reconciliation/references/conflicts.md",
-      "size_bytes": 3149
+      "size_bytes": 5293
     },
     {
-      "digest": "sha256:e8fda6a057a81c30a96311e138a08e77319beacf36cf447c5a74a3f325a11d08",
+      "digest": "sha256:2b6883cf303618160d3e8805c5c356a4390fe4a4bfffd30ca33e90d193807ff4",
       "path": "skills/filesystem-context/SKILL.md",
-      "size_bytes": 3677
+      "size_bytes": 4364
     },
     {
-      "digest": "sha256:cda1ad90c0730adf8818aaffdb130f003f42c3f608d33b4ed1c945d9705d35aa",
+      "digest": "sha256:cef6bb4c72aae84e952b4b9315025f7e46c6695a1022e4c15097d1644ffcf073",
       "path": "skills/filesystem-context/references/implementation-patterns.md",
-      "size_bytes": 4481
+      "size_bytes": 8423
     },
     {
       "digest": "sha256:0bfef62a4defb734100f4221ca916b81499f9ec01748bceb1eeeeb26286bb97f",
@@ -4869,19 +4960,24 @@
       "size_bytes": 15442
     },
     {
-      "digest": "sha256:30f50579213908459e83d0ad975919d26a64fdcbd7a5248dc14c8cbad7270df3",
+      "digest": "sha256:15807caa06c29a2d2b974bb21a8b0a3b037dfc58ad9717a7ccac595c634d7e98",
       "path": "skills/harness-engineering/SKILL.md",
-      "size_bytes": 4231
+      "size_bytes": 4905
     },
     {
-      "digest": "sha256:9a0301e24dca2de4ee7611f669fdc409bf1523d33d9b915d1cf66b7075a85c8d",
+      "digest": "sha256:defc16fed80913d7814cbad844f7f2e85e9bb27f6ec41f81e6398df4fca23e99",
+      "path": "skills/harness-engineering/references/trial-history.md",
+      "size_bytes": 6654
+    },
+    {
+      "digest": "sha256:c9cf4a639a725304b5bda8c56d93569143966403a875782dd56b1da2a851463c",
       "path": "skills/hosted-agents/SKILL.md",
-      "size_bytes": 3344
+      "size_bytes": 4445
     },
     {
-      "digest": "sha256:4dbfd351f1a6fabbdf8687f8435d2f884b1dd9ae22a0f2190fb2191a7ae1cda5",
+      "digest": "sha256:786302c58db2ffc26c83a4b4d6d446ee7a59e2f3df4a142f89e1d0cfdfae65f2",
       "path": "skills/hosted-agents/references/infrastructure-patterns.md",
-      "size_bytes": 3471
+      "size_bytes": 9103
     },
     {
       "digest": "sha256:09b76cc30ec4ddf1b9162de3ae08460c2b3359ca114bb9b3bc4fee81e2f01773",
@@ -4889,74 +4985,74 @@
       "size_bytes": 2235
     },
     {
-      "digest": "sha256:dc7b07dc8b7b6dabdbac3dd3c172df7a68b13288eaae19f5fe4ae29414b43fb4",
+      "digest": "sha256:8df99fd72db54b7bdda7a64940db497df3098e71f57c5326faf6822b3bc80ca7",
       "path": "skills/instruction-surface-security/SKILL.md",
-      "size_bytes": 3429
+      "size_bytes": 4460
     },
     {
-      "digest": "sha256:d9371113e94a24cc269f6acadea3927d1805edb68fcdd3589e42226a6307e222",
+      "digest": "sha256:dd26e6313a16980ebb9e45d2197385b46db783d7187407e47177cb5f948be03e",
       "path": "skills/instruction-surface-security/references/evaluation.md",
-      "size_bytes": 6820
+      "size_bytes": 7458
     },
     {
-      "digest": "sha256:9fa59bda73065d5be8139fe3f4d8727214d894c3b30dd39023202a2367e52cd7",
+      "digest": "sha256:9ca49609092ce2325cbe3bca1d8fefa5bee9583fba41a6895ab999758a20e4cb",
       "path": "skills/instruction-surface-security/references/evidence.md",
-      "size_bytes": 4492
+      "size_bytes": 4341
     },
     {
-      "digest": "sha256:7c2c1af0d34f002f80472ff16a06ac86fda96d08fede4481ad2d59ae59ba635e",
+      "digest": "sha256:e881c05e6e4e7e80b2571bf18fdbb90d2a16e066a98c0ba9a5411ee0212d149f",
       "path": "skills/instruction-surface-security/references/runtime-review.md",
-      "size_bytes": 5125
+      "size_bytes": 7281
     },
     {
-      "digest": "sha256:751e21d135492cb56242f6f58e4271d8b7ae9f7283b4934206147920f2a555bd",
+      "digest": "sha256:5b7a30ac211585886d1f1306de96130f672d24842cc0937e99b7fa0b9aaf6b62",
       "path": "skills/latent-briefing/SKILL.md",
-      "size_bytes": 2856
+      "size_bytes": 4264
     },
     {
-      "digest": "sha256:b5051c5da597bfacdfceb76119b661fce965843f1dd4510f0f6bac1593327983",
+      "digest": "sha256:6e9383ad85a4fdb17c0ffc72c4dcf34f4f9a788386e6a247671ac612f64af0df",
       "path": "skills/latent-briefing/references/attention-matching-formulation.md",
-      "size_bytes": 2962
+      "size_bytes": 6331
     },
     {
-      "digest": "sha256:b64ce24702bb0458cdc4a1421acce02cfe035c2e75cc1cbdab3e7642bc991d64",
+      "digest": "sha256:05a67b875d09016922b1d1ca83afc66ec5d5b8339002bd28dd6b33bec78005b3",
       "path": "skills/long-horizon-prompting/SKILL.md",
-      "size_bytes": 3521
+      "size_bytes": 4702
     },
     {
-      "digest": "sha256:a3b44e0071f18fe6068b56a780d25a84fe018b1d9b962a57c73b1d8076dcb5ee",
+      "digest": "sha256:a1b630a6adf97019a2ac5a54e3e0083d63bd7b27dce153d08dbd9f73ac79d08c",
       "path": "skills/long-horizon-prompting/references/cdc-prompt-annotated.md",
-      "size_bytes": 10185
+      "size_bytes": 5503
     },
     {
-      "digest": "sha256:47bc160cd1939c18089fa6aba3326156810b4ba2804291d7bbd650d963dee899",
+      "digest": "sha256:e76ed3886f10ee2554a848f5160ed373301ad918b68d69f8b3895c05135c790f",
       "path": "skills/long-horizon-prompting/references/mass-handoff-contracts.md",
-      "size_bytes": 10802
+      "size_bytes": 6942
     },
     {
-      "digest": "sha256:70f2aa5bffec493b728929523c3f724004cba33a1b96bfa91e5bc0c7b17530df",
+      "digest": "sha256:e58b3593d533606c5f1cc4fc755ac286083b60d2fe53ae16510388e7a4b5461b",
       "path": "skills/long-horizon-prompting/references/research-evidence.md",
-      "size_bytes": 12417
+      "size_bytes": 8249
     },
     {
-      "digest": "sha256:ae8268cd037ec08d3edee9b877df45c2c3df401ef19f0192afbf4d25730bf13d",
+      "digest": "sha256:dae5ae3726a0159de087ab3b130e7b8a2074c59a8c773519054ff8775d70018f",
       "path": "skills/long-horizon-prompting/references/task-brief-template.md",
-      "size_bytes": 5099
+      "size_bytes": 8234
     },
     {
-      "digest": "sha256:b36c6b9c6bc968623f204544da35ef4578a7ad797a92802dac292fda99af82a7",
+      "digest": "sha256:b2128b0716b550e5760d97bc774edaeca943315baff111c7e955f445587cdcf8",
       "path": "skills/long-horizon-prompting/references/vendor-guidance.md",
-      "size_bytes": 10824
+      "size_bytes": 7406
     },
     {
-      "digest": "sha256:2a785a69ecae0fa0ae602c8d5a28144f43aa05082ebcc98b6e90d831d23a1b5b",
+      "digest": "sha256:009774c8b31927db9493987a5db44450fe2a90e0d9810fd5903b6c0e9d2dba47",
       "path": "skills/memory-systems/SKILL.md",
-      "size_bytes": 3557
+      "size_bytes": 4345
     },
     {
-      "digest": "sha256:c384125ee42d3799ec30c5121e3b41ca50068a7ba65759c180a82badbe0df582",
+      "digest": "sha256:4779c2b36646538dc0f90040fb772f62dd61e774a8349e604a14affa54009cab",
       "path": "skills/memory-systems/references/implementation.md",
-      "size_bytes": 5926
+      "size_bytes": 10529
     },
     {
       "digest": "sha256:53a831ea2385fdb1cd04e525de0bf5d0cd5161228101d1a34320656953759d6d",
@@ -4964,14 +5060,14 @@
       "size_bytes": 4120
     },
     {
-      "digest": "sha256:96d9d5cfd802a73aeda663bf2cd41d4116eb4022b7538b83fc6bb02db28f13ea",
+      "digest": "sha256:d4156f3bfaa6e853b6dc05fcc6f3ee6b3a4d64b6b45834c951593e707ac0a134",
       "path": "skills/mid-run-steering/SKILL.md",
-      "size_bytes": 3236
+      "size_bytes": 3939
     },
     {
-      "digest": "sha256:7b2bc5df558333206763023dd39c8fe98f02b8ee8c71defd219dfb7ed4b96f66",
+      "digest": "sha256:a93de14b0c2d97acc37125aab811616d69f214a27cc4c5ddd747cedffdd192cf",
       "path": "skills/mid-run-steering/references/steering.md",
-      "size_bytes": 5907
+      "size_bytes": 8039
     },
     {
       "digest": "sha256:d589677076f45faf825493496802afc9a2ae3f41e3771773d09c4f312a9b7192",
@@ -4979,14 +5075,14 @@
       "size_bytes": 4918
     },
     {
-      "digest": "sha256:ce3ea5f685f5da4076ddc2fc829eb7bd8a61d03e51d0f7279a555dfa5d197175",
+      "digest": "sha256:56a1248824ee07da304986c83fce874b3b52195657a9daa35d9964f2e6f097e3",
       "path": "skills/multi-agent-patterns/SKILL.md",
-      "size_bytes": 3775
+      "size_bytes": 5117
     },
     {
-      "digest": "sha256:1070ae60826321ab7c70461e1de5d7a83476c9df0264cdb007895aeb00dced53",
+      "digest": "sha256:cc836a2392983adbad0d1f5e2805be7da5e99d889e62be942af5b0b0dbb496ad",
       "path": "skills/multi-agent-patterns/references/frameworks.md",
-      "size_bytes": 5395
+      "size_bytes": 10473
     },
     {
       "digest": "sha256:664ec46783e892180450d028a0a9916dbbb87b1b610b79bbeec9477b55d635cf",
@@ -4994,34 +5090,34 @@
       "size_bytes": 3324
     },
     {
-      "digest": "sha256:d03d54f4e8c687de41ea8765305f3c7351cb9cb80031e7f01f7e7ab82d4ae998",
+      "digest": "sha256:a9806747234296cbcddd09082881e5773f46dcb2c5ab8f4fda8db9103f0cfde1",
       "path": "skills/project-development/SKILL.md",
-      "size_bytes": 3828
+      "size_bytes": 4734
     },
     {
-      "digest": "sha256:a9bf9f817a8ebab7c0b5d7f9e7b55c7b861a38cf0141ecc707cecdf50d07f4ce",
+      "digest": "sha256:6c43eb4698893f31c1b903b204824ced839987d44bcb5341fc8b6948c089becc",
       "path": "skills/project-development/references/case-studies.md",
-      "size_bytes": 3816
+      "size_bytes": 4268
     },
     {
-      "digest": "sha256:442ea6fa5ab881b839bb7fb33a04a14319b046a9fbf05ceec0b073a07e6e3964",
+      "digest": "sha256:0e116273dc4faeea2f4e5187ffc601bf8e15eb89fe87b0b7ea9c3fcd05a44720",
       "path": "skills/project-development/references/pipeline-patterns.md",
-      "size_bytes": 5348
+      "size_bytes": 10161
     },
     {
-      "digest": "sha256:f75fff6a2e88d70c301c6e707f43f1aeeac44efe0453575201b87143b5f46c9f",
+      "digest": "sha256:dafe46fcd9d1a05c2148450d82b19290dd276d0d1d17ea169a7d2881f85b3cb1",
       "path": "skills/project-development/scripts/pipeline_template.py",
-      "size_bytes": 25921
+      "size_bytes": 26862
     },
     {
-      "digest": "sha256:7359c6887c67da6cafd15220b2783433387b63ce965f6ffb9ddd1f0ece2718f9",
+      "digest": "sha256:4812b95269ae1ef48809998cec9d928431811502fe7b6561435c9f84e01ad134",
       "path": "skills/retrieval-diagnostics/SKILL.md",
-      "size_bytes": 3123
+      "size_bytes": 3885
     },
     {
-      "digest": "sha256:9aa88b6f59d6abaacc1555b28fb208427c86eaa91e7776324aa6a01bd35dc86c",
+      "digest": "sha256:2e8f2c9acd4bd7bde142a0e83a5090bf8a0eb54ca3e886e3d95898e23b84c2da",
       "path": "skills/retrieval-diagnostics/references/trace-format.md",
-      "size_bytes": 6349
+      "size_bytes": 9442
     },
     {
       "digest": "sha256:3ed49b2193430fe92e613622863722da5a937ab9116ab93f3f91cc471e50b1c7",
@@ -5029,59 +5125,64 @@
       "size_bytes": 6002
     },
     {
-      "digest": "sha256:b6ab54ca591149f90a1cbed6d7ec71bdac3da970be1512ecf95616bbf3f5f91f",
+      "digest": "sha256:555022d8700901997672e3ee50c4ff3c314b0089ae7872d0816bb168b119981f",
       "path": "skills/runtime-continuity/SKILL.md",
-      "size_bytes": 3679
+      "size_bytes": 4469
     },
     {
-      "digest": "sha256:51dbd5a81029f8f032e25b86a5e7945ca90e04a48facc78b1d1c57efc85dc28a",
+      "digest": "sha256:288c63e03c1bebda566790e1bb0f2326076925c72000eb80624ed4636420e6fb",
       "path": "skills/runtime-continuity/references/restart-drills.md",
-      "size_bytes": 3772
+      "size_bytes": 7355
     },
     {
-      "digest": "sha256:8fcbfba15435d122af83cf62a2f75210189f1f6e66ccaefee3267cb7cc071e3c",
+      "digest": "sha256:d9fa87d3595d60ba8f8c76b47166569e2dbc28adadb7eb0cca46145b375369d1",
       "path": "skills/self-improvement-loops/SKILL.md",
-      "size_bytes": 3720
+      "size_bytes": 5711
     },
     {
-      "digest": "sha256:298aa483797079ba1d521cecc3e90532ba0d8118239f7b758ff069f4ba406761",
+      "digest": "sha256:ddc63faf6eccffaed429a63cd759c52e52c8bd2f95ded50efff4ed23969b4548",
       "path": "skills/self-improvement-loops/references/loop-design-evidence.md",
-      "size_bytes": 13811
+      "size_bytes": 11108
     },
     {
-      "digest": "sha256:aad08d41ca05f8e236a7a2f84dbc6cc0143482e7de599be6baaea3bd7f62d50a",
+      "digest": "sha256:a178b82852e3b30654892742101cb81202140d85ed6c83bb7646329dac2bcb79",
+      "path": "skills/self-improvement-loops/references/search-protocol.md",
+      "size_bytes": 6404
+    },
+    {
+      "digest": "sha256:0ccebc0810f783dd94acf51fe244d348710108dbc6a6ae329ed2dbee39198947",
       "path": "skills/self-managed-context/SKILL.md",
-      "size_bytes": 4367
+      "size_bytes": 4967
     },
     {
-      "digest": "sha256:0c48d145744e395f584bcd6b260bb434066dd932995e6e214b9ae8a2b2aade01",
+      "digest": "sha256:8f8bb208be4f6f21ac68582bb6f1e6132f58ead343a9c44747b1501becddd33c",
       "path": "skills/self-managed-context/references/evidence.md",
-      "size_bytes": 11440
+      "size_bytes": 11574
     },
     {
-      "digest": "sha256:e3ac8b510c91e836025cc9caa30a48fbb5fa1c64aa7b7ee33bf11e01e16ea75b",
+      "digest": "sha256:c8c379f3be7f0129e4b2a622bced4dd0ee7b566aa7047347349c62971b8460f9",
       "path": "skills/self-managed-context/references/harness-protocol.md",
-      "size_bytes": 13649
+      "size_bytes": 16940
     },
     {
-      "digest": "sha256:1088a87887c531df3bbad4db46ef560e0950172a3f69da61d8f6508b758f6614",
+      "digest": "sha256:b35ec3e64c475e2407306207d550c6e3f9bd61e368201cfa2be94342d43b6a0a",
       "path": "skills/tool-design/SKILL.md",
-      "size_bytes": 3494
+      "size_bytes": 5195
     },
     {
-      "digest": "sha256:6003080b998204b1f40ff3c6976403c737ce894746581ec03e69fa086dcc8bb7",
+      "digest": "sha256:3ad19f4460fa6637c66fe7ce7ef472311c369eb5546acb28c0aba435f1e4f541",
       "path": "skills/tool-design/references/architectural_reduction.md",
-      "size_bytes": 3005
+      "size_bytes": 3392
     },
     {
-      "digest": "sha256:fe57d5a74680c6e7ddead1094bd236228d39da572eb784f625b8e9e9cd4af3e7",
+      "digest": "sha256:3d31a636843d78e26b5310b4add90128668630c94836d5126b355f93e263c671",
       "path": "skills/tool-design/references/best_practices.md",
-      "size_bytes": 3578
+      "size_bytes": 8016
     },
     {
-      "digest": "sha256:c587aa51bba6502e9c4edc0688dc61ac6e5a4416fd6cefe2d0464c204e876213",
+      "digest": "sha256:4fe89dcf2182ee913135fc00a5015f3c33b298de60af80b9f409b8bfd4cede4b",
       "path": "skills/tool-design/scripts/description_generator.py",
-      "size_bytes": 9801
+      "size_bytes": 9837
     }
   ],
   "unresolved_references": [],
@@ -5097,7 +5198,7 @@
       "path": "researcher/scripts/validate_governance.py"
     },
     {
-      "digest": "sha256:505ba9ea1d62dbeb563dc1c4151d45e1f82e1a16a28f293922dabfaef02efcb2",
+      "digest": "sha256:2fb3473f8269c376a45869642986dc8a4e5bd0793019d7a0a3fe7cb32cbb4a39",
       "id": "repository-inventory",
       "owns": [
         "identifier uniqueness",
@@ -5139,7 +5240,7 @@
       "path": "researcher/scripts/validate_platform_compat.py"
     },
     {
-      "digest": "sha256:768b1c39a0e1b26fd147094789c88ec8f42b5a58d75c7078c6e3d24996fce033",
+      "digest": "sha256:7119ca346c081dbfa8058da9f802921f6a2ab1429ec0f6c64e9e8dce34fd157a",
       "id": "plugin-archive",
       "owns": [
         "release file selection",

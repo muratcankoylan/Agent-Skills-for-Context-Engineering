@@ -3,37 +3,45 @@ name: multi-agent-patterns
 description: "Decide whether to split work among agents. Choose a supervisor, peer handoffs or a hierarchy, then define what each worker can see, change and return for verification."
 ---
 
-# Draw the dependencies before assigning workers
+# Choose a coordination pattern from the dependency graph
 
 Start at the final check. Work backward to the artifacts it needs, who can write them and which inputs must agree. Split a branch when it can finish against a fixed input or needs an isolated context. Keep edits with one owner while each result changes the next worker's assumptions.
 
-| Dependency | Coordination |
-| --- | --- |
-| Independent searches feed one answer | A supervisor assigns distinct questions and verifies evidence at synthesis. |
-| Each finding determines the next specialist | Transfer one active assignment between peers. Stop a cycle that returns to the same owner and revision without new evidence. |
-| Groups can check their own intermediate products | Give each group a reviewer. Pass the underlying artifacts and unresolved findings up the hierarchy. |
+| Dependency | Assignment | Condition for joining the work |
+| --- | --- | --- |
+| Independent searches support one conclusion | A supervisor assigns distinct questions. | Inspect sources, [collapse duplicate origins](references/frameworks.md#resolve-apparently-unanimous-reports) and retain unresolved conflicts. |
+| Each finding determines the next specialist | Transfer one active assignment between peers. | Confirm ownership. Stop if the same owner receives the same revision again without new evidence. |
+| Groups can verify intermediate products locally | Let each group check its own artifacts. | The root verifies the combinations that cross group boundaries, including rollback. |
 
-## Make the handoff testable
+Decide what to send across each boundary. Give a specialist the smallest instruction and evidence that preserve its decision. Use a versioned artifact for large inputs or exact output. Share a longer history when the sequence itself matters, after checking the worker's access. A reviewer testing an independent hypothesis may need the raw observation without the other worker's conclusion. Try the [context and hierarchy examples](references/frameworks.md) if the coordinator is doing most of the work again.
+
+## Test the handoff at the receiving end
 
 Suppose a writer and reader must exchange a new event. Freeze one shared fixture before dividing the code. Give each worker the contract and its own source and tests. Only the coordinator can change the shared fixture.
 
 ```yaml
 task: inspect-writer
+worker: writer
 revision: v3
 attempt: 1
+max_attempts: 2
 reads: [writer, contract-v3]
 writes: [private-sample]
 return: serialized event for order O7, test result, unresolved fields
 stop: return a gap if the v3 fixture is missing
 ```
 
-Check the sender against the authenticated assignment. Match task, revision and open attempt before consuming a reply. A success flag cannot satisfy the contract. Feed the actual serialized sample to the reader and check the decoded record against the fixture.
+Have the coordinator issue a unique task ID and positive integer attempt. Verify the sender on the authenticated channel and match the task, revision and open attempt before checking the reply. Feed the original bytes to the reader. Compare decoded fields with the fixture. The sample for this assignment is
 
 ```json
 {"schema":"v3","event":"order-created","id":"O7"}
 ```
 
-If the writer emits v2, rerun the writer within its retry limit. If the contract changes, invalidate both dependent results. Keep unrelated work. The [offline handoff checker](scripts/coordination.py) demonstrates a rejected reply, late delivery, a verified retry and escalation for a missing reader. It handles read-only work in memory.
+A failed check on the current attempt consumes that attempt. A timeout can also close it. After either event, ignore late replies and retry within the limit. The [offline checker](scripts/coordination.py) exercises this rule for read-only work. Try the [timeout example](references/frameworks.md#supervisor-example) and inspect the accepted artifact.
+
+If the writer emits v2 under a v3 assignment, repair the writer. If the shared fixture changes, reopen every dependent check. Keep unrelated results.
+
+Keep the original artifact alongside the coordinator's summary. A summary saying “all required fields are present” cannot reveal whether the writer omitted a field or encoded it as null. If two workers disagree, rerun the deciding check on the same input revision. If both inherited a faulty fixture, consult an independent consumer or leave the contract disputed.
 
 For a write, have the recipient accept the assignment and the controller transfer ownership atomically. Reject writes from the old owner at the destination. After a timeout, verify ownership and any outstanding effects before retrying. A stale reply can be discarded even when its write has already committed.
 

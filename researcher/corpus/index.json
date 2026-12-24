@@ -58,7 +58,7 @@
       "path": "skills/evaluation/SKILL.md",
       "activation_scenarios": ["deterministic checks", "weighted rubrics", "regression suites", "quality gates", "production monitoring"],
       "mechanism_ids": ["deterministic-first-validation"],
-      "claim_ids": ["claim-evaluation-browsecomp-variance", "claim-paired-regressions", "claim-eval-rc3-dispatch", "claim-eval-rc3-routing", "claim-eval-rc3-controller"]
+      "claim_ids": ["claim-evaluation-browsecomp-variance", "claim-paired-regressions", "claim-eval-rc3-dispatch", "claim-eval-rc3-routing", "claim-eval-rc3-controller", "claim-eval-retention-pilot", "claim-eval-rc4-recovery"]
     },
     {
       "name": "evidence-reconciliation",

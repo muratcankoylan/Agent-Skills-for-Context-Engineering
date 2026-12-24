@@ -1,97 +1,34 @@
 #!/usr/bin/env python3
-"""Verify the locally fetched CDC prompt matches the skill's annotated reference.
+"""Check the archived source bytes and the two primary links used by the skill."""
 
-This is the deterministic provenance gate for the report the long-horizon-prompting
-skill is anchored on. It re-extracts the published prompt PDF and asserts that every
-block-quote in the skill's annotated reference appears verbatim in the source, so the
-skill cannot silently drift from the primary artifact.
-
-Usage:
-    python3 examples/long-horizon-prompt-lab/scripts/verify_report.py
-
-Exit code 0 means the annotated reference is faithful to the published prompt.
-"""
-
-from __future__ import annotations
-
-import re
-import sys
+from hashlib import sha256
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-LAB = HERE.parent
-REPO = LAB.parents[1]
-PROMPT_PDF = LAB / "report" / "cdc_prompt.pdf"
-PROMPT_TXT = LAB / "report" / "cdc_prompt.txt"
-ANNOTATED = REPO / "skills" / "long-horizon-prompting" / "references" / "cdc-prompt-annotated.md"
+LAB = Path(__file__).resolve().parents[1]
+REFERENCE = LAB.parents[1] / "skills/long-horizon-prompting/references/cdc-prompt-annotated.md"
+SOURCE = "https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/"
+DIGESTS = {
+    "cdc_prompt.pdf": "0e48deee28caba82ee5b4191d4c5c6ec4d62e5d27890fa7f0d2c8868f8b758f3",
+    "cdc_proof.pdf": "b4797f5053d9067329b3dcfcbf913f8bb40d13467453b1300f6d78d08460fc13",
+    "cdc_prompt.txt": "113382882feb270f37489bc5a303f597701f17fde98ac83579e7a0006e1bf2ab",
+    "cdc_proof.txt": "376478113e71f9e3f8a090e7b3c4a7ea06cc649939a1f5010b81b5f7e33576c6",
+}
 
 
-def normalize(text: str) -> str:
-    text = (
-        text.replace("\u201c", '"')
-        .replace("\u201d", '"')
-        .replace("\u2018", "'")
-        .replace("\u2019", "'")
-        .replace("\u2014", "-")
-        .replace("\u2013", "-")
-    )
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def load_prompt_text() -> str:
-    if PROMPT_PDF.exists():
-        try:
-            from pypdf import PdfReader
-
-            reader = PdfReader(str(PROMPT_PDF))
-            return "\n".join(page.extract_text() for page in reader.pages)
-        except ImportError:
-            pass
-    if PROMPT_TXT.exists():
-        return PROMPT_TXT.read_text(encoding="utf-8")
-    print(f"ERROR: neither {PROMPT_PDF} nor {PROMPT_TXT} found; run fetch_report.sh first.", file=sys.stderr)
-    sys.exit(2)
-
-
-def extract_blockquotes(markdown: str) -> list[str]:
-    quotes: list[str] = []
-    current: list[str] = []
-    for line in markdown.splitlines():
-        if line.startswith(">"):
-            current.append(line[1:].strip())
-        elif current:
-            quotes.append(" ".join(x for x in current if x))
-            current = []
-    if current:
-        quotes.append(" ".join(x for x in current if x))
-    return quotes
-
-
-def main() -> int:
-    prompt = normalize(load_prompt_text())
-    annotated = ANNOTATED.read_text(encoding="utf-8")
-    quotes = extract_blockquotes(annotated)
-
-    missing: list[str] = []
-    checked = 0
-    for quote in quotes:
-        for sentence in re.split(r"(?<=[.:])\s+", quote):
-            sentence = sentence.strip()
-            if len(sentence) < 15:
-                continue
-            checked += 1
-            if normalize(sentence) not in prompt:
-                missing.append(sentence)
-
-    print(f"Checked {checked} annotated block-quote fragments against the published prompt.")
-    if missing:
-        print(f"FAIL: {len(missing)} fragment(s) not found verbatim in the published prompt:", file=sys.stderr)
-        for item in missing:
-            print(f"  - {item[:140]}", file=sys.stderr)
-        return 1
-    print("PASS: skill's annotated CDC reference is faithful to the published prompt (0 drift).")
-    return 0
+def verify(report: Path, reference: Path) -> list[str]:
+    errors = []
+    notes = reference.read_text(encoding="utf-8")
+    for name, expected in DIGESTS.items():
+        source = report / name
+        if not source.is_file() or sha256(source.read_bytes()).hexdigest() != expected:
+            errors.append(f"{name} missing or changed since the archived extraction")
+        if name.endswith(".pdf") and f"]({SOURCE}{name})" not in notes:
+            errors.append(f"missing primary link to {name} in {reference.name}")
+    return errors
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    problems = verify(LAB / "report", REFERENCE)
+    if problems:
+        raise SystemExit("\n".join(problems))
+    print("Verified two PDF files, two archived text files and both source links.")

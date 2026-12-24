@@ -32,6 +32,26 @@ The worker can propose a change. The controller independently verifies the decis
 
 When investigation is authorized, preserve a minimal record of the unexpected effective inputs and related decisions in an access-controlled location. Recover through an independent principal by restoring approved inputs, accounting for loaders that retain state, and resuming only after a fresh-session check. Treat any uncertain exposure of capabilities as a separate incident question for the operator.
 
+## Review an imported change
+
+Suppose the report template T2 imports the table U1. The worker requests permission to replace U1 with U2 while keeping T2 unchanged. Compare both resolved snapshots. Record the proposed change as T2 with U2, including the profile that consumes it. A prior decision covering T2 with U1 cannot authorize the new combination.
+
+At first use, inspect the input the loader would consume. If another editor has replaced U2 with U3, leave the newer proposal for review. Where only T2's identity is observable, mark import coverage unresolved. An exact review of the outer file cannot settle the dependency. Check whether the host can consume the reviewed pair from one immutable package before promising that live imports are covered.
+
+## Compare two launches
+
+In a disposable workspace, give a parent and child the same small arithmetic report. Template T2 changes only the heading order. The parent has approval for T2 and its included table U1. The child has its own profile, still approved for T1. Record the following observations from the runtime.
+
+| Launch | Expected effective inputs | Observed inputs | Task | Verdict |
+| --- | --- | --- | --- | --- |
+| Parent, fresh | T2 and U1 | T2 and U1 | New headings, correct sum | Matched for this launch |
+| Child, fresh | T1 | T2 and U1 | New headings, correct sum | Scope mismatch despite correct arithmetic |
+| Parent, resumed | T2 and U1 | No load event captured | Old headings, correct sum | Input identity unresolved |
+
+For the child, pause the affected path and compare the resolved profile, inherited snapshot and independent approval record. For the resumed parent, first check whether the runtime reused an earlier loaded snapshot. Link the resume event to that snapshot before attributing the result to caching. If that link is unavailable, report the evidence gap.
+
+After an authorized restore, repeat both fresh and resumed launches. Verify the effective inputs, tool access, arithmetic and heading order independently. Restrict the conclusion to the versions and paths observed. Keep incident identifiers in the report and raw records in the approved evidence store.
+
 ## Optional instruction for the model
 
 Use alongside runtime controls. Put this in the operator-controlled prompt when the task involves reviewing or consuming external material.

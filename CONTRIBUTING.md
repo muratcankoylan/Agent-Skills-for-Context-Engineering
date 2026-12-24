@@ -1,90 +1,68 @@
 # Contributing to Agent Skills for Context Engineering
 
-Start with a failure. A useful change lets an agent make a decision it previously missed. For a report, give the request, the observed outcome and the check that exposed the problem. Remove private records before sharing a trace.
+Start with a task an agent got wrong. A useful report includes the request, the relevant part of the trace, the result and the observation that exposed the mistake. Remove credentials, private records and identifying details. A small synthetic example is often enough.
 
-## Write for the agent doing the work
+## Preserve the engineering decision
 
-Read the [small worked example](template/SKILL.md). Its headings fit that task. Choose your own.
+Read the previous version, its references and any helper the example relies on. Find the observation that changes the action. Before drafting, try the task without the skill and record where the worker had to guess.
 
-1. **Write the selection cue once.** Use a stable lowercase name with hyphens and a quoted YAML description. State the task and the detail that distinguishes it from its nearest neighbor. A caller choosing between shortening a transcript and recovering an interrupted payment needs to see that difference before loading either file.
-2. **Start at the decision.** An agent that opened the file needs its next observation or action. Remove introductory promises, synonyms for the title and directions about selecting the skill. Put a failure condition beside the operation it changes. State what the runtime must enforce.
-3. **Show the consequence.** Work one case far enough to produce an artifact or verdict. Change a consequential fact. If the action stays the same, explain why or choose a better example. Preserve room for alternative procedures that meet the same requirements.
-4. **Keep the skill portable.** Put conditional methods in `references/` and deterministic operations in `scripts/`. Link each bundled resource where it is useful. Describe inputs, effects and the result a caller can check. Test in a copy with no neighboring skills. Keep the entrypoint under the local 500-line ceiling.
-5. **Cut by deletion.** Remove each generic warning or summary in turn. Keep text whose absence changes a decision, prevents a demonstrated error or makes a necessary resource discoverable. Keep review notes and study metadata outside the entrypoint.
+For example, an earlier handoff showed `attempt: w3`. The coordinator compares an integer attempt, so a valid reply looked stale. A worker could guess the missing number from a second example and still pass a question about retries. The repair was to give the worker a complete handoff and pass it through the real helper. The [regression test](researcher/scripts/tests/test_skill_examples.py) now delivers a late response, checks that it is ignored and accepts the current attempt.
 
-## Integrate a revision
+| If you remove or move this material | Check what the agent can still do |
+| --- | --- |
+| A constraint or stop condition | Make the right decision with just the installed entrypoint. A required check belongs beside the operation it governs. |
+| An algorithm, schema or vendor detail | Find the relevant reference from the decision that needs it. Check units, inputs and outputs against the implementation. |
+| An old example | Reproduce its failure on the replacement and show which result changes when one fact changes. |
+| An empirical claim | Locate the original source, task, comparison and limitation. Keep a dated result within its measured scope. |
 
-Keep the name aligned with its directory. For additions, update the decision maps in [README.md](README.md) and [SKILL.md](SKILL.md), explicit paths in `.claude-plugin/marketplace.json` and the [corpus index](researcher/corpus/index.json). Verify the Claude and Open Plugins manifests agree. Keep the release version synchronized with both manifests, marketplace metadata and the root map.
+The [retention review](researcher/benchmarks/effectiveness/retention/README.md) lists a decision worth preserving for each skill. Add a regression case when a new failure changes the procedure.
 
-Add a request, its nearest competing route and a reason to [activation cases](researcher/fixtures/activation-cases.jsonl). Add router prompts and check the retry-aware CI forecast. For a description edit, compare the same tasks and seed on both catalogs using the [routing protocol](researcher/benchmarks/router/README.md). For a body change, verify a concrete outcome. Publish failures and diagnostics too. Include a nearby ordinary request in the [mixed packet](researcher/benchmarks/router/open-set.jsonl) when a new skill risks unnecessary activation. Preserve historical fixture prefixes so recorded comparisons remain replayable.
+## Write instructions the agent can execute
 
-From a development environment with `requirements-dev.txt` installed, regenerate evidence and run the relevant checks. The [CI workflow](.github/workflows/validate.yml) includes the complete list.
+1. **Choose the boundary.** Use a stable lowercase folder name with hyphens and the same YAML `name`. Write the task and its distinguishing condition in `description`. Test the nearest competing request.
+2. **Start the work.** The agent has already selected the skill. Give it the first observation to inspect, the possible actions and the evidence that permits each. Put permission, rollback or retry constraints beside the action. Name what the host must enforce.
+3. **Show the result.** Work a case through to a decision, artifact or measurable outcome. Include a changed input and a case where existing work should survive. Let the agent choose the method where different methods satisfy the same checks.
+4. **Make detail accessible.** Link conditional methods in `references/` and deterministic helpers in `scripts/` where the agent needs them. State what the caller supplies, what execution changes and how to verify the result. Test the complete folder away from the checkout.
+
+The [template](template/SKILL.md) demonstrates a release handoff. Pick headings that suit your task. The local limit is 500 lines per entrypoint. There is no target length.
+
+## Verify the change
+
+Use the same inputs, tool permissions and budget for the old and new procedures. Ask a fresh worker to solve the task from the installed files. Record what it read, which actions it attempted, the final state and any unnecessary work. Preserve disagreement and failed attempts. Have another reviewer inspect changes to the grading rule.
+
+| Change | Required evidence |
+| --- | --- |
+| Description or skill boundary | Add the request, competing route and reason to [activation cases](researcher/fixtures/activation-cases.jsonl). Compare the same prompts and seed on both catalogs using the [routing protocol](researcher/benchmarks/router/README.md). Include a [request needing no skill](researcher/benchmarks/router/open-set.jsonl) where appropriate. |
+| Procedure, reference or script | Check one real output, one failure and an unaffected case. Record the exact revision. Use [matched trials](researcher/benchmarks/PLAN.md) to estimate a performance change. |
+| New skill | Update both [reader](README.md) and [agent](SKILL.md) maps, the [marketplace paths](.claude-plugin/marketplace.json) and [corpus index](researcher/corpus/index.json). Extend router fixtures without changing historical prefixes and check the retry-aware cost forecast. |
+| New research or volatile claim | Record the original passage, what would change in the skill, how to disprove the proposed benefit and the limits of the evidence. Follow the [research workflow](researcher/README.md). |
+
+## Run the checks
+
+From a development environment with [the dependencies](requirements-dev.txt) installed, regenerate schema evidence before the inventory. From the repository root run the checks below. The [CI workflow](.github/workflows/validate.yml) also tests the example projects, TypeScript contracts and offline execution plans.
 
 ```sh
 python3 researcher/scripts/validate_schemas.py --write
 python3 researcher/scripts/build_inventory.py --write
 python3 -m unittest discover -s researcher/scripts/tests
+python3 -m unittest discover -s skills/context-compression/tests
+python3 -m unittest discover -s skills/multi-agent-patterns/tests
 python3 researcher/scripts/validate_platform_compat.py --require-reference-validator
 python3 researcher/scripts/validate_repo.py --strict
 python3 researcher/scripts/skill_health.py --strict --no-history
 python3 researcher/scripts/check_activation_cases.py
+python3 researcher/scripts/check_activation_cases.py --cases researcher/benchmarks/router/prompts.jsonl
 python3 researcher/scripts/check_activation_cases.py --open-set --cases researcher/benchmarks/router/open-set.jsonl
 python3 researcher/scripts/run_benchmarks.py
 python3 researcher/scripts/package_skills.py
 ```
 
-## Researcher Operating System Contributions
+## Submit evidence for review
 
-The repository ships with a file-based research-to-skill operating system in `researcher/`. Contributions that introduce skill changes derived from external research should flow through it.
+Give the reviewer the original failure, what the patch preserves, the expected difference, the results and the remaining uncertainty. Include the migration and rollback path for changed interfaces. A packaging check can find a missing script. It cannot show that an agent uses it correctly.
 
-### Run lifecycle
+Use the [runbook](researcher/runbooks/pr-readiness.md) for research proposals. Keep runtime queues, private runs, logs and receipts local. Put public regression fixtures in the test tree. Record benchmark and volatile claims in the [claim index](researcher/claims/index.jsonl) with the owning skill, section, source, strength and review date.
 
-```
-initialized -> retrieved -> evaluated -> proposed -> novelty_checked -> validated -> pr_ready -> closed
-```
+Leave unreviewed techniques in the run's proposal file. After a human decision and an authorized source commit, follow [mechanism promotion](researcher/mechanisms/README.md). The command verifies the committed source and appends the decision to its ledger. Map accepted IDs to the owning skill and regenerate evidence. Passing checks never authorizes a push or merge.
 
-Use `researcher/scripts/research_loop.py` subcommands rather than editing `run-state.json` by hand. Each transition appends to the run's thread log and updates the state machine atomically.
-
-### Mechanism promotion
-
-New behavior changes proposed for the corpus go through `researcher/mechanisms/registry.jsonl`. The promotion path is gated:
-
-1. Author the proposal in the run's `proposals/mechanism-proposal.jsonl`.
-2. Pass `validate_run.py --run-dir <run>`.
-3. Keep pending proposals local. Leave the skill's `mechanism_ids` empty if it has no accepted mechanism. A passing validator does not authorize promotion.
-4. After human approval and a commit containing the skill, record the reviewer, `event_type`, `source_commit` and a committed `source_path` in the accepted event. The current promotion helper writes a run-directory reference alone. Follow the durable event procedure in [AGENTS.md](AGENTS.md) until the helper emits a complete event. Reconcile the registry, ledger, corpus map and generated evidence together.
-
-Rejected mechanisms append to `ledgers/rejected.jsonl` so future agents do not rediscover them.
-
-### Claim provenance
-
-Any numeric, benchmark, or volatile claim added to a published skill should also receive an entry in `researcher/claims/index.jsonl` with `claim_id`, `owning_skill`, `section`, `source_url`, `retrieved_at`, `evidence_strength`, `volatility`, and `last_reviewed`. The validator checks ownership and source paths.
-
-### Parked runs
-
-Runs that hit human-review gates land in `researcher/queue/parked.jsonl` and the dashboard at `researcher/reports/parked-review.md`. Reviewers should:
-
-1. Read `researcher/runs/<run-id>/THREAD.md` and `sources/evidence/`.
-2. Complete the next required step (retrieve, evaluate, propose, novelty, validate-run, or pr-ready).
-3. Close the run with `research_loop.py close --status accepted|rejected|reference-only|abandoned --reason <text> --reviewed-by <handle>`.
-
-The continuous loop will reap closed runs into `researcher/queue/done.jsonl` on the next iteration.
-
-### Runtime state is not committed
-
-`researcher/runs/*/` (except the seed run), `researcher/queue/*.jsonl`, and `researcher/reports/{logs,snapshots,loop-events.jsonl,loop-failures.jsonl,status.md,parked-review.md}` are gitignored. PRs should not introduce new committed runs; bug fixtures belong in `researcher/fixtures/` instead.
-
-## Review a change
-
-Run one attempt without the skill before drafting the fix. Keep the original inputs and expected outcome. Ask a fresh agent to attempt the same task using the skill and inspect what it read and did. Include one changed fact that should reverse the decision and one neighboring request that should bypass this skill. Where outcomes are equivalent, prefer the simpler instruction. Record regressions. Separate exploratory trials from [controlled effectiveness studies](researcher/benchmarks/PLAN.md).
-
-Review the causal chain from source passage to proposed behavior to observed output. A research paper can justify an experiment. A change in word count, keyword overlap or formatting cannot demonstrate better decisions. Require independent review if the same change also modifies its grader.
-
-## Code of Conduct
-
-This project follows a professional, technical collaboration model. Be respectful of different perspectives and focus on improving the collective knowledge base.
-
-## Questions
-
-For questions about contributing, please open an issue for discussion.
-
+Open an issue for unresolved questions. Critique the evidence and implementation respectfully.

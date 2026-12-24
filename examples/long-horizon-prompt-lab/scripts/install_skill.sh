@@ -22,8 +22,11 @@ fi
 
 echo "Installing long-horizon-prompting into $DEST"
 mkdir -p "$TARGET/.cursor/skills"
-rm -rf "$DEST"
-cp -R "$SRC" "$DEST"
+if ! mkdir "$DEST"; then
+  echo "Choose an unused installation directory. Back up an existing skill before upgrading." >&2
+  exit 1
+fi
+cp -R "$SRC/." "$DEST/"
 
 echo "Installed files:"
 find "$DEST" -type f | sort | sed "s#$TARGET/##"

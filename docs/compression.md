@@ -5,6 +5,8 @@ doc_type: research
 source_url: No
 ---
 
+> Historical source material. See the [reading guide](README.md#historical-reading-files) for the scope of these notes and the current procedures.
+
 Evaluating Context Compression for AI Agents
 By Factory Research - December 16, 2025 - 10 minute read -
 

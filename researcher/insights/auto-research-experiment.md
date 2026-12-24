@@ -1,4 +1,4 @@
-> Historical snapshot. The [current authoring guide](../../CONTRIBUTING.md) supersedes earlier heading requirements and lexical routing checks.
+> Historical findings from versions 2.2 and 2.3. For the current checks, see the [authoring guide](../../CONTRIBUTING.md) and [evaluation plan](../benchmarks/PLAN.md). The present checker validates the routing inputs. An independent worker supplies predictions.
 
 # Auto-Research Experiment: Lessons From Building The Researcher OS
 

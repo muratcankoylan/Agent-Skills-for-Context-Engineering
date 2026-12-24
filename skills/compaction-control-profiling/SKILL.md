@@ -3,44 +3,40 @@ name: compaction-control-profiling
 description: "Profile when a model compacts context across workloads and budgets. Measure timing, compression, archive retrieval and serving cost to choose between model and harness control."
 ---
 
-# Choose who controls compaction
+# Decide who should compact context
 
-Find a workload where the model has to make the decision. A correct answer before the first warning tells you little about whether the model can manage a full window. A correct answer after an automatic fallback may owe its success to the harness.
+Find a task where the model actually faces a full window. Finishing before the first warning gives little evidence about its ability to manage pressure. Finishing after a fallback may tell you more about the harness. Make the decision separately for each model version, workload and budget range.
 
 ## Pair tasks at several context budgets
 
-Record the model revision, prompt, tools, serving stack and current policy. Define the required outcome, unacceptable failures, meaningful gain and trial budget before tuning.
+Record the model, prompt text and hash, tools, runtime, serving stack and current policy. Define success, unacceptable failures, a meaningful gain and an experiment budget before tuning. If traces are unavailable, deliver a test plan and leave the decision open.
 
-Estimate demand from a generous reference run with compaction disabled. Divide peak serialized input by each proposed input budget. A truncated trace gives a lower bound. Include the deployment budget and progressively halve or double the limit to bracket typical peaks. Count fixed instructions, tool schemas and interface documentation against each limit.
+Estimate demand from a generous run with compaction disabled. Divide peak serialized input by each candidate input budget after reserving the response. A truncated run gives only a lower bound. Include the deployment budget and halve or double it to bracket typical peaks. Count instructions, tool schemas, interface documentation and warnings against each limit.
 
-Run each task under both policies from the same starting state. Vary order, repeat attempts and keep the grader, hard limits and overflow fallback fixed. Protect current instructions, later corrections and pending operations in both arms.
+Pair tasks from identical starting states. Alternate or randomize order, repeat attempts and hold the grader, budget and overflow fallback fixed. Protect instructions, later corrections and pending operations in both arms.
 
-- **Harness control.** Fix the trigger, retained range, summarizer and its budget.
-- **Model control.** Provide a usage readout and a tool to collapse a settled range into a summary. Archive originals by stable tag before replacement. Reject split exchanges and leave the view unchanged if archiving fails. Log reads through every retrieval path.
+- **Harness control.** Fix the trigger, retained range, summarizer and its allowance.
+- **Model control.** Refresh visible token usage at each decision. Let the model replace a settled range with its own summary. [Archive originals under stable tags](references/profiling-protocol.md#9-interface-contract) and log every read path. Reject split exchanges. Leave the view unchanged if archiving fails.
 
-These arms compare complete policies. To isolate timing, change only the trigger while holding summarization and retention fixed.
+These policies differ in timing, retained scope and summary author. To test timing alone, vary just the trigger. If model state can persist independently of compaction, test each switch alone, both together and both off. Keep tools fixed. [OpenAI's ARC-AGI-3 report](https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/) examined retained reasoning and compaction on that benchmark. Measure both on the target workload. When the switches are coupled, report the combined effect.
 
-If the host can carry forward model state independently of compaction, cross these switches in a second experiment. Compare neither, carry alone, compaction alone and both. Keep tool availability fixed. [OpenAI’s ARC-AGI-3 report](https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/) illustrates why a harness comparison can combine these effects. If the host couples them, report the bundle.
+## Read the trace before tuning
 
-## Read the trace before changing the prompt
+Compute [five measurements](references/profiling-protocol.md#5-metric-formulas) per budget. Separate distinct tasks, repeated attempts and individual calls.
 
-For each budget, use the [trace schema and metric definitions](references/profiling-protocol.md) to distinguish the following cases.
-
-| Observation | Check next |
+| Observation | What to check |
 | --- | --- |
-| Few attempts include a successful collapse | Separate no pressure, ignored warnings, rejected calls and hidden fallbacks. Verify the model could see the tool. |
-| First collapse happens at low fill | Compare runs with and without the timing instruction at tight and loose budgets. Check which tasks compacted in each arm. |
-| The model answers immediately after a warning | Grade completeness. If work remains, test a warning that names the next action. Change warning wording separately from the timing cue. |
-| Large collapse, few archived reads, worse answers | Restore the omitted evidence in a replay. Check for repeated tool calls that bypass the archive. |
+| Few runs have an accepted model collapse | Distinguish no pressure, ignored warnings, rejected calls and automatic fallback. Confirm tool visibility. |
+| The first collapse occurs at low fill | Verify the readout was current. Compare the same tasks with and without the timing cue at tight and loose budgets. |
+| A warning is followed by an answer | Grade completeness. Test different warning wording while keeping the timing cue fixed. |
+| Compression is large and few archives reopen | Inspect repeated searches. If outcomes worsen, restore omitted evidence in a replay. |
 
-For each collapse, retain the run and range IDs, triggering input size, budget, result, next input size and links to archive reads. Count calls and distinct affected tasks separately. Divide reopened collapses by successful collapses, including those at the end of a run. If retrieval paths are unobserved, report a lower bound.
-
-For example, a collapse at 24,000 input tokens followed by a request of 8,000 gives a compression factor of 3. Two later reads of its children count as one reopened collapse. If the run instead times out before the next request, record a failure and leave the factor unavailable.
+For a collapse at 24,000 input tokens followed by a request of 8,000, the factor is 3. The next request includes any new output, so this ratio can fall below one. Two reads from that collapse count as one reopened collapse. Divide distinct reopened collapses by all successful collapses, including terminal ones. Report a lower bound for incomplete read instrumentation. A timeout before the next request counts as a failed task and leaves the factor unavailable.
 
 ## Select a policy for each pressure range
 
-Test a later timing floor when early collapse loses evidence. If the floor suppresses useful calls, lower it or clarify the expected action. For a hybrid, leave room for tool bursts between the floor, warning, fallback and hard limit. Test it as a separate policy.
+Try a later timing floor when premature compaction loses evidence. If the floor suppresses useful calls, lower it or explicitly ask the model to compact when work remains. For incomplete answers after warnings, separately test “Space is low. Compact completed work and continue checking the remaining items.” Grade against the full list of requirements.
 
-Compare paired task outcomes and uncertainty, failures, fallback use, cumulative input, generation, prefill and measured cost or latency. Include summarizer calls. Retain the baseline for inconclusive results. Confirm the choice on fresh tasks and repeat after changes to the model, prompt, workload or runtime. Without traces, report a proposed experiment.
+Test a hybrid as a separate policy. Suppose the input cap is 16,000 tokens, growth between decisions is bounded at 2,000 including wrappers and generated turns, and an ordinary turn uses 1,000. Try fallback at 14,000, warning at 12,000 and floor at most 11,000. [Recheck this order at every budget](references/profiling-protocol.md#8-hybrid-layering). Treat recent maxima as estimates and enforce the hard limit before every request.
 
-[Published comparisons](references/evidence.md) show differences across models and workloads. The [study](https://arxiv.org/abs/2611.34147) does not supply universal timing thresholds.
+[Report the assignment](references/profiling-protocol.md#11-report-template) with paired outcomes, uncertainty, failures, fallback use, total input, generation, prefill, summarizer calls and measured cost or latency. Keep the baseline when inconclusive. Confirm on fresh tasks at natural length. Repeat after model, prompt, workload or runtime changes. [Study results](references/evidence.md) from [Devoto et al.](https://arxiv.org/abs/2611.34147) illustrate how the choice can vary across models.

@@ -763,6 +763,11 @@ class InventoryBuilder:
             return self._category("researcher/benchmarks/effectiveness/tasks/*", records)
         for path in ("cases.py", "grade.py", "task.md", "captures.json", "README.md"):
             self.add_source(tasks_dir.parent / "controller" / path)
+        for path in ("grade.py", "task.md", "captures.json", "README.md"):
+            self.add_source(tasks_dir.parent / "recovery" / path)
+        for path in ("grade.py", "tasks.json", "key.json", "earlier.json", "none.json",
+                     "preview.json", "revised.json", "README.md"):
+            self.add_source(tasks_dir.parent / "retention" / path)
         self.add_source(tasks_dir.parent / "verify.py")
         self.add_source(tasks_dir.parent / "rc2-answers.jsonl")
         self.add_source(tasks_dir.parent / "rc3-answers.jsonl")
@@ -880,7 +885,7 @@ class InventoryBuilder:
         identity_path = marketplace_path.with_name("plugin.json")
         identity = self.load_json(identity_path)
         identity_version = identity.get("version") if isinstance(identity, dict) else None
-        for resource in ("replay.py", "REPLAY.md"):
+        for resource in ("replay.py", "REPLAY.md", "INSTALL.md"):
             self.add_source(self.root / resource)
         root_skill_path = self.root / "SKILL.md"
         marketplace = self.load_json(marketplace_path)

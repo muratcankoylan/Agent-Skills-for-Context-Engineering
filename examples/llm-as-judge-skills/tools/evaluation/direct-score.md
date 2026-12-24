@@ -1,159 +1,37 @@
-# Direct Score Tool
+# Score one response against named criteria
 
-## Purpose
+Use [`executeDirectScore`](../../src/tools/evaluation/direct-score.ts) or [`EvaluatorAgent.score`](../../src/agents/evaluator.ts) for questions that benefit from a judgment against explicit levels. For an exact quantity, source ID or delivered effect, compare against an independent record first.
 
-Evaluate a single LLM response against defined criteria using a scoring rubric.
+## Prepare the request
 
-## Tool Definition
+Supply the original `prompt`, the candidate `response`, any permitted `context` and at least one criterion. Each criterion has a name, a description and a weight. The optional rubric supplies a scale (`1-3`, `1-5` or `1-10`) and a map of level descriptions shared across criteria.
 
-```typescript
-import { tool } from "ai";
-import { z } from "zod";
-
-export const directScore = tool({
-  description: `Evaluate a response by scoring it against specific criteria.
-Use this for objective evaluations where you need to assess quality 
-dimensions like accuracy, completeness, clarity, or task adherence.
-Returns structured scores with justifications.`,
-
-  parameters: z.object({
-    response: z.string()
-      .describe("The LLM response to evaluate"),
-    
-    prompt: z.string()
-      .describe("The original prompt/instruction that generated the response"),
-    
-    context: z.string().optional()
-      .describe("Additional context like retrieved documents or conversation history"),
-    
-    criteria: z.array(z.object({
-      name: z.string().describe("Name of the criterion (e.g., 'Accuracy')"),
-      description: z.string().describe("What this criterion measures"),
-      weight: z.number().min(0).max(1).default(1)
-        .describe("Relative importance, weights should sum to 1")
-    })).min(1).describe("Evaluation criteria to score against"),
-    
-    rubric: z.object({
-      scale: z.enum(["1-3", "1-5", "1-10"]).default("1-5"),
-      levelDescriptions: z.record(z.string(), z.string()).optional()
-        .describe("Optional descriptions for each score level")
-    }).optional().describe("Scoring rubric configuration")
-  }),
-
-  execute: async (input) => {
-    // Implementation delegates to evaluator LLM
-    return evaluateWithLLM(input);
-  }
-});
-```
-
-## Input Schema
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| response | string | Yes | The response being evaluated |
-| prompt | string | Yes | Original prompt that generated the response |
-| context | string | No | Additional context (RAG docs, history) |
-| criteria | Criterion[] | Yes | List of evaluation criteria |
-| rubric | Rubric | No | Scoring scale and level descriptions |
-
-### Criterion Object
-```typescript
-{
-  name: string;        // e.g., "Factual Accuracy"
-  description: string; // e.g., "Response contains no factual errors"
-  weight: number;      // 0-1, relative importance
-}
-```
-
-### Rubric Object
-```typescript
-{
-  scale: "1-3" | "1-5" | "1-10";
-  levelDescriptions?: {
-    "1": "Poor - Major issues",
-    "2": "Below Average - Several issues",
-    "3": "Average - Some issues",
-    "4": "Good - Minor issues",
-    "5": "Excellent - No issues"
-  }
-}
-```
-
-## Output Schema
+The following example assumes a TypeScript file in the example project root. The scoring call contacts the provider.
 
 ```typescript
-interface DirectScoreResult {
-  success: boolean;
-  
-  scores: {
-    criterion: string;
-    score: number;
-    maxScore: number;
-    justification: string;
-    examples: string[];  // Specific examples from response
-  }[];
-  
-  overallScore: number;
-  weightedScore: number;
-  
-  summary: {
-    strengths: string[];
-    weaknesses: string[];
-    suggestions: string[];
-  };
-  
-  metadata: {
-    evaluationTimeMs: number;
-    criteriaCount: number;
-    rubricScale: string;
-  };
-}
-```
+import { DirectScoreInputSchema, DirectScoreOutputSchema, executeDirectScore } from './src/index.js';
 
-## Usage Example
-
-```typescript
-const result = await directScore.execute({
-  response: "Machine learning is a subset of AI that enables systems to learn from data...",
-  
-  prompt: "Explain machine learning to a beginner",
-  
+const request = DirectScoreInputSchema.parse({
+  prompt: 'Explain how to resume the export.',
+  response: 'Check the destination for operation O41 before retrying.',
   criteria: [
-    {
-      name: "Accuracy",
-      description: "Technical correctness of explanations",
-      weight: 0.4
-    },
-    {
-      name: "Clarity",
-      description: "Understandable for a beginner",
-      weight: 0.3
-    },
-    {
-      name: "Completeness",
-      description: "Covers key concepts adequately",
-      weight: 0.3
-    }
+    { name: 'Clarity', description: 'Can a new worker identify the next step?', weight: 0.6 },
+    { name: 'Specificity', description: 'Does the answer name the operation?', weight: 0.4 }
   ],
-  
-  rubric: {
-    scale: "1-5",
-    levelDescriptions: {
-      "1": "Completely fails criterion",
-      "2": "Major deficiencies",
-      "3": "Acceptable but improvable",
-      "4": "Good with minor issues",
-      "5": "Excellent, no issues"
-    }
-  }
+  rubric: { scale: '1-5' }
 });
+
+const result = DirectScoreOutputSchema.parse(await executeDirectScore(request));
+if (!result.success) throw new Error('Scoring failed');
+console.log(result.overallScore, result.weightedScore);
 ```
 
-## Implementation Notes
+The scorer applies input defaults for omitted weights and for a rubric with no scale. Parsing locally also lets you inspect the request before sending. Use distinct names and weights between zero and one. At least one weight must be positive. The arithmetic mean includes every criterion. The weighted mean excludes the contribution of a zero-weight row.
 
-1. **Chain-of-Thought**: Implementation should use CoT prompting for more reliable scoring
-2. **Calibration**: Include few-shot examples of scores at each level
-3. **Justification First**: Ask for justification before score to reduce bias
-4. **Length Normalization**: Consider response length when appropriate
+## Check the evidence
 
+The scorer requires exactly one integer score within the requested scale per named criterion and returns rows in request order. Each row should contain `criterion`, `score`, `maxScore`, `justification`, `evidence` and `improvement`. The summary contains an assessment, strengths, weaknesses and priorities. Metadata identifies the configured model, number of requested criteria and elapsed time.
+
+For a clarity score of 4 and specificity score of 5, the arithmetic mean is 4.5 and the weighted mean is 4.4. A repeated clarity row leaves specificity unmeasured and invalidates the judgment. Invalid requests, provider failures and malformed results return `success: false`, empty scores and placeholder zeros. Keep that failure separate from rated answers.
+
+A successful parse cannot establish whether the cited evidence exists. Check the relevant passage, compare the score with human judgments and test whether an equally accurate shorter answer receives a different rating. Keep the rubric fixed during comparison.

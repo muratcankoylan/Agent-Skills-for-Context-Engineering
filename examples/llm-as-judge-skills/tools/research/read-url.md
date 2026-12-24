@@ -1,5 +1,7 @@
 # Read URL Tool
 
+> Design sketch. The [TypeScript package](../../src/index.ts) does not export this interface. Code blocks illustrate a proposed host integration.
+
 ## Purpose
 
 Extract and parse content from a given URL. Returns structured text content with metadata about the source.

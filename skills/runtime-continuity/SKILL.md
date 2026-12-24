@@ -3,36 +3,42 @@ name: runtime-continuity
 description: "Prepare a handover or resume interrupted work. Check the working revision, verify which worker owns pending writes and decide what can safely continue after a crash or timeout."
 ---
 
-# Resume interrupted work
+# Hand work over without repeating an effect
 
-Start with the last effect you can verify. A checkpoint that says “sent” may have been persisted before dispatch. A checkpoint that still says “pending” may describe a write that already committed.
+Identify the first operation whose outcome the next worker would have to guess. Record the last verified result, its inputs and the next authorized read that could resolve the uncertainty. A checkpoint can precede a dispatch or trail a commit. Check both sides of that gap.
 
-Compare the current request, permissions, workspace revision and local edits with the handoff. Keep unrelated edits. A test run on the base revision cannot certify the working tree. Recheck only the assumptions that depend on changed inputs.
+## Rebuild the starting state
 
-Before handing work over, record the current revision, local changes, last check and its inputs, unresolved operations and the next permitted read. Name the event that transfers write access. If the next worker has to infer ownership from silence, the handover is incomplete.
+Recover the current request from the controller. Compare it with the last instruction the previous worker applied. A correction can arrive while a worker is offline. Suspend affected dispatches until the revisions agree. After a cancellation, follow the host's rules for inspecting outstanding effects.
 
-An update may have arrived while the worker was offline. Compare the last applied instruction with the controller’s latest accepted request. Suspend affected dispatches while resolving any gap. A revoked request can still have an outstanding effect to investigate.
+| Work to resume | Evidence to obtain | If it changed |
+| --- | --- | --- |
+| Local edits | Base revision, staged and unstaged differences, relevant untracked files and ownership | Preserve unrelated edits. Recheck the affected behavior on the current tree. A pass on the base covers only the base. |
+| Paginated scan | Snapshot, filter, sort order and cursor, including the tie-breaker for equal keys | Recover the same snapshot or restart the affected scan. A new row before a page boundary can invalidate every later offset. |
+| Write | Original request, operation identity, current grant and evidence of ownership transfer | Hold competing writes until the controller or destination can reject the old writer. A missed heartbeat cannot revoke access. |
+
+When a checkpoint is missing, reconstruct progress from verified artifacts and destination records. Mark the interval you cannot reconstruct. An unrelated check can continue within its own permissions and budget.
 
 ## Recover an operation
 
-Look up the original operation at its destination. Match the account, target, operation ID, input revision and request content. A receipt for a previous revision answers a different question. If you control the caller, save this identity before dispatch and record the receipt separately after verification. Keep secrets out of the handoff.
+If you control the caller, persist the intent before dispatch. Include account, target, operation ID, request revision, immutable content reference and any retry key. Record the observed result separately. Keep credentials out of the handoff.
 
-Before issuing any write, verify current authority, remaining budget and exclusive ownership. A missed heartbeat cannot revoke the previous writer's access. If the destination can still accept writes from that worker, hold competing mutations until the controller can enforce the transfer.
+Look up the original operation at its destination using permitted reads. Check all identifying fields. A matching key with different content is a conflict. A matching acceptance receipt can still leave delivery pending.
 
-| Destination evidence | Next action |
+| Evidence for the exact operation | Action |
 | --- | --- |
-| Matching effect verified | Save the receipt and skip the write. |
-| Matching attempt still queued or running | Follow that attempt within the polling budget. |
-| Dispatch ruled out, or authoritative terminal failure with no effect and no outstanding attempt | Recheck preconditions and proceed if still authorized. |
-| Lost reply or missing status | Treat delivery as unknown. Apply the replay test below. |
-| Partial batch | Reconcile each independently committed item. A batch cursor cannot tell which acknowledgements were lost. |
+| All required effects verified | Save the receipt and close the item. |
+| Queued or running | Follow that attempt within a bounded polling window. |
+| Dispatch ruled out, or terminal failure with no effect and no outstanding attempt | Recheck preconditions, ownership, grant and budget before a fresh attempt. |
+| Missing status, stale list view or lost reply | Record an unknown outcome. Apply the replay test below. |
+| Partial batch | Reconcile each independently committed item. Preserve pending and completed IDs when resuming the remainder. |
 
-For an unknown outcome, replay only if the [destination's idempotency contract](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) still covers the original key, identical request and all consequential effects through delivery. A service may deduplicate the record yet bill twice or notify twice. If coverage is unclear or the key expired, hold that operation and its dependents. Continue independent work. A compensating write needs its own authorization.
+For an unknown outcome, check the [destination's idempotency contract](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Does it cover the identical request under the original key, in this account, through the latest possible arrival of the retry? Does the guarantee extend to billing, notifications and downstream delivery? If every answer is yes, recheck authority, ownership, budget and preconditions before replay. Otherwise hold that operation and its dependents. A compensating write needs its own authorization.
 
-## Leave the next worker a decision
+## Leave a decision the next worker can verify
 
-> Export E7, revision 41, staging account blue. The submit timed out. Receipt R40 covers revision 40 only. Status may lag and the original key has expired. Hold E7 and check the provider's delivery history for operation O41. The input validation report can still be prepared.
+> Staging account blue, export E7, revision 41. Controller transfer 19 gives the successor exclusive write access. The submit timed out. Receipt R40 covers revision 40. Status may lag and the retry key expired. Hold E7. Check delivery history for operation O41 until the polling budget ends, then escalate to the export owner. Input validation can continue independently.
 
-If the provider confirms O41 committed and the manifest matches revision 41, attach its receipt and close the export. If the lookup is empty, keep the hold. Record which check remains open, who can resolve it and when polling must stop.
+Close E7 only if the destination confirms O41 and its delivered manifest matches revision 41. An empty lookup leaves the hold in place. Include the relevant evidence locations, outstanding checks and transfer event in the handoff so the successor can verify them.
 
-Use the [restart drills](references/restart-drills.md) to test a dirty checkout, late worker and partial batch against an uninterrupted run.
+Use the [dirty checkout and partial export records](references/restart-drills.md) to prepare the handoff. To test a controller, [interrupt a simulated write](references/restart-drills.md#simulated-write-handoff) and compare its full event history with an uninterrupted run.

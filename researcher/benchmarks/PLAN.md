@@ -32,6 +32,8 @@ The [May baseline](router/results-published/2026-05-15.md) stopped at 566 of 600
 
 ## Stage 3
 
+The [decision review](effectiveness/retention/README.md) asks whether an agent can identify a rule when the prompt supplies the facts. The [recovery exercise](effectiveness/recovery/README.md) tests a different failure. A worker can return a plausible status while duplicating a notice. Inspect the recorded calls and destination effects as well as the answer. Both are exploratory development exercises. Reserve unfamiliar tasks for any confirmatory comparison.
+
 ### Specify the experiment before running
 
 1. Start with a real failure and state the changed decision. Define success as a check on the resulting artifact or external state. Include preservation of existing work and a critical failure that cannot be offset by a higher average. Keep constraints on process only when the process matters, such as permission checks or a forbidden write.

@@ -1,5 +1,7 @@
 # Orchestrator Agent
 
+> Design sketch. The [TypeScript package](../../src/index.ts) does not export this interface. Code blocks illustrate a proposed host integration.
+
 ## Purpose
 
 The Orchestrator Agent manages complex workflows by delegating tasks to specialized agents, coordinating their outputs, and ensuring coherent end-to-end execution. It serves as the primary interface for multi-agent operations.

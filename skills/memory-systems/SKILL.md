@@ -3,36 +3,40 @@ name: memory-systems
 description: "Design and test cross-session memory for changing preferences, entities and relationships. Choose a retrieval method, handle late corrections and verify what survives deletion."
 ---
 
-# Define the questions a memory store must answer
+# Design memory from the questions it must answer
 
-Write a small set of queries with the authorized account, subject, expected source and acceptable answer. Include a changed fact, an ambiguous name, a question with no evidence and a better-looking match in another account. Preserve the account boundary through candidate selection, joins, reranking and fallback.
+Start with a handful of queries and the records that justify each answer. Pin the account, subject, property, effective time and what the store could know at the requested cutoff. Include a changed fact, an ambiguous name, a question with no evidence and a stronger-looking match from another account. Preserve access boundaries through filtering, joins, reranking and fallback.
 
-## Separate when a fact applied from when it arrived
+## Decide whether to write
 
-On Friday a workspace recorded west as its default region. A change to east took effect Monday. The store received it Wednesday.
+Keep temporary calculations in working state. Retain an event if a later worker needs to reconstruct what happened. Derive a reusable preference only when the source, scope and permitted lifetime are clear. “Use east for this build” can explain a deployment while the team's default stays west.
 
-| Source | Value | Effective from | Recorded on |
-| --- | --- | --- | --- |
-| Policy A | west | Friday | Friday |
-| Change B, supersedes A | east | Monday | Wednesday |
+Store a stable subject ID separately from the display name. Resolve two teams with the same name before reading or writing a preference. If the account and project still leave multiple matches, ask for the missing discriminator. Similarity cannot determine ownership.
 
-- **What applied on Tuesday, given Wednesday's records?** East, from B.
-- **What would the assistant have reported on Tuesday?** West, from A, assuming A then had no known end.
+Keep source and record IDs with each value. Label inferences. An imported note that quotes a policy and the policy itself provide a single observation. [Track their dependency](references/implementation.md#consolidate-without-losing-corrections) so the note can be invalidated when the policy changes.
 
-Filtering only on effective time leaks the later correction into the earlier view. If past versions are unavailable, say that the earlier view cannot be reconstructed.
+## Answer a historical question under two clocks
 
-Store both clocks where this distinction matters. Bind the value to a stable subject ID, property, account, source and record ID. Mark inferences separately. A later import can contradict a fact without having authority to replace it. For single-valued properties, check the expected predecessor and commit the correction atomically. Reject reuse of a record ID with changed content. Confirm persistence before promising future recall.
+A workspace recorded west as its default on Friday. A change to east took effect Monday but reached the store on Wednesday. Which region applied on Tuesday?
 
-Run `python3 scripts/memory_store.py` to exercise both queries. The [in-memory example](scripts/memory_store.py) accepts UTC timestamps and an already authorized scope. It rejects changes that reorder the timeline. The [versioned interval example](references/implementation.md#track-two-clocks-when-the-question-requires-it) shows how a historical view survives a correction.
+| Knowledge available | Answer for Tuesday | Evidence |
+| --- | --- | --- |
+| Through Tuesday | west | Policy A had no known end. |
+| Through Wednesday | east | Change B superseded A effective Monday. |
+| Through Thursday, after a duplicate of Friday's policy arrives | east | The duplicate adds no authority to reverse B. |
+
+Select records visible at the knowledge cutoff, then check when each applied. Filtering only by effective time leaks Wednesday's correction into Tuesday's view. If earlier versions are unavailable, report that the historical view cannot be reconstructed. For a project that changed owners, use both clocks on [every relationship in the path](references/implementation.md#follow-a-relationship-across-sessions).
+
+For a single-valued property, validate the predecessor and publish the correction atomically. Reject a repeated record ID with changed content. Confirm persistence before promising future recall. Run `python3 scripts/memory_store.py` for a [single-writer example](scripts/memory_store.py) using UTC and an already authorized scope. This in-memory example rejects updates that reorder the timeline. The [interval representation](references/implementation.md#track-two-clocks-when-the-question-requires-it) preserves earlier views.
 
 ## Choose the retrieval method from observed misses
 
-Start with scoped exact lookup or a file-backed baseline. For each miss, inspect the write receipt, eligible records, retrieved IDs, evidence sent to the model and final answer.
+Start with scoped exact lookup or a file-backed baseline. Trace one failure from the write receipt to eligible records, retrieved IDs, evidence delivered and final answer.
 
-- If the correct record exists under another spelling, test alias expansion or vector retrieval.
-- If the question requires a relationship, try a bounded join. Add graph traversal for paths that the simpler query cannot recover.
-- If the correct record reached the model, replay with just that evidence before changing the index.
+- If construction dropped a correction, repair extraction or consolidation. Compare the best available passage from permitted raw history with the best stored record.
+- If an alternate spelling hides the record, test aliases or vector candidates. If a relationship is missing, try a bounded join before adding general graph traversal.
+- If the correct record reached the model, replay with just that evidence. A reader failure can survive an index replacement.
 
-Before adding a memory writer, compare retrieval from the permitted raw history with retrieval from constructed records at the same read budget. Give a reviewer the best possible passage from each store. A missing correction in the constructed store points to the write path. A correction the reviewer can find but the agent cannot suggests a lookup problem. [Zhou et al.](https://arxiv.org/abs/2610.24671) report both failures on conversational tasks. Charge construction and maintenance separately.
+[Zhou et al.](https://arxiv.org/abs/2610.24671) report construction and retrieval failures on conversational tasks. Compare raw history and derived records on the [same held-out queries](references/implementation.md) with the same read budget. Charge construction and maintenance separately. Measure update accuracy, correct abstentions, unauthorized disclosures, latency and cost.
 
-Compare candidates on the [same held-out histories](references/implementation.md), measuring update accuracy, correct abstention, unauthorized disclosures, latency and cost. Distinguish service failure from an empty result. After correction or erasure, invalidate affected summaries, indexes and caches. Repeat the query after restart and verify an unrelated permitted record still works.
+Distinguish an empty result from an unavailable store. After correction or erasure, invalidate affected summaries, indexes and caches. Retry a delayed import, restart the reader and check both the changed record and an unrelated permitted one.

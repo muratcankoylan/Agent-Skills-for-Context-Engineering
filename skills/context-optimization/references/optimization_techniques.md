@@ -14,21 +14,54 @@ For a hypothetical request with a shared limit of 12,000, an output reserve of 2
 
 ## Test reversible masking
 
-Use a resolved tool call with an independent check on the stored content. A possible replacement payload is
+Use a resolved tool call with an independent check on the stored content. The local example in `scripts/compaction.py` reads a listing containing `module A=3.1` and `module B=4.0`. It retains the first finding and returns these fields.
 
 ```json
 {
   "call_id": "build-27",
   "status": "ok",
-  "finding": "Dependency lock matches release r7",
+  "finding": "module A=3.1",
   "source": "build-27/deps@r7",
-  "omitted": "full dependency listing"
+  "omitted": "full tool payload"
 }
 ```
 
 Keep any transport-level tool result envelope intact. Store the full payload first, read it back as the intended consumer, verify its version, and publish the replacement only if both storage and retrieval succeed. On a stale, expired or unauthorized reference, preserve the active copy if permitted. Otherwise report the evidence gap. Never route around the access check.
 
 Also test a repeated read, a changed source and a worker with no access. The first should recover the original material. The second must resolve to the recorded version or report it as unavailable. The last should reveal no protected payload.
+
+## Account for the first changed token
+
+Consider a hypothetical runtime that reuses the exact common prefix, with no rounding, eviction or additional reuse. The entire prior 9,200-token input is warm. The next request appends 200 tokens including wrappers. Both options fit. Replacing a 1,200-token observation with a 200-token reference changes the first token after a 2,000-token prefix.
+
+| Next request | Total input | Reused input | Input to process anew |
+| --- | ---: | ---: | ---: |
+| Append only | 9,400 | 9,200 | 200 |
+| Replace and append | 8,400 | 2,000 | 6,400 |
+| Same replacement with a cold cache | 8,400 | 0 | 8,400 |
+
+The edit frees 1,000 tokens but adds 6,200 tokens of fresh work on that warm turn. With a cold cache in both arms, it saves 1,000 tokens of fresh work. If a hard cap rules out the unedited request, compare against another feasible strategy such as a narrower next result. Include any prefix rebuilt by that alternative.
+
+To check the estimate, record the first changed serialized token, measured cache reads and writes, and fresh input by request. Compare the same workload with the edit deferred until a phase boundary. If several edits are inevitable, try one rewrite against separate rewrites that repeatedly invalidate the same suffix. Never freeze user corrections, permissions or time-sensitive facts to protect a prefix.
+
+### Put a price on the warm turn
+
+Let `u` be the unit price of fresh input and `c` the unit price of a cache read. Assume these are the only costs that change. Using the two warm rows above, the replacement changes input spend by
+
+```text
+(6,400 - 200) × u + (2,000 - 9,200) × c = 6,200u - 7,200c
+```
+
+For an illustrative tariff of five units per fresh token and one per cached token, the warm append costs 10,200 units. Replacing costs 34,000. If subsequent requests fully reuse either prefix and append the same material, the shorter prefix then saves 1,000 units per request. It takes 24 such requests to recover the initial difference. A cache eviction, archive read or different continuation changes this calculation. Check the observed remaining run length before accepting that trade.
+
+## Price a split before dispatch
+
+Suppose two source trees each need a compatibility review against one contract. Compare a sequential review with two workers on the same snapshot.
+
+1. Count the contract and tools in **each** worker request. For each step include the expected file reads, history, report and reply reserve. A worker that still cannot fit its own task needs smaller reads or a different split.
+2. Define the handoff before starting. Each worker returns the contract revision, affected callers, evidence ranges, failing inputs and unknowns. Reserve enough room in the coordinator for both reports, conflicting evidence and the final response.
+3. Include a change in which a producer on one side emits a value the consumer on the other rejects. Individually passing tests can hide the incompatibility. Assign the cross-tree check to the coordinator and verify both revisions before accepting a clean result.
+4. Withhold one worker report. Mark the corresponding coverage missing, account for any retry and report the remaining conclusions at their actual scope. If verification requires replaying both entire investigations, try partitioning by end-to-end feature instead.
 
 ## Separate savings from redistribution
 

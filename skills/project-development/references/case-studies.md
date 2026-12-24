@@ -1,6 +1,13 @@
 # Project decisions from four implementations
 
-Choose the case closest to the unresolved design question. These are accounts from specific projects. Treat historical prices, staffing and concurrency as local observations. Use [pipeline patterns](pipeline-patterns.md) to budget and test your own version.
+Each project changed several parts of a working system. Pick a decision you can isolate, preserve the current pipeline as a baseline and use the [recovery and budget checks](pipeline-patterns.md) on both versions. Historical costs, staffing and concurrency describe the original teams.
+
+| Observed failure | Comparison |
+| --- | --- |
+| Rendering a report repeats inference | Replay from the saved response and check attribution. |
+| Queries use the wrong join | Repair the definition, then test a smaller catalog. |
+| Planning consumes the work budget | Compare per-turn updates with updates after a change. |
+| Parallel searches duplicate evidence | Count distinct supported findings through final review. |
 
 ## Can an independent item be processed in stages?
 

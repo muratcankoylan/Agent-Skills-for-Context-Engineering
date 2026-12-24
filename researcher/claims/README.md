@@ -1,6 +1,8 @@
 # Claim Provenance
 
-Claim provenance records volatile, numeric, benchmark, or externally sourced claims that appear in published skills. The goal is not to cite every sentence. It is to make claims that can rot easy to audit and revalidate.
+A numerical result belongs to a task, model, comparison and measurement method. Before using one in a skill, check the original passage and preserve those limits. Record changes in the [claim index](index.jsonl) and map each ID to its [owning skill](../corpus/index.json).
+
+For example, a study comparing two benchmark suites can establish how often an event occurred in each. If tool access and task difficulty also changed, the difference cannot isolate the effect of exposing a scorer. Keep the observed counts and distinguish the competing explanations.
 
 Each line in `index.jsonl` records:
 

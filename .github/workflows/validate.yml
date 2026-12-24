@@ -22,7 +22,7 @@ jobs:
           node-version: "22"
       - run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test -- tests/pairwise-offline.test.ts --retry=0
+      - run: npm test -- tests/pairwise-offline.test.ts tests/scoring-offline.test.ts --retry=0
 
   example-generator:
     runs-on: ubuntu-latest

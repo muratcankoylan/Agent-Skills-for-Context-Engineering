@@ -210,7 +210,7 @@ if __name__ == "__main__":
                         {"orders": {"type": "array"}, "cursor": {"type": "string"}})
     builder.add_error("CURSOR_EXPIRED", "The snapshot expired.", "Restart the scan without a cursor.")
     builder.add_example("Show open orders.", {"tool": "list_orders", "arguments": {"status": "open"}},
-                        {"orders": [{"order_id": "O5"}], "cursor": "c7"})
+                        {"orders": [{"order_id": "O5", "revision": "r4", "status": "open"}], "cursor": "c7"})
     spec = builder.build()
     print(generate_tool_description(spec))
     error = spec.errors["CURSOR_EXPIRED"]

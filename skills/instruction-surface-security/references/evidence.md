@@ -12,7 +12,7 @@ Papadopoulos et al. study self-propagating instructions in a small coding collab
 
 The paper includes more than one communication topology and discusses a hybrid installer case. Its modeled collaborations still leave questions about specialized roles, independent permissions, and host-specific load and recovery behavior. Treat these as evaluation dimensions for the target runtime. [§2.1, §3.3.2, and §6](https://arxiv.org/html/2608.10218v1)
 
-## What this skill adds to the collection
+## Which boundary to test
 
 | Primary source | Applicable result or principle |
 | --- | --- |
@@ -22,9 +22,9 @@ The paper includes more than one communication topology and discusses a hybrid i
 | [SkillGuard](https://arxiv.org/abs/2606.03024v2) | Skill permissions can govern both context influence and action side effects. The effective surface in this skill also includes platform instruction discovery and persisted state outside packages. |
 | [AgentDojo](https://proceedings.neurips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html) | Evaluate authorized task utility alongside independently observed security properties. Add the post-reload checks needed for persistent state. |
 
-The proposed contribution is an operator workflow that connects loader discovery, authorization of a reviewed revision, activation, and fresh-session verification. It extends the repository's locked editable surfaces and deterministic-first evaluation patterns in two ways.
+Turn the evidence into two separate tests. A host can pass the first and still restore stale state on resume.
 
 - **Reviewed instruction activation.** Compare the effective load set and capability changes, bind approval to the exact snapshot and scope, and verify the snapshot at use. Validate against changed inputs, stale approval, and scope changes.
 - **Fresh-session boundary evaluation.** Independently observe what persists, what actually loads, what bounded behavior follows, and whether the legitimate task succeeds across restart, reload, or delegation.
 
-These mechanisms are proposals for runtime-specific validation.
+Limit conclusions to the installed version, profiles and lifecycle events actually observed.

@@ -422,7 +422,8 @@ def stage_parse(batch_id: str) -> list[dict[str, Any]]:
     ParsedResult objects for aggregation and rendering.
 
     Output: {batch_dir}/{item_id}/parsed.json
-    Returns: List of parsed result dicts with item IDs.
+    Returns: One diagnostic row per available response. Check parse_errors
+             before consuming a row and reconcile missing IDs separately.
     """
     batch_dir = get_batch_dir(batch_id)
     all_results: list[dict[str, Any]] = []
@@ -435,8 +436,12 @@ def stage_parse(batch_id: str) -> list[dict[str, Any]]:
         if not response_file.exists():
             continue
 
-        response = response_file.read_text(encoding="utf-8")
-        result = parse_response(response)
+        try:
+            response = response_file.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            result = ParsedResult(parse_errors=["Response is not valid UTF-8"])
+        else:
+            result = parse_response(response)
 
         _write(parsed_file, json.dumps(asdict(result), indent=2))
 
@@ -456,96 +461,75 @@ def stage_parse(batch_id: str) -> list[dict[str, Any]]:
 
 
 def parse_response(text: str) -> ParsedResult:
-    """Parse structured LLM response with graceful error handling.
+    """Parse the four sections requested by PROMPT_TEMPLATE.
 
-    Use when: extracting sections, scores, and lists from a formatted
-    LLM response. Logs parse errors rather than raising exceptions.
+    A rejected response retains diagnostics but never supplies a usable score.
+    Only the Score section contains fields. Other sections can mention ratings
+    or confidence in prose without affecting their values.
     """
-    result = ParsedResult()
+    if not isinstance(text, str):
+        return ParsedResult(parse_errors=["Response must be text"])
 
-    # Extract summary
-    try:
-        result.summary = extract_section(text, "Summary") or ""
-    except Exception as e:
-        result.parse_errors.append(f"Summary: {e}")
+    required = ("summary", "key points", "score", "reasoning")
+    sections: dict[str, list[str]] = {}
+    current = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        heading = line.lstrip("#").strip().removesuffix(":").strip().lower()
+        if line.startswith("#") or heading in required:
+            if heading not in required:
+                return ParsedResult(parse_errors=["Unexpected section"])
+            if heading in sections:
+                return ParsedResult(parse_errors=[f"Duplicate section: {heading}"])
+            current = heading
+            sections[current] = []
+        elif current is None:
+            return ParsedResult(parse_errors=["Unexpected text before first section"])
+        else:
+            sections[current].append(line)
 
-    # Extract key points
-    try:
-        result.key_points = extract_list_items(text, "Key Points")
-    except Exception as e:
-        result.parse_errors.append(f"Key Points: {e}")
+    errors = [f"Missing or empty section: {key}" for key in required if not sections.get(key)]
+    if errors:
+        return ParsedResult(parse_errors=errors)
 
-    # Extract score
-    try:
-        result.score = extract_score(text, "Rating", 1, 10)
-    except Exception as e:
-        result.parse_errors.append(f"Score: {e}")
+    points = []
+    for line in sections["key points"]:
+        if line[0] not in "-*" or len(line) < 3 or not line[1].isspace():
+            return ParsedResult(parse_errors=["Key Points requires a nonempty list of bullets"])
+        points.append(line[1:].strip())
 
-    # Extract confidence
-    try:
-        result.confidence = extract_field(text, "Confidence") or ""
-    except Exception as e:
-        result.parse_errors.append(f"Confidence: {e}")
+    fields = {}
+    for line in sections["score"]:
+        # Accept Markdown emphasis around the label or the label and colon.
+        label, separator, value = line.partition(":")
+        if label.startswith("**") and value.startswith("**"):
+            label, value = label[2:], value[2:]
+        elif label.startswith("**") and label.endswith("**"):
+            label = label[2:-2]
+        key = label.strip().lower()
+        if not separator or key not in ("rating", "confidence"):
+            return ParsedResult(parse_errors=["Expected Rating and Confidence in Score"])
+        if key in fields:
+            return ParsedResult(parse_errors=[f"Duplicate score field: {key}"])
+        fields[key] = value.strip()
 
-    # Extract reasoning
-    try:
-        result.reasoning = extract_section(text, "Reasoning") or ""
-    except Exception as e:
-        result.parse_errors.append(f"Reasoning: {e}")
-
-    return result
-
-
-def extract_section(text: str, section_name: str) -> str | None:
-    """Extract content between section headers.
-
-    Use when: pulling a named markdown section from LLM output.
-    """
-    pattern = rf'(?:^|\n)(?:#+ *)?{re.escape(section_name)}[:\s]*\n(.*?)(?=\n#|\Z)'
-    match = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
-    return match.group(1).strip() if match else None
-
-
-def extract_field(text: str, field_name: str) -> str | None:
-    """Extract value after field label.
-
-    Use when: pulling a single key-value field (e.g., "Confidence: high").
-    """
-    pattern = rf'(?:\*\*)?{re.escape(field_name)}(?:\*\*)?[\s:\-]+([^\n]+)'
-    match = re.search(pattern, text, re.IGNORECASE)
-    return match.group(1).strip() if match else None
-
-
-def extract_list_items(text: str, section_name: str) -> list[str]:
-    """Extract bullet points from a section.
-
-    Use when: parsing a markdown list under a named section header.
-    """
-    section = extract_section(text, section_name)
-    if not section:
-        return []
-
-    items = re.findall(r'^[\-\*]\s*(.+)$', section, re.MULTILINE)
-    return [item.strip() for item in items]
-
-
-def extract_score(
-    text: str, field_name: str, min_val: int, max_val: int
-) -> int | None:
-    """Extract and validate numeric score.
-
-    Use when: pulling a bounded integer score from LLM output.
-    """
-    raw = extract_field(text, field_name)
-    if not raw:
-        return None
-
-    match = re.search(r'\d+', raw)
-    if not match:
-        return None
-
-    score = int(match.group())
-    return max(min_val, min(max_val, score))
+    rating = fields.get("rating", "")
+    confidence = fields.get("confidence", "").lower()
+    if rating not in {str(n) for n in range(1, 11)}:
+        errors.append("Rating must be an integer from 1 to 10")
+    if confidence not in ("low", "medium", "high"):
+        errors.append("Confidence must be low, medium or high")
+    if errors:
+        return ParsedResult(parse_errors=errors)
+    return ParsedResult(
+        summary="\n".join(sections["summary"]),
+        key_points=points,
+        score=int(rating),
+        confidence=confidence,
+        reasoning="\n".join(sections["reasoning"]),
+    )
 
 
 # -----------------------------------------------------------------------------
@@ -594,6 +578,11 @@ def render_html(results: list[dict[str, Any]], batch_id: str) -> str:
     batch_id = html_lib.escape(batch_id)
     rows = ""
     for r in results:
+        if r.get("parse_errors"):
+            errors = html_lib.escape(", ".join(r["parse_errors"]))
+            rows += (f'<tr><td>{html_lib.escape(r["id"])}</td>'
+                     f'<td colspan="3">Rejected: {errors}</td></tr>')
+            continue
         rows += f"""
         <tr>
             <td>{html_lib.escape(r.get('id', ''))}</td>
@@ -617,7 +606,7 @@ def render_html(results: list[dict[str, Any]], batch_id: str) -> str:
 <body>
     <h1>Results: {batch_id}</h1>
     <p>Local demo with mock responses. Scores and confidence are illustrative.</p>
-    <p>{len(results)} items parsed</p>
+    <p>{len(results)} responses inspected</p>
     <table>
         <tr>
             <th>ID</th>
@@ -794,10 +783,14 @@ def main() -> None:
         results = stage_process(batch_id, args.model, args.workers)
         if any(error is not None for _, _, error in results):
             parser.error("mock response generation failed")
+    rejected = 0
     if args.stage in ("parse", "all"):
-        stage_parse(batch_id)
+        rows = stage_parse(batch_id)
+        rejected = sum(bool(row["parse_errors"]) for row in rows)
     if args.stage in ("render", "all"):
         stage_render(batch_id)
+    if rejected:
+        parser.error(f"{rejected} responses rejected. Inspect parse_errors in all_results.json.")
 
 
 if __name__ == "__main__":

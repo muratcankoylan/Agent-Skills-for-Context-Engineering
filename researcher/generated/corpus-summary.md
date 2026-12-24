@@ -4,7 +4,7 @@
 This is a generated view of canonical repository artifacts, not a second source of truth.
 
 - Schema: `1.0.0`
-- Source tree: `sha256:bc46203907d47507b858a7f0ec48575cf20140cba86ce0cde8b83c939680d4e6`
+- Source tree: `sha256:df409f76085b7fa0dce98ec78135cc405ea04e7aad22d9bda5fb311762ea50c6`
 - Unresolved references: `0`
 
 | Artifact | Count |
@@ -13,7 +13,7 @@ This is a generated view of canonical repository artifacts, not a second source 
 | Mechanism registry records | 32 |
 | Accepted-ledger events | 38 |
 | Rejected-ledger events | 1 |
-| Provenance-tracked claims | 75 |
+| Provenance-tracked claims | 77 |
 | Activation cases | 41 |
 | Router prompts | 75 |
 | Adversarial scenarios | 8 |
@@ -23,7 +23,7 @@ This is a generated view of canonical repository artifacts, not a second source 
 
 ## Compatibility
 
-- Plugin version: `3.0.0-rc.3`
+- Plugin version: `3.0.0-rc.4`
 - Router runner: `operational`
 - Effectiveness runner: `scaffold`
 

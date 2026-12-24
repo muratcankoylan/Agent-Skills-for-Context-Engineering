@@ -1,7 +1,7 @@
 {
   "deduplicated": [],
   "deduplicated_count": 0,
-  "input_count": 109,
+  "input_count": 111,
   "migrated": [
     {
       "kind": "LegacyClaim",
@@ -255,6 +255,26 @@
     },
     {
       "kind": "LegacyClaim",
+      "legacy_key": "claim-eval-rc4-recovery",
+      "new_digest": "sha256:82fcfd6a0fac2994f097f070b4e846f66cfef604c049fa8732f5c8d1a58fcece",
+      "new_id": "rec_bc1d25a5-33c5-5ec1-ae10-9bf8a958cb5d",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:5a0313dd7f039585a258606edbb4d1d7aff80a7165a9ffb87630ae8b02430db3",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:977ede8edf030cf6b28b6da50e9f4059c36fcd72a7a31f26262b07c32adff603"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-eval-retention-pilot",
+      "new_digest": "sha256:68e88867074690e4f7c85c7b832260e9d80a3419a20bdd81044c83a5877d10b7",
+      "new_id": "rec_94428fea-faea-59bc-aec8-da545d11d95c",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:6a5bec179bb545b616cfae44463be7e3951082975fdd1097fecf6ac2c18685f1",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:4ea9723dee51b759d3b78364f2533b97b23169a4a60b27c094d5ac78b5a3eb82"
+    },
+    {
+      "kind": "LegacyClaim",
       "legacy_key": "claim-evaluation-browsecomp-variance",
       "new_digest": "sha256:abb442a30c760054a00245ada4f1ec91d995acbf062cf9eafa6c2b6870a138da",
       "new_id": "rec_c7b61002-ecd2-5fa9-9b43-68c50ad3d953",
@@ -376,12 +396,12 @@
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-give-up-drift",
-      "new_digest": "sha256:c1aeddb86c1cb046a86e5bd2571eaf63b8d4fa7b87aacafaa296e2d60ce03afa",
+      "new_digest": "sha256:8c308a375986f16ff4932974b125a53da766244082ec29861095c02883451f86",
       "new_id": "rec_15cd00d6-2821-54da-8f74-590778260729",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:6681042382c199a108a435ae5873ef92cb98931b8ebf53bd5efa5dda2f5d7ddb",
+      "source_bytes_digest": "sha256:20785e0d688fe0f530a9a1137a87dc439c2a4ad8ef97d58a8d2e0a45ab500676",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:b2a7eb17f175b02a3da7293ac7a5296b93691c62d176a7613c003199f71bc91e"
+      "source_record_digest": "sha256:fa38a928b72c3cc0eb2f9747bf52cd8c5d66c4cf2c9e75051af1231bb1e745f8"
     },
     {
       "kind": "LegacyClaim",
@@ -426,12 +446,12 @@
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-state-ledger",
-      "new_digest": "sha256:2a9da286ebb8e7bb17d178af8b862dd52332145fc5b569ba10c711e073196273",
+      "new_digest": "sha256:645af120bd35f29c2cd1d622b5dbce37dccdaa550e8c9e39b38c3fca963f085f",
       "new_id": "rec_0adcc32a-7517-5d5c-9c4a-021e775ba87b",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:e933ca547be5ac14a53357a475f05fbffc59f020b627c91832cec1802135df74",
+      "source_bytes_digest": "sha256:1d7acf9ce1564f1c6b5f515867d2da9f43e33ed701c236450149996e2b4d15fd",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:fbbea17c10c5592ce0a53335dfa4a585681d183ba66b371f61529e26b32531c0"
+      "source_record_digest": "sha256:a75b5708b444a44759e7b7feac280e3a99462b26f5c474fce3626d5bc30fdf26"
     },
     {
       "kind": "LegacyClaim",
@@ -546,12 +566,12 @@
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-improvement-scorer-visibility",
-      "new_digest": "sha256:ca7dcf6a13c01d8bbce89291480547dc90bcf2aee966ee44f6463ff6a14a0b82",
+      "new_digest": "sha256:0ef9c9d92aaa024b1ab58ec0dd47a780ae632e3be1b1986cd7234e9df14568b1",
       "new_id": "rec_a8ce7ce7-f856-5c43-851f-e1f644c790b9",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:d51c0ccc5a08d19439e4a8cea1c3c80f6002aaae1224e2b99fe3d662c97bbc48",
+      "source_bytes_digest": "sha256:bc6e4e5a2c3a578a35ab65f2c54ed83916841095c52b9193735662382e869aef",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:9aa2a72f358d4b228603901fc6168a1ef4448fcc42f6d272aa0837931ece2aaf"
+      "source_record_digest": "sha256:b09853315dfb1988051c06069cf3e40b1c113169bc4adfce2a16dc85fa810eae"
     },
     {
       "kind": "LegacyClaim",
@@ -1094,10 +1114,10 @@
       "source_record_digest": "sha256:e8ccf12edd075a1e634708a9d11351ad89dd8aa8ac71562e705298541ee4dbc0"
     }
   ],
-  "migrated_count": 109,
+  "migrated_count": 111,
   "mode": "dry-run",
   "quarantined": [],
   "quarantined_count": 0,
-  "report_digest": "sha256:49cdf967319e0f514f136c0faa6971448561ce7fef6a629d781dc6d6cb905afa",
+  "report_digest": "sha256:3874e9df77ff2d5b360f40baf6622610c0233c1e1e8054c4e57b2862150f678e",
   "schema_version": "1.0.0"
 }

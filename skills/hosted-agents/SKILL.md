@@ -3,33 +3,39 @@ name: hosted-agents
 description: "Design or diagnose remote sandboxes for background coding agents. Decide when a warm worker is ready, how clients resume a shared session and how to retire workers without leaking state."
 ---
 
-# Admit a remote worker
+# Decide when a remote worker can take a task
 
-Bind the request to an authenticated principal, tenant, repository, exact revision, image, permitted destinations and resource limits. Compare those values with observations from the control plane. An open terminal only proves that the transport works.
+Read the request and the control plane's observations side by side. Bind the authenticated principal, tenant, repository, revision, image, allowed destinations and resource limits to the session. A terminal prompt proves that the transport works. It tells you nothing about which checkout the worker will use.
 
-## Separate availability from readiness
+## Admit a worker under its current lease
 
-For a request at revision B, evaluate the following observations in order. Stop at the first applicable row.
+Suppose the client requests revision B. Stop at the first applicable row. Keep access closed until admission succeeds.
 
-| Observation | Admission decision |
+| Observation | Controller action |
 | --- | --- |
-| Cancelled, expired, wrong tenant or image, or evidence of residual private state | Remove this worker from consideration. Verify ownership before destroying anything. |
-| Identity, cleanliness or authorization unknown | Withhold access until verified. Quarantine a worker that fails isolation checks. |
+| Cancelled, expired, wrong tenant or image, or residual private state | Remove the candidate from consideration. Quarantine failed isolation. Check ownership separately before teardown. |
+| Identity, cleanliness or authorization unknown | Obtain a trusted observation or deny admission. |
 | Lease differs from the requested lease | Wait for the controller to resolve ownership. Leave the checkout alone. |
-| Worker holds A under the correct lease | Synchronize in isolation. Check the actual checkout and dependency versions again. |
-| Worker holds B but startup checks are incomplete | Stream progress and withhold task execution. |
-| All checks pass | Admit the session. Require a current lease and permission at each mutation. |
+| Worker holds A under the correct lease | Synchronize in isolation. Inspect the resulting checkout and dependency versions. |
+| Worker holds B but startup checks are incomplete | Stream progress until the checks finish or the request deadline expires. |
+| All checks pass | Admit the session. Recheck lease and permission at each mutation. |
 
-Bound waiting by the request deadline. The [offline admission example](scripts/sandbox_manager.py) simulates synchronization, waiting and admission. It assumes trusted observations. Test real isolation separately by placing an inert marker in one disposable tenant and checking a second tenant's files, caches, logs and restored snapshots.
+Run `python3 scripts/sandbox_manager.py` from this skill to see [three admission decisions](scripts/sandbox_manager.py). In the [lease drill](references/infrastructure-patterns.md#decide-between-a-cold-launch-a-warm-image-and-a-private-restore), an old lease and stale checkout occur together. Synchronizing first would overwrite another worker's workspace.
 
-## Decide what to keep warm
+Keep ownership, current revision and cancellation state in the controller. A private checkpoint may restore a process that still believes it holds a lease. Require each destination to reject obsolete owners. If a destination lacks that check, confirm the previous worker has stopped and reconcile its effects before reassignment.
 
-Trace queue wait, provisioning, checkout, dependencies and synchronization through the first successful task. If dependency installation dominates, prebuild a versioned base image. If revision synchronization dominates, a larger warm pool may cost more without saving time. Compare cold and warm runs on the same arrival trace, including stale workers, idle time and rebuilds.
+## Find the expensive part of startup
 
-Keep reusable layers free of private session state and credentials. Fetch authorized source through a separate broker. Restrict untrusted builds and worker network access. Use the [capacity and rollout checks](references/infrastructure-patterns.md) before enabling reuse.
+Measure queue wait, provisioning, checkout, dependency preparation and synchronization through the first successful task. Prebuild a versioned image when dependency installation dominates. When most time goes to updating stale checkouts, measure how often warm workers need a rebuild. Compare cold and warm launches on the same arrival trace, charging idle capacity and abandoned starts.
 
-## Reconnect and retire
+A shared image may contain reusable dependencies. A private restore can include unsaved edits and needs fresh authorization. Fetch approved source through a separate credential broker, isolate untrusted builds and restrict network access. Before sharing anything, plant an inert marker in a disposable tenant. Search another tenant's files, logs, caches and restored snapshots for that marker. See the [image and capacity checks](references/infrastructure-patterns.md).
 
-The server assigns each accepted edit a sequence number. Bind a request ID to the actor, session, base revision and exact edit. On reconnect, replay events after the client's acknowledged cursor. If an edit lost its acknowledgment, look up the original request first. Return its prior result for an identical replay. Reject ID reuse with changed content. For a new edit against stale A, show the diff to B before accepting a revision.
+## Resume without replaying edits
 
-Constrain descendants to the parent's remaining authority and shared budget. On stop, refuse new work, fence stale writers, cancel children and reconcile pending actions. Save only permitted artifacts, revoke credentials and verify teardown. Quarantine failed cleanup. A disconnected client may still have a running worker, so show cancellation requested and termination confirmed as separate states.
+Have the server assign sequence numbers. Bind each edit ID to actor, session, base revision and exact payload. If the client loses an acknowledgment, check current access and look up that ID **before** rejecting a stale base. An identical replay gets its saved result and the current head. A changed payload under the same ID fails. For a new edit against A, show the diff to B and obtain a revision against the current base.
+
+Resume events after the client's last contiguous acknowledgment. Use the [two-client drill](references/infrastructure-patterns.md#reconnect-two-clients-after-a-lost-acknowledgment) for expired cursors, intervening edits or revoked membership.
+
+## Retire the session
+
+Constrain each child to the parent's remaining authority and shared budget. On stop, refuse new work, block obsolete writers, cancel descendants and reconcile pending actions. Verify [artifact recovery](references/infrastructure-patterns.md#recover-the-deliverable-before-teardown), revoke credentials and verify teardown. Quarantine failed cleanup. Report the last verified revision, deliverable location, unresolved effects and remaining allocations. Show cancellation requested and termination confirmed separately. A disconnected client may still have a running worker.

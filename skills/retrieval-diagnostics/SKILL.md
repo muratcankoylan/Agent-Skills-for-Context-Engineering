@@ -5,40 +5,46 @@ description: "Diagnose incomplete evidence in a RAG pipeline. Trace multi-hop su
 
 # Find where an answer lost its support
 
-Pick one decision from a failed run and one similar decision that succeeded. Pin the question, reader permissions, corpus revision and actual request seen by the model. Keep the answer hidden while identifying which passages could establish it.
+Choose a failed decision and a comparable success. Pin the question, corpus revision, reader permissions and request the model actually received. Identify the evidence that could settle the question before inspecting the model’s answer. Grade the answer separately.
 
-## Identify complete ways to answer
+## Describe each sufficient path
 
-Which queue was configured for job J37? Either the job's effective configuration receipt or this chain of records would settle it.
+For “Which queue was configured for job J37?”, a verified effective configuration receipt could stand alone. Without it, the reader needs all three records below.
 
-| ID | What the source establishes |
+| Passage ID | What it establishes |
 | --- | --- |
 | `job` | J37 ran under build B19 for team Blue. |
 | `manifest` | B19 defaults to the bulk queue, subject to override table K9. |
 | `exception` | K9 assigns Blue to the priority queue. |
 
-The first two records alone leave the queue unresolved. A later receipt for J38 cannot complete the chain. Give each qualifying passage a stable ID tied to its revision. A citation, a search hit or a truncated row that omits the value does not count as the passage.
+Represent the alternatives as `[["job","manifest","exception"],["receipt"]]`. Count a passage only when its meaning survives. The K9 heading without Blue's row, a citation without the value or a later receipt for J38 cannot establish the queue. Verify the subject and revision of each passage. A single intact path can suffice, provided conflicting records have been resolved.
 
-## Follow each path into the request
+## Follow the evidence through one pass
 
-From the skill directory, run the [offline audit](scripts/audit_retrieval.py) on synthetic traces.
+Record the source, eligible set, reader's index view, retrieved passages, packed context and final serialized request. Use `null` for an unobserved stage and `[]` for an observed empty set. Keep restricted evidence in an authorized environment. Stop using affected output if an ineligible passage appears downstream, even if the answer is correct.
+
+Run the [offline audit](scripts/audit_retrieval.py) from this directory on three synthetic traces.
 
 ```sh
 python3 scripts/audit_retrieval.py --example | python3 scripts/audit_retrieval.py -
 ```
 
-The first trace retrieves all three passages. Packing drops `exception`. An independent grader still marked the answer correct. Report the outcome and missing support separately. In the second trace the packing log is unavailable, so either packing or rendering could have lost the exception. In the third the receipt reaches the model intact and the answer is wrong.
-
-For your own logs, map observations to the [trace format](references/trace-format.md) and run `python3 scripts/audit_retrieval.py trace.jsonl`. Keep protected material in the authorized evaluation environment. Stop on a scope violation. Never broaden access to make a test pass.
-
-## Change only the implicated step
-
-| First gap | Next check |
+| Case | What can be concluded |
 | --- | --- |
-| Source or permission filter | Verify the snapshot and scope. If no permitted path exists, report the unanswered part. |
-| Index | Inspect the missing span across ingestion, chunk boundaries and refreshes. |
-| Retrieval | Query the missing link using the preceding record's actual key, here `K9` and `Blue`. If this works, compare query planning before replacing the index. |
-| Packing or rendering | Restore the exception in place of an equal-sized distractor. Check the serialized request after truncation. |
-| Intact path, wrong answer | Recheck the labels and conflicting records. Give the same reader the verified evidence alone and inspect the resulting decision. |
+| `lost-exception` | Retrieval lost the receipt but kept the full chain. Packing dropped the exception, removing the last sufficient path. The grader still marked the answer correct. |
+| `missing-log` | Retrieval retained the chain and the final request lacks the exception. The packing log is unavailable. Report the interval from retrieval to rendering. |
+| `direct-proof` | The receipt reached the reader intact. The answer is wrong. Inspect the labels, competing records and reader behavior. |
 
-Return the first supported loss, the affected IDs, the smallest proposed repair and a test that could disprove it. In a replay without the receipt, change only Blue's override. Then withhold the table. The answer should track the changed value and remain unresolved when both paths fail. Keep an unaffected job as a control.
+Map your observations to the [trace format](references/trace-format.md) and run `python3 scripts/audit_retrieval.py trace.jsonl`. A new ID after retrieval can signal another search or a logging mismatch. Trace each branch and [inspect the merge](references/trace-format.md#separate-search-from-assembly) before attributing a loss. Two workers can hold different parts of a proof that no one sees together.
+
+## Test the suspected cause
+
+| First gap | Test |
+| --- | --- |
+| Source or eligibility | Check the snapshot and access decision. If no permitted path exists, leave the question open. Keep permissions fixed. |
+| Index | Inspect the missing span across ingestion, chunk boundaries and refreshes. |
+| Retrieval | Query the missing link with the key from the preceding record, here K9 and Blue. If that succeeds, compare query planning before rebuilding the index. |
+| Packing or rendering | Replace an equal-sized distractor with the exception. Inspect the serialized request after truncation. |
+| Complete support, wrong answer | Give the same reader the reviewed evidence alone. Check whether the error persists. |
+
+Report the earliest supported loss, affected IDs and a repair that the replay could disprove. Withhold the receipt and change only Blue's override in a test copy. The answer should follow the changed value. Remove the override table too and expect uncertainty. Keep one unaffected job as a control.

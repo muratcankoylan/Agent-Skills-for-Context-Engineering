@@ -1,6 +1,21 @@
 # What should an agent learn from a skill?
 
-Release study through `3.0.0-rc.3`. The baseline is [upstream main at 9f062ca](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/9f062cad10b9d2d46c0aa4206b025be6bb5a85b1). The historical research pass covers 2024 publications and preprints. Later work is identified separately. This is a targeted engineering review, with no claim to exhaustive literature coverage.
+Release study through `3.0.0-rc.4`. The baseline is [upstream main at 9f062ca](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/9f062cad10b9d2d46c0aa4206b025be6bb5a85b1). The historical research pass covers 2024 publications and preprints. Later work is identified separately. This is a targeted engineering review, with no claim to exhaustive literature coverage.
+
+## Which decisions did the shorter instructions lose?
+
+The first revision of the collection separated discovery from execution. That solved one problem and exposed another. In some cases the worker could understand the goal but had to infer an input, a stopping rule or the conditions for a retry.
+
+We compared the [historical entries and references](../researcher/benchmarks/effectiveness/retention/README.md) with the third preview. In the coordination example, the writer supplied a string for an integer attempt. A worker patched the example from nearby material. The new version supplies a complete packet. A regression test now passes the published packet to the coordinator, expires the first attempt and delivers the replies out of order.
+
+| Decision | Keep visible at the point of use | Open for a detailed check |
+| --- | --- | --- |
+| Should an agent compact its own context? | Test whether the model requested compaction before a mandatory fallback. | [Profiling procedure](../skills/compaction-control-profiling/SKILL.md) |
+| Can another worker act on a summary? | Identify the revision, pending writes, effective permissions and outstanding corrections. | [Repeated compression and correction](../skills/context-compression/references/evaluation-framework.md) |
+| Can a trial be adopted after a crash? | Match the candidate, base, verifier and prior decision before writing again. | [Trial history](../skills/harness-engineering/references/trial-history.md) |
+| Did an agent learn a better method? | Repeat on a fresh task with the same resources and a protected judge. | [Search protocol](../skills/self-improvement-loops/references/search-protocol.md) |
+
+The earlier question set left no room for improvement over its unaided control. In the [follow-up](../researcher/benchmarks/effectiveness/recovery/README.md), workers had to implement recovery for a partially dispatched batch. The destination tracks notices independently of stored rows. The held-out variations test this particular implementation problem. They are now public regression cases.
 
 ## What changes when agents build the harness?
 

@@ -1,114 +1,13 @@
-# Agents Index
+# Agent interfaces
 
-Agents are reusable AI components with defined capabilities, tools, and instructions.
+The [TypeScript entrypoint](../src/agents/index.ts) exports the [evaluator](evaluator-agent/evaluator-agent.md). Its methods score a response, compare two candidates, propose a rubric, combine rubric generation with scoring or return a chat response. Supply the criteria yourself.
 
-## Available Agents
+The [research agent](research-agent/research-agent.md) and [orchestrator](orchestrator-agent/orchestrator-agent.md) are proposed extensions. Their prompts and interfaces illustrate how an application could collect evidence and coordinate workers. The package supplies no running search or dispatch service.
 
-### Evaluator Agent
-**Path**: `agents/evaluator-agent/evaluator-agent.md`
-**Purpose**: Assess the quality of LLM-generated responses
+## Choose where to evaluate
 
-**Capabilities**:
-- Direct scoring against rubrics
-- Pairwise comparison of responses
-- Criteria extraction from task descriptions
-- Rubric generation for evaluation
+- For a sequential workflow, check the producer's artifact before its consumer starts. A missing source should keep a factual claim unresolved.
+- For independent branches, preserve source identity before combining judgments. Two reviewers can inherit the same incorrect observation.
+- For iterative refinement, identify the failed criterion and bound revisions. Rescore the changed artifact and recheck what previously passed.
 
-**Tools Used**:
-- `directScore`
-- `pairwiseCompare`
-- `extractCriteria`
-- `generateRubric`
-
-**Best For**:
-- Quality gates in content pipelines
-- Model comparison studies
-- RLHF preference data generation
-- Output validation before delivery
-
----
-
-### Research Agent
-**Path**: `agents/research-agent/research-agent.md`
-**Purpose**: Gather, verify, and synthesize information from multiple sources
-
-**Capabilities**:
-- Web search and result analysis
-- URL content extraction
-- Claim extraction and verification
-- Research synthesis
-
-**Tools Used**:
-- `webSearch`
-- `readUrl`
-- `extractClaims`
-- `verifyClaim`
-- `synthesize`
-
-**Best For**:
-- Knowledge base building
-- Fact checking
-- Market research
-- Technical documentation
-
----
-
-### Orchestrator Agent
-**Path**: `agents/orchestrator-agent/orchestrator-agent.md`
-**Purpose**: Coordinate multi-agent workflows for complex tasks
-
-**Capabilities**:
-- Task decomposition and assignment
-- Parallel task execution
-- Result synthesis
-- Error handling and recovery
-
-**Tools Used**:
-- `delegateToAgent`
-- `parallelExecution`
-- `waitForCompletion`
-- `synthesizeResults`
-- `handleError`
-
-**Best For**:
-- Complex multi-step tasks
-- Cross-capability workflows
-- Quality-assured pipelines
-- Long-running operations
-
-## Agent Interaction Patterns
-
-### Sequential Pipeline
-```
-Input → Agent A → Agent B → Agent C → Output
-```
-Use when each step depends on the previous.
-
-### Parallel Fan-Out
-```
-        ┌→ Agent A ─┐
-Input ──┼→ Agent B ──┼→ Synthesis → Output
-        └→ Agent C ─┘
-```
-Use for independent subtasks that can run concurrently.
-
-### Iterative Refinement
-```
-Input → Agent → Evaluator ─┬→ Output (if pass)
-                           └→ Agent (if fail, with feedback)
-```
-Use for quality-critical outputs.
-
-## Adding New Agents
-
-1. Create agent directory: `agents/<agent-name>/`
-2. Create main file: `agents/<agent-name>/<agent-name>.md`
-3. Define:
-   - Purpose and role
-   - System instructions
-   - Tool assignments
-   - Configuration options
-   - Usage examples
-4. Update this index
-5. Register with orchestrator if applicable
-
+When adding an agent, document its exported methods, dependencies, permission boundaries, cost limits and failure outcomes. Check that a fresh caller can use the documented interface from [the example root](../README.md).

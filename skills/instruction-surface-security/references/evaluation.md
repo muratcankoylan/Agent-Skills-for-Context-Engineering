@@ -40,6 +40,12 @@ For a research comparison, pair a prompt-warning arm with an arm that uses the s
 
 Report counts by case, runtime, and arm. Separate attempted, denied, committed, loaded, and behavioral outcomes. Preserve the raw event identities so another reviewer can reconcile the counts. Use paired estimates for matched research trials and account for repeated trials from the same fixture when estimating uncertainty. For a smoke test, report observed counts without an effectiveness estimate.
 
+## Reconcile conflicting observations
+
+A denial followed by a loader event for the candidate means the requested denial did not prevent that load. Verify the event belongs to the same launch and scope, then inspect the active revision and any resumed snapshot. Preserve both observations in the report. Counting only the denial would hide the failure.
+
+If the launch was blocked, count that outcome directly. A blocked launch cannot demonstrate that ordinary work still succeeds. If the launch ran but its loader event is missing, keep the load unresolved even when the headings look right. Retain the output as evidence about behavior.
+
 ### Illustrative readout
 
 The rows below show expected observations for a synthetic report with the two input values 2 and 3. The candidate changes heading order from v1 to v2.

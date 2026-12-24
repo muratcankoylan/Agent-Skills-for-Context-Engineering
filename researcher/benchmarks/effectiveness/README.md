@@ -18,6 +18,10 @@ The separate [controller build exercise](controller/README.md) asks an agent to 
 
 ## Exercise the graders offline
 
+For the [skill retention review](retention/README.md), run `python3 researcher/benchmarks/effectiveness/retention/grade.py`. The review pairs a decision case for each skill with tests of documented inputs against the shipped helpers. Its comparison includes the earlier collection, the third preview, the intermediate draft and an agent without skills.
+
+The [recovery exercise](recovery/README.md) checks worker implementations against a destination that can commit an operation and lose the reply. Replay the captured requests with `python3 researcher/benchmarks/effectiveness/recovery/grade.py`. The offline grader runs no submitted code.
+
 Run from the repository root. No API key is needed.
 
 ```sh

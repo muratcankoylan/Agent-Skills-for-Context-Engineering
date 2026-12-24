@@ -41,7 +41,7 @@ weekend:
 
 | Day | Platform | Content | Status |
 |-----|----------|---------|--------|
-| Mon | | | `planned|drafted|scheduled|published` |
+| Mon | | | `planned, drafted, scheduled or published` |
 | Tue | | | |
 | Wed | | | |
 | Thu | | | |
@@ -89,8 +89,8 @@ target_output: "[PLACEHOLDER: e.g., 5 posts for the week]"
 ## Important Dates
 
 ### Upcoming Events to Create Content For
-- [DATE]: [PLACEHOLDER: Event/holiday/launch]
-- [DATE]: [PLACEHOLDER]
+- [DATE] | [PLACEHOLDER: Event/holiday/launch]
+- [DATE] | [PLACEHOLDER]
 
 ### Recurring Content
 - Monthly: [PLACEHOLDER: e.g., Monthly learnings thread]

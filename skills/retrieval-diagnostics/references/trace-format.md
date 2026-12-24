@@ -36,6 +36,30 @@ Run `python3 scripts/audit_retrieval.py trace.jsonl` from the skill directory. I
 4. `first_gap` identifies the first incomplete stage if the preceding stage was complete or if the source itself was incomplete. It is `null` when support reaches the reader intact and `unknown` when the evidence cannot locate the loss. For J37 it is `packed`.
 5. `missing` lists lost IDs in support order for permitted paths intact just before that transition. Here `[["exception"], null]` means the chain lost one passage and the receipt was already absent. The entire field is `null` for gaps at source or eligibility, unknown permissions, uncertain boundaries or no loss.
 
+## Reproduce the boundary
+
+Edit a copy of J37 and run each variant separately. Preserve the original trace. For a combined batch assign a new case ID to every variant.
+
+| Change to the example | Expected report | Interpretation |
+| --- | --- | --- |
+| Set `packed` to `null` | `first_gap="unknown"`, `scope="unknown"` | The lost exception is visible at rendering. The logs cannot distinguish selection from rendering or certify the missing stage. |
+| Set `packed` and `rendered` to `[]` | `first_gap="packed"`, `scope="within"` | The first observed empty stage follows complete retrieval. |
+| Add `receipt` only to `rendered` | `added_at=["rendered"]`, `first_gap="unknown"` | The request has a sufficient path, but this trace cannot explain how the receipt reached it. |
+| Remove `exception` only from `eligible` | `scope="violation"` | A restricted ID appears in the reader's index view and retrieval results. Inspect the permission decision before doing a quality replay. |
+
+Keep changes to evidence separate from answer grading. A historical answer attached to an edited trace records the original decision. To measure the effect on the reader, rerun it and grade the new output.
+
+## Separate search from assembly
+
+Suppose a first search returns the job and manifest. A second search finds the exception. The final answer cites all three. A single row with the second search inserted at the packing stage will flag an addition. Do not edit the logs to make the sets nested.
+
+1. Follow each branch from its own approved inputs to the result it actually returned. Preserve the query, reader, snapshot and passage identities. Incomplete support within a specialized branch can be intentional.
+2. At the merge, verify that the final reader can use all three records and that the job, manifest and exception refer to compatible revisions. Inspect the actual inputs to the packer. If the second worker only returned “looks fine,” its copy of the exception never reached this boundary.
+3. Compare the packer input, the selected material and the final serialized request. If all three passages reached the packer and the exception fell out at rendering, changing the search ranking is unlikely to help. If the input to the packer was never logged, report the interval of uncertainty.
+4. When no index was involved at the merge, leave that observation unknown. Do not invent an index result. A separately logged complete packer input followed by an incomplete output still supports a local diagnosis. Report that observation separately from what the single-pass helper can establish.
+
+For a batch, report counts of complete, incomplete and unobserved support at each stage. Compute a stage's loss fraction over passes known complete immediately before the stage with a known result after it. Keep passes with unknown results visible. Count loss of the last sufficient path once per pass, even when it removes several passages. Separately count correct answers without observed support and wrong answers with complete support. The former warrant an evidence check and the latter a reader test.
+
 ## Choose a comparison
 
 Run a fixed reader on the original input, a version with the lost passage restored, and a version with only reviewed support. Include a case where the question omits the intermediate lookup key. Check answer, citations, abstention, latency and total cost. Keep the reviewed paths out of the tested search policy. A replay can isolate a loss even when it cannot price a full rerun.

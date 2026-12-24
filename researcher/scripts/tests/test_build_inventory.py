@@ -42,6 +42,7 @@ def copy_fixture(source: Path, target: Path) -> None:
         "SKILL.md",
         "replay.py",
         "REPLAY.md",
+        "INSTALL.md",
         "README.md",
         "AGENTS.md",
         "CLAUDE.md",
@@ -114,7 +115,8 @@ def copy_fixture(source: Path, target: Path) -> None:
     source_tasks = source / "researcher" / "benchmarks" / "effectiveness" / "tasks"
     target_tasks = target / "researcher" / "benchmarks" / "effectiveness" / "tasks"
     shutil.copytree(source_tasks, target_tasks)
-    shutil.copytree(source_tasks.parent / "controller", target_tasks.parent / "controller")
+    for suite in ("controller", "retention", "recovery"):
+        shutil.copytree(source_tasks.parent / suite, target_tasks.parent / suite)
 
 
 def finding_codes(root: Path) -> set[str]:

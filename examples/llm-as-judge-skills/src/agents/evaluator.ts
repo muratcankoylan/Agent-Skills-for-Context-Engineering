@@ -1,6 +1,7 @@
 import { openai } from '@ai-sdk/openai';
 import { generateText } from 'ai';
 import { config } from '../config/index.js';
+import { DirectScoreInputSchema, scoreFailure } from '../tools/evaluation/direct-score.js';
 import { 
   executeDirectScore, 
   executePairwiseCompare, 
@@ -54,9 +55,14 @@ export class EvaluatorAgent {
     prompt: string,
     criteria: Array<{ name: string; description: string; weight?: number }>
   ) {
-    // Generate rubrics for each criterion
+    const started = Date.now();
+    const checked = DirectScoreInputSchema.safeParse({ response, prompt, criteria });
+    if (!checked.success) {
+      return scoreFailure(started, Array.isArray(criteria) ? criteria.length : 0, 'Invalid request');
+    }
+    const requested = checked.data.criteria;
     const rubrics = await Promise.all(
-      criteria.map(c => this.generateRubric({
+      requested.map(c => this.generateRubric({
         criterionName: c.name,
         criterionDescription: c.description,
         scale: '1-5',
@@ -64,26 +70,21 @@ export class EvaluatorAgent {
         strictness: 'balanced'
       }))
     );
+    if (rubrics.some(r => !r.success)) {
+      return scoreFailure(started, requested.length, 'Incomplete generated rubric');
+    }
 
-    // Build combined rubric
-    const levelDescriptions: Record<string, string> = {};
-    rubrics[0]?.levels?.forEach(level => {
-      levelDescriptions[String(level.score)] = level.description;
-    });
-
-    // Score using generated rubric
+    // A shared level map would incorrectly apply one criterion's anchors to all the others.
     return this.score({
       response,
       prompt,
-      criteria: criteria.map((c) => ({
-        name: c.name,
-        description: c.description,
-        weight: c.weight || 1
+      criteria: requested.map((criterion, i) => ({
+        ...criterion,
+        description: [criterion.description, ...rubrics[i].levels.map(
+          level => `  ${level.score}: ${level.label} - ${level.description}`
+        )].join('\n')
       })),
-      rubric: {
-        scale: '1-5',
-        levelDescriptions
-      }
+      rubric: { scale: '1-5' }
     });
   }
 

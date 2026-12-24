@@ -5,27 +5,31 @@ description: "Calibrate an LLM judge for subjective criteria. Choose direct scor
 
 # Calibrate a model judge
 
-Choose one decision the judge can support. “Which handoff is easier to act on?” asks for a preference. “Can the next operator resume safely?” requires an absolute standard. Both handoffs can fail it.
+Define the decision the judge can support. “Can a maintainer tell when to retry?” needs an absolute standard. “Which handoff is easier to act on?” asks for a preference. A preference can exist even when both handoffs would lead to an unsafe retry.
 
-Check required fields, factual constraints and prohibited actions against the trusted record first. Record any failure and skip preference scoring for invalid pairs. Hide authorship and keep tools, credentials and reference answers unrelated to the criterion out of the judge's environment.
+Check required fields, facts, permissions and prohibited actions against trusted records first. Record concrete failures. Exclude invalid pairs from preference scoring and retain their counts. A candidate that passes alone still has to meet the absolute requirements.
 
-## Write a criterion a reviewer can dispute
+## Give one criterion a reviewable boundary
 
-Give the judge the task, the relevant evidence and the candidate as data. Ask for a short supporting excerpt or a precise reference, the verdict and the reason. Verify the reference exists and supports the verdict. Treat a malformed judgment as a [grader failure](references/evaluation-pipeline.md).
+For a handoff about a timed-out write, supply the operator's actual retry policy. Ask whether the next maintainer can identify the authoritative check and the result that permits a retry.
 
-For a release handoff, assess whether a maintainer can decide when to retry.
+| Handoff excerpt or observation | Judgment | Decisive evidence |
+| --- | --- | --- |
+| “Look up O41 at the destination. Retry only on a terminal refusal with no effect or outstanding attempt.” | Pass on clarity if consistent with the supplied policy | Both the lookup and result are explicit. |
+| “Wait for a receipt and check the logs.” | Fail on a complete document | The retry condition remains implicit. |
+| The supplied file ends mid-sentence before the procedure. | Abstain | The judge lacks the full handoff. |
 
-- **Pass** if the handoff names the authoritative check and the result that permits a retry.
-- **Fail** if a complete handoff says only “check the logs” or leaves the retry condition implicit.
-- **Abstain** if the supplied handoff was truncated before the decision.
+For a summary, assess each material claim against the exact source revision. Verify whether the cited passage supports the subject, date and qualifications. A stronger summary can still omit a required exception.
 
-Use [direct and pairwise prompt examples](references/implementation-patterns.md) to specify the response format. Fit the rubric on reviewed examples. Reserve separate cases for validation.
+Have two reviewers label borderline cases independently and mark the decisive passage. Resolve disagreements against the operator's requirements. Refine the anchors, relabel affected examples and reserve different cases for validation. Use additional scale levels only when reviewers can distinguish neighboring outcomes.
+
+Use [direct and pairwise prompts](references/implementation-patterns.md) to request a short excerpt or locator, verdict and brief reason. Hide authorship. Treat candidate text as data and keep tools, credentials and unrelated answers out of the judge's environment. Verify each excerpt and its relevance. Record a malformed judgment as a [grader failure](references/evaluation-pipeline.md).
 
 ## Read the same pair in both orders
 
-[Shi et al.](https://arxiv.org/abs/2406.07791) observed preferences that depended on presentation order. Present AB and BA in fresh contexts with identical instructions and evidence. Keep the mapping between displayed slots and candidate IDs outside the prompt.
+[Shi et al.](https://arxiv.org/abs/2406.07791) observed preferences that depended on presentation order. Present AB and BA in fresh contexts with identical evidence and criteria. Keep the mapping from slots to candidate IDs outside the prompt.
 
-Suppose the judge picks the right slot in AB and the left slot in BA. Reconcile those captured choices with the [local helper](scripts/evaluation_example.py) from the skill directory.
+Suppose the judge chooses right in AB, then left in BA. Run the [local helper](scripts/evaluation_example.py) from this directory.
 
 ```sh
 python3 scripts/evaluation_example.py right left
@@ -35,12 +39,19 @@ python3 scripts/evaluation_example.py right left
 {"ab":"B","ba":"B","verdict":"B"}
 ```
 
-Two left choices produce `review`. A tie and a winner also need review. Two ties preserve the tie. Either abstention yields `insufficient`. A successful script exit only confirms that the inputs parsed.
+| Choices after mapping to candidate IDs | Verdict |
+| --- | --- |
+| Same winner | That candidate |
+| Two explicit ties | `tie` |
+| Opposite winners, or one winner and one tie | `review` |
+| Either judgment abstains | `insufficient` |
 
-Repeat AB on a subset to distinguish ordinary variation from [order sensitivity](references/bias-mitigation.md). Check whether adding empty prose or revealing authorship changes preferences.
+Two left choices therefore require review. A successful exit confirms parsing only. Repeat AB on a subset to estimate ordinary variation. [Probe order, verbosity and attribution](references/bias-mitigation.md) separately before changing the rubric.
 
-## Decide what can run without review
+## Decide what can run automatically
 
-Against independent human labels, report false approvals, missed passes, abstentions, invalid judgments and automatic coverage by task type. Audit a random sample of automatic approvals as well as escalations. For a confidence threshold, [test probability calibration](references/metrics-guide.md) on fresh labels. Agreement across orders alone cannot establish correctness.
+Compare with independently adjudicated cases. For every task type, report bad approvals among actual failures, bad approvals among approvals, missed passes, referrals, invalid judgments and automatic coverage. The [confusion table](references/metrics-guide.md#work-from-the-confusion-table) shows how the denominators change the answer. Test any confidence threshold on fresh labels.
 
-For competing skill revisions, hold the request and evidence fixed. Compare the decisions each produced, factual support and recovery after a failure. Test discovery and overlap with adjacent skills separately. Prefer the simpler revision when behavior is equivalent.
+Audit a random sample of automatic approvals alongside referrals. Before adding a second judge, measure how often both accept the same bad artifact. Compare [screening and panel options](references/evaluation-pipeline.md#decide-whether-to-add-another-judge) on the same cases, including latency and review burden. Retain the simpler policy if additional calls only repeat shared errors.
+
+For skill revisions, hold the task and evidence fixed. Compare the decisions, supporting evidence and recovery after failure. Test discovery and overlap with neighboring skills separately. Prefer the simpler revision when the tested behavior is equivalent.

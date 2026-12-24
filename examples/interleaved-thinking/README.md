@@ -1,22 +1,8 @@
-# Reasoning Trace Optimizer
+# Diagnose a failure from an agent trace
 
-<p align="center">
-  <strong>Debug and optimize AI agents by analyzing reasoning traces with MiniMax M2.1's interleaved thinking</strong>
-</p>
+Begin with a tool call whose outcome you can verify. The [example skill](SKILL.md) walks through a search that returned a title followed by a fetch that timed out. An agent can still produce a plausible citation from that trace. The useful test is whether a proposed fix also handles a successful fetch of the wrong document.
 
-<p align="center">
-  <a href="#key-features">Features</a> |
-  <a href="#quick-start">Quick Start</a> |
-  <a href="#how-it-works">How It Works</a> |
-  <a href="#examples">Examples</a> |
-  <a href="#api-reference">API Reference</a>
-</p>
-
----
-
-Use this example to investigate an agent failure, propose a prompt revision and produce a draft skill. Start with a tool result or output that a reviewer can check. A model's score or explanation alone cannot establish why the task failed.
-
-The package uses MiniMax M2.1 through the Anthropic SDK. Live generation sends task data, analysis findings and prompt excerpts to the configured endpoint. Check permission and spending limits first. Use sanitized fixtures and keep trace artifacts out of automatically loaded instruction directories.
+The Python tools analyze recorded interactions, propose prompt changes and generate draft skills. Use only authorized records and redact sensitive values. Model-backed examples can send data to a provider and incur charges. Review the [setup](#quick-start) before running them. Treat the analyzer's explanation as a hypothesis until a replay supports it.
 
 ## Key Features
 

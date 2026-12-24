@@ -5,15 +5,15 @@ import { generateText } from 'ai';
 import { config } from '../../config/index.js';
 
 export const GenerateRubricInputSchema = z.object({
-  criterionName: z.string().describe('Name of the criterion'),
-  criterionDescription: z.string().describe('What this criterion measures'),
+  criterionName: z.string().trim().min(1).describe('Name of the criterion'),
+  criterionDescription: z.string().trim().min(1).describe('What this criterion measures'),
   scale: z.enum(['1-3', '1-5', '1-10']).optional().default('1-5'),
   domain: z.string().optional().describe('Domain context'),
   includeExamples: z.boolean().optional().default(true),
   strictness: z.enum(['lenient', 'balanced', 'strict']).optional().default('balanced')
 });
 
-export type GenerateRubricInput = z.infer<typeof GenerateRubricInputSchema>;
+export type GenerateRubricInput = z.input<typeof GenerateRubricInputSchema>;
 
 export const GenerateRubricOutputSchema = z.object({
   success: z.boolean(),
@@ -27,11 +27,11 @@ export const GenerateRubricOutputSchema = z.object({
     type: z.string()
   }),
   levels: z.array(z.object({
-    score: z.number(),
-    label: z.string(),
-    description: z.string(),
+    score: z.number().int().positive(),
+    label: z.string().trim().min(1),
+    description: z.string().trim().min(1),
     characteristics: z.array(z.string()),
-    example: z.string().optional()
+    example: z.string().nullish().transform(value => value ?? undefined)
   })),
   scoringGuidelines: z.array(z.string()),
   edgeCases: z.array(z.object({
@@ -47,8 +47,21 @@ export const GenerateRubricOutputSchema = z.object({
 
 export type GenerateRubricOutput = z.infer<typeof GenerateRubricOutputSchema>;
 
-export async function executeGenerateRubric(input: GenerateRubricInput): Promise<GenerateRubricOutput> {
+const rubricResponse = GenerateRubricOutputSchema.pick({
+  levels: true, scoringGuidelines: true, edgeCases: true,
+});
+
+export async function executeGenerateRubric(request: GenerateRubricInput): Promise<GenerateRubricOutput> {
   const startTime = Date.now();
+  const checked = GenerateRubricInputSchema.safeParse(request);
+  if (!checked.success) {
+    return {
+      success: false, criterion: { name: '', description: '' },
+      scale: { min: 0, max: 0, type: '' }, levels: [], scoringGuidelines: [], edgeCases: [],
+      metadata: { domain: null, strictness: '', generationTimeMs: Date.now() - startTime }
+    };
+  }
+  const input = checked.data;
   const [minScore, maxScore] = input.scale.split('-').map(Number);
 
   const systemPrompt = `You are an expert in creating evaluation rubrics.
@@ -73,7 +86,7 @@ Generate a rubric with:
 4. General scoring guidelines
 5. Edge cases with guidance
 
-Respond with valid JSON:
+Return one level for every integer from ${minScore} through ${maxScore}. Use valid JSON in this format:
 {
   "levels": [
     {
@@ -83,7 +96,6 @@ Respond with valid JSON:
       "characteristics": ["characteristic 1", "characteristic 2"],
       "example": ${input.includeExamples ? '"Brief example text"' : 'null'}
     }
-    // ... all levels from ${minScore} to ${maxScore}
   ],
   "scoringGuidelines": [
     "General guideline 1",
@@ -105,7 +117,12 @@ Respond with valid JSON:
       temperature: 0.4
     });
 
-    const parsed = JSON.parse(result.text);
+    const parsed = rubricResponse.parse(JSON.parse(result.text));
+    parsed.levels.sort((a, b) => a.score - b.score);
+    if (parsed.levels.length !== maxScore - minScore + 1 ||
+        parsed.levels.some((level, i) => level.score !== i + minScore)) {
+      throw new Error('Expected one level per score');
+    }
 
     return {
       success: true,
@@ -127,7 +144,7 @@ Respond with valid JSON:
         generationTimeMs: Date.now() - startTime
       }
     };
-  } catch (error) {
+  } catch {
     return {
       success: false,
       criterion: {

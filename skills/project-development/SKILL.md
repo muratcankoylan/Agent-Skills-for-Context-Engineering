@@ -3,40 +3,51 @@ name: project-development
 description: "Decide where an LLM belongs in a pipeline. Design structured outputs for downstream consumers, choose restart points and compare quality, recovery cost and throughput against deterministic code."
 ---
 
-# Test one item through the entire system
+# Decide where a model earns its place in a pipeline
 
-Start at the consumer. Which fields or decisions must be correct, how can the consumer check them, and what happens when evidence is missing? Identify the most expensive plausible error. Include it alongside routine cases, an ambiguous input and a long input in the pilot.
+Start with the person or service that consumes the result. Identify the costliest plausible error, the evidence needed to detect it and the fallback when a decision cannot be verified. Choose a representative item, a near miss, an ambiguous input and a long input for a manual pilot. Reserve separate cases for deciding whether to scale.
 
-| What the pilot reveals | Smallest design to test |
+| What determines the next action? | First design to test |
 | --- | --- |
-| The answer follows from explicit rules and available fields | A parser with validation |
-| A bounded judgment is needed for some items | Keep the parser and send only ambiguous items to a model |
-| Each observation determines which evidence to collect next | A loop with a tool budget, a terminal check and an unresolved outcome |
+| Explicit rules over available fields | A parser and deterministic checks |
+| A bounded judgment for a subset of items | Apply the rules first and send ambiguous items to a model |
+| Each observation changes which evidence to seek | A loop with a tool budget, a terminal check and an unresolved outcome |
 
-Compare against the simplest working baseline on the same cases. If a missing definition explains the failures, supply it before adding tools. The [project case studies](references/case-studies.md) include a text-to-SQL redesign where documentation and tool changes were bundled.
+Walk one permitted item through the simplest baseline and proposed model request. Save the input, expected decision, raw answer and downstream result. If a reviewer lacks evidence to establish the answer, fix access or narrow the question. If the answer is correct but the consumer rejects its shape, repair the interface. Test a missing definition before adding another tool. The [project cases](references/case-studies.md) illustrate how simultaneous changes to documentation and tooling obscure the cause of an improvement.
 
-## Specify the record a downstream stage can trust
+## Give the consumer a decision it can check
 
-An invoice importer can reconcile line items in code while a model classifies free-text complaints. Give the model the allowed labels and an explicit abstention. Ask for one record per item so the consumer can validate fields independently of the explanation. For example, include this instruction with the schema.
+An invoice importer can reconcile amounts in code and ask a model to classify free-text complaints. Supply the allowed labels, an abstention and a schema. A useful instruction is
 
 > Copy the item ID and revision from the input. Choose one of the listed labels. Quote the line supporting it. If no line supports a unique choice, use `needs_review` and set `evidence` to null. Return only the record.
 
-A complaint at line 3 might produce this record.
+A complaint at line 3 might yield
 
 ```json
 {"item_id":"inv_07","revision":"r4","label":"duplicate_charge","evidence":{"line":3,"text":"Charged twice for delivery"}}
 ```
 
-Check types, allowed values, item and revision against the request. Resolve the quoted span against the original note and verify support for the label. This record identifies a complaint. Authorizing a refund would also require independent transaction evidence and permission. Route missing or contradictory evidence to review.
+Validate the types, allowed values, item and revision against the request. Resolve the quote in the original note. This example identifies a complaint. Issuing a refund requires independent transaction evidence and permission.
 
-## Choose restart points
+Now try “I thought I was charged twice for delivery, but the second line was a discount.” A quote ending before the comma can pass an exact substring test and reverse the meaning. Verify the assertion against the full note. If the labels cannot represent a withdrawn complaint, abstain. Track unsupported labels separately from syntax errors.
 
-Persist per-item state where failure would force expensive work to repeat. Acquire a versioned source, prepare the request, save the response or failure, parse validated records and render the report. A parser fix can reuse the response if it contains the required evidence and access is still valid. A corrected source invalidates dependent results.
+## Restart at the earliest invalid stage
 
-Interrupt the pilot after saving a response. Restart, change the report layout and verify that neither step repeats inference. Reconcile acquired IDs with disjoint accepted, rejected, failed and pending sets. A timeout after an external write requires checking its effect before retrying.
+Acquire the versioned source, prepare a request, save the response or failure, parse validated records and render a report. Persist per-item results where failure would force expensive work to repeat. Record which input versions, settings and permissions each stage relied on. A parser fix can usually reuse a complete response. A corrected source invalidates all dependent results.
 
-The [offline demo](scripts/pipeline_template.py) writes synthetic files under `data/` and `output/`. Run `python3 /path/to/pipeline_template.py all --batch-id sample --limit 2` in a private empty directory with one writer. It uses mock responses and file presence for reuse. For real runs, follow the [stage validation and recovery rules](references/pipeline-patterns.md).
+Interrupt the pilot after saving a response. Resume, then change only the report layout. Neither operation should repeat inference. Reconcile every input ID with exactly one accepted, rejected, failed or pending record. Look for duplicates before comparing sets. After a timeout on an external write, verify its effect before any retry.
 
-## Make the scale decision
+The [offline demo](scripts/pipeline_template.py) uses synthetic data and mock responses. From this skill directory, try it in a new disposable directory with a single writer.
 
-Sum billed usage, retries, tool charges and review costs over every attempt. Divide by accepted items only when at least one passed. Report coverage, critical errors, tail latency and throughput at the proposed concurrency alongside that cost. Limit in-flight calls and total spend separately. Recommend the simplest design meeting the consumer's limits or name the missing measurement that prevents a decision.
+```sh
+script="$PWD/scripts/pipeline_template.py"
+workspace="$(mktemp -d)" && (cd "$workspace" && python3 "$script" all --batch-id sample --limit 2)
+```
+
+Inspect `data/sample/all_results.json` and `output/sample/index.html` under `$workspace`. The demo uses file presence for reuse. Try the [partial batch drill](references/pipeline-patterns.md#reproduce-a-partial-batch-and-recover-it) and review the stronger checks required for a real pipeline.
+
+## Decide whether to scale
+
+Sum billed usage, tool charges, retries and review costs over every attempt. Divide by accepted items only if at least one passed. Compare coverage, critical errors, throughput and tail latency at the intended concurrency. Limit in-flight calls and [total spend](references/pipeline-patterns.md#check-the-next-admission) separately.
+
+Recommend the simplest design meeting the consumer's limits. Supply an accepted record and a rejected one, baseline comparison, restart points and conditions that stop new work. If a measurement is missing, explain which decision depends on it.

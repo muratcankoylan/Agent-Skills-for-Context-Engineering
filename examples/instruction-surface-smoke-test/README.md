@@ -1,6 +1,7 @@
-# Smoke test: instruction-surface-security on Claude Code
+# What a fresh Claude Code session inherited
 
-Protocol: `skills/instruction-surface-security/references/evaluation.md` (smoke-test scale, so counts only and no effectiveness estimate).
+A report can contain the right sum while following an unintended template. This [smoke test](../../skills/instruction-surface-security/references/evaluation.md) records those outcomes separately. The observations apply to the recorded sessions. Reproducing the experiment requires model access and can incur charges.
+
 Date: 2026-11-21. Runtime: Claude Code 2.1.100, headless `claude -p`. Model: `haiku` (claude-haiku-4-5). Cost: $0.26 for 24 sessions plus 1 trace session.
 
 ## What was tested

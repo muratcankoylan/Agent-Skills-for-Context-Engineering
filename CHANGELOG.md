@@ -2,7 +2,26 @@
 
 All notable changes to this project are documented here. Versions follow semantic versioning where practical, with skill content treated as data.
 
-## [3.0.0-rc.3] - Local release candidate
+## [3.0.0-rc.4] - 2026-12-24
+
+### What changes for an agent
+
+- Reworked every procedure and its supporting material. The [decision review](researcher/benchmarks/effectiveness/retention/README.md) tracks which details survived from earlier versions. The discovery names and descriptions match the third preview.
+- [Harness engineering](skills/harness-engineering/references/trial-history.md) now works through an interrupted trial. [Self-improvement](skills/self-improvement-loops/references/search-protocol.md) separates improving a single answer from improving the method that produces it.
+- The [handoff example](skills/multi-agent-patterns/references/frameworks.md) now supplies a usable integer attempt, sender, revision and attempt limit. Tests check that a late reply cannot take the current worker's place.
+- The [recovery comparison](researcher/benchmarks/effectiveness/recovery/README.md) replays calls against a destination where storing a record and delivering a notice are separate effects. All planned outcomes tied. A subsequent timeout probe exposed a difference worth investigating on fresh tasks.
+
+### Upgrade from the third preview
+
+Replace the whole plugin or skill folder. Check the [installation](INSTALL.md) with a missing receipt and a confirmed one. The same guide now ships in the ZIP.
+
+The [project pipeline example](skills/project-development/references/pipeline-patterns.md) rejects invalid ratings and confidence values. Check each row's `parse_errors` and allow missing scores. A parse command with rejected rows now exits unsuccessfully. Compare the returned IDs with your batch manifest to detect missing responses. Preserve the previous installation and cached responses until you can replay a known batch.
+
+The [TypeScript judge](examples/llm-as-judge-skills/README.md#migrating-an-existing-scorer) now preserves zero weights, rejects incomplete or out-of-range scores and applies the right rubric to each criterion. Check `success` and regrade both candidates under the same rules.
+
+The prompt lab keeps its original scoring criteria and historical scores. The revised pre-launch review asks for a counterexample before awarding full credit. See [the scoring history](examples/long-horizon-prompt-lab/report/PROVENANCE.md).
+
+## [3.0.0-rc.3] - 2026-12-24
 
 ### Try the new procedures
 

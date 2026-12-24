@@ -1,78 +1,16 @@
-# Contributing to LLM-as-a-Judge Skills
+# Contributing to the judge example
 
-Thank you for your interest in contributing! This project is part of the [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) ecosystem.
+Report the smallest request that exposes a wrong verdict. Include the expected result, the observed status and a synthetic reply that reproduces it. Remove private inputs and credentials.
 
-## How to Contribute
+## Test offline first
 
-### Reporting Issues
+From the repository root, use the [offline test instructions](README.md#testing-the-judge). The filtered pairwise and scoring tests use mocked replies. The other test files and examples can make paid provider calls. Keep live runs separate and obtain approval for their scope and budget.
 
-- Check existing issues first
-- Provide clear reproduction steps
-- Include test output if applicable
+## Change an interface
 
-### Adding New Tools
+1. Define the request and result schemas in [src/tools/evaluation](src/tools/evaluation/). Distinguish omitted fields, default values and mandatory inputs for callers bypassing an SDK.
+2. Validate model replies before scoring. Define how a caller can identify invalid results, conflicting judgments and missing evidence. Preserve valid passes for review when a later call fails.
+3. Export the function and types in the [tool index](src/tools/evaluation/index.ts). Check the [agent wrapper](src/agents/evaluator.ts) and update the [tool documentation](tools/index.md).
+4. Add offline tests for a valid answer, a malformed answer and a plausible wrong decision. If names, statuses or missing-value behavior change, explain how callers should migrate.
 
-1. **Create the implementation** in `src/tools/<category>/<tool-name>.ts`
-   - Define input/output Zod schemas
-   - Implement execute function with error handling
-   - Include proper TypeScript types
-
-2. **Export from index** in `src/tools/<category>/index.ts`
-
-3. **Add documentation** in `tools/<category>/<tool-name>.md`
-   - Purpose and when to use
-   - Input/output specifications
-   - Example usage
-
-4. **Write tests** in `tests/`
-   - Unit tests for schema validation
-   - Integration tests with real API calls
-
-### Code Style
-
-- Run `npm run lint` before committing
-- Run `npm run format` for consistent formatting
-- Use TypeScript strict mode
-- Add JSDoc comments for public APIs
-
-### Pull Request Process
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Make your changes
-4. Run tests: `npm test`
-5. Commit: `git commit -m 'Add my feature'`
-6. Push: `git push origin feature/my-feature`
-7. Open a Pull Request
-
-### Testing Guidelines
-
-- Tests run against real OpenAI API (requires API key)
-- Use `60000ms` timeout for single API calls
-- Use `120000ms` timeout for multiple API calls
-- Tests should be deterministic despite LLM variance
-
-## Development Setup
-
-```bash
-# Clone
-git clone https://github.com/muratcankoylan/llm-as-judge-skills.git
-cd llm-as-judge-skills
-
-# Install
-npm install
-
-# Configure
-cp env.example .env
-# Add your OPENAI_API_KEY to .env
-
-# Build
-npm run build
-
-# Test
-npm test
-```
-
-## Questions?
-
-Open an issue or reach out via the main repository.
+Use `npm run typecheck` and `npm run build` for the TypeScript implementation. Check documentation examples against the current exports. A mocked test establishes behavior on supplied replies. Changes to preference quality require a separate comparison against independent labels. Follow the [repository contribution guide](../../CONTRIBUTING.md) for review.

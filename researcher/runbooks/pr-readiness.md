@@ -21,15 +21,17 @@ Use this checklist before an autonomous researcher prepares a PR.
 - [ ] `SKILL.md` is under 500 lines.
 - [ ] The name and description distinguish the owner's task from a near miss.
 - [ ] The first paragraph starts the work. The example demonstrates a consequential choice and its verification.
-- [ ] Moving or deleting a paragraph cannot hide an essential constraint in a reference.
+- [ ] Compare the earlier version and its references. Identify the observation that would reverse the decision, the evidence a successor needs and the failure that would force a stop.
+- [ ] Test the example with its real helper in a clean copy. Change one fact and rerun the check. Preserve an unaffected case.
+- [ ] Identify the exact candidate used in the outcome test. Label any later edits and repeat checks they could affect.
 - [ ] The installed package resolves every link. Run `python3 researcher/scripts/package_skills.py` before distribution.
 - [ ] A reviewer can locate the original evidence for volatile claims.
 
 ## Sync Checks
 
-If publishing a new skill, update:
+For a new skill, update the following files.
 
-- [ ] `README.md`
+- [ ] `README.md` and any version-pinned install commands
 - [ ] root `SKILL.md`
 - [ ] `.claude-plugin/marketplace.json` with explicit skill paths
 - [ ] `.claude-plugin/plugin.json` with matching plugin identity and version

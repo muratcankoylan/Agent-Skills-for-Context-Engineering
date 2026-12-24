@@ -47,4 +47,6 @@ ex:S1 a ex:Suspension ; ex:intention ex:I1 ; ex:reason ex:B3 ;
     ex:at "2026-01-04T08:34:00Z"^^xsd:dateTime .
 ```
 
+To test a controller, supply observations in receipt order and withhold S1 until after it reports its decision. To audit an existing trace, include S1 and verify its recorded cause. These runs answer different questions.
+
 Run the [decision and time queries](sparql-competency.md). R1 observes congestion. The predicted delay belongs to the commuter. R2's arrival estimate meets the deadline, but the graph contains no arrival observation. B3 revises the route status without erasing what the agent knew when adopting I1.

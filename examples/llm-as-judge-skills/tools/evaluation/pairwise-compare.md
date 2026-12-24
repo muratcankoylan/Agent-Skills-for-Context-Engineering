@@ -30,4 +30,4 @@ A and B in structured output identify the original candidates. In the BA pass th
 
 `positionConsistency.disputedCriteria` lists criterion disagreements even if both judges chose the same overall winner. For a resolved comparison, top-level assessments and analysis come from the first pass. `confidence` is the model's self-report or the rounded mean of both self-reports. Calibrate it against held-out human judgments before using a threshold. Swapping order alone cannot distinguish position sensitivity from sampling noise.
 
-Run `npm test -- tests/pairwise-offline.test.ts --retry=0` in this example directory for [mocked cases](../../tests/pairwise-offline.test.ts). The other test files can make paid calls.
+Run `npm test -- tests/pairwise-offline.test.ts --retry=0` in this example directory for [mocked cases](../../tests/pairwise-offline.test.ts). The live suites can make paid calls.

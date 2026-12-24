@@ -37,6 +37,12 @@ right_evidence, choice and a brief reason.
 
 Validate each response before reducing it to a slot choice. Store candidate identity outside the prompt. When combining multiple criteria, decide in advance which are mandatory and how to resolve trade-offs. Never let a high preference on presentation outweigh an invalid artifact.
 
+## Separate evidence failure from a negative judgment
+
+Consider the owner criterion above. A complete handoff reading “The release team will decide later” lacks a named owner and open question. The judge can fail it and cite the sentence. A missing second page leaves the content uncertain, so the judge should abstain if that page could contain the decision. If the judge invents a quote from the missing page, invalidate the judgment and inspect the capture.
+
+When a rubric has several levels, write the smallest edit that would move this example to the next level. Adding “Mina” identifies a person. Adding “whether the archive ships with the index” resolves scope. If reviewers need both pieces for a pass, keep partial credit diagnostic and preserve the mandatory threshold.
+
 ## Local reduction
 
 The former example script printed preset scores and confidence. The current `scripts/evaluation_example.py` consumes only recorded AB and BA display-slot choices. Pass two positional arguments drawn from `left`, `right`, `tie`, `abstain` or import `reconcile(ab, ba)`. The output fields `ab` and `ba` contain the mapped candidate identities or non-preference decisions. A successful exit means the choices were parsed. Inspect `verdict` before proceeding. The helper cannot verify that the judge actually saw the specified order.

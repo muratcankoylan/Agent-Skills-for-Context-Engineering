@@ -1,68 +1,64 @@
 # Agent Skills for Context Engineering
 
-Give a coding agent a specific harness problem. Ask it to find where evidence disappeared, revise work already in flight, or prove that the proposed fix survives a counterexample. Each skill names the decision, walks through a failure and gives the next worker a result it can check.
+A collection of skills for coding agents that build and debug other agents. Give your agent a trace, the code that assembled the model's input and a failing task. Use the skills to find what went wrong, change the harness and check the result.
 
-**3.0.0-rc.3** keeps the previous skill names and adds four procedures to the upstream collection. The [upgrade notes](CHANGELOG.md) cover helper and report changes. The [evidence review](docs/skill-design-and-evaluation.md) explains which research changed the procedures.
+[Download the 3.0 preview](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/releases/download/v3.0.0-rc.4/context-engineering-3.0.0-rc.4.zip) · [Install](#install) · [Find a skill](#find-a-skill) · [Upgrade from version 2](CHANGELOG.md#migration-and-rollback)
 
-## Replay a decision
+## Start with a failed run
 
-A booking assistant gave the correct answer, but the exception that justified it vanished before the reader saw it. Then the customer changed the audience. A worker is drafting a notice and another notice may already have been sent.
+Three workers report that a customer received a notice. All three read the same log line, written just before the request left the queue. The worker that sent it crashed. A replacement is about to try again.
 
-Run this from the extracted package or repository with Python 3.10 or later. It runs locally without credentials or service access.
+An agent with access to the harness can change where it records success. First it needs to establish what happened to the original request. Give it a redacted trace and this task.
 
-```sh
-python3 replay.py
-```
+> Trace each report to the observation behind it. Identify the last confirmed effect and any work that can safely continue. Reproduce the lost reply in a local test. Patch the worker so a restart cannot send a second notice. Show that an unrelated, unsent notice still goes out. Keep external delivery disabled.
 
-The replay keeps the contact list, puts eligibility on hold, stops the old draft and publication plan, and directs the operator to check delivery of the outstanding notification. The [walkthrough](REPLAY.md) shows how to change a single observation and replay your own work graph. The program recommends actions. Only the runtime can stop a worker or enforce a revoked grant.
+Two skills cover that investigation. [Evidence reconciliation](skills/evidence-reconciliation/SKILL.md) traces the three reports back to one observation. [Runtime continuity](skills/runtime-continuity/SKILL.md) checks the destination for a matching receipt and asks what a retry can repeat. A service that deduplicates the database row may still deliver another notice.
 
-| If your agent says | Ask it to produce | Skill |
-| --- | --- | --- |
-| “The search returned the right document.” | The last step at which an entire proof was available, including any unauthorized material | [retrieval-diagnostics](skills/retrieval-diagnostics/SKILL.md) |
-| “I told the workers to stop.” | The work still valid, obsolete attempts, actual effects and outstanding acknowledgements | [mid-run-steering](skills/mid-run-steering/SKILL.md) |
-| “The previous session says it sent the request.” | A matching receipt or a bounded recovery action for the original operation | [runtime-continuity](skills/runtime-continuity/SKILL.md) |
-| “Three agents agree.” | The observations behind the reports, their dependencies and the evidence that would change the conclusion | [evidence-reconciliation](skills/evidence-reconciliation/SKILL.md) |
-
-**Try it in a coding agent.** Give the agent the two relevant skills, a redacted trace and the following task.
-
-> Find the first decision our worker could no longer justify after the customer changed scope. Trace the missing evidence to the request the worker actually saw. Write one regression test for the stale action and one for unaffected work that should continue. Show me the failing test, the smallest harness change and the result of rerunning both tests. Leave external actions disabled.
+If the user changes the audience during recovery, [mid-run steering](skills/mid-run-steering/SKILL.md) separates obsolete work from pending effects. If the worker never saw the policy exception that determines eligibility, [retrieval diagnostics](skills/retrieval-diagnostics/SKILL.md) locates the first loss. These are the four additions in version 3.
 
 ## Install
 
-For an **upgrade**, save the existing installation and local edits. Test the candidate in a fresh project before switching. Replace the complete skill directory or plugin as a unit so scripts and references match. Restore the earlier installation as a unit to roll back.
+The [installation guide](INSTALL.md) covers individual skills, Claude Code, Cursor and custom harnesses. The plugin includes instructions, supporting references and optional Python helpers. No research service or model account is required to read the skills.
 
-For a **local candidate**, copy one complete skill directory into a new project location. Run this from your consuming project and set `collection` to the absolute path to the extracted package or checkout.
+**Codex.** From a project where you want to try one skill, set the path to the extracted preview folder. The copy stops if that skill already exists.
 
 ```sh
-collection=/path/to/Agent-Skills-for-Context-Engineering
-mkdir -p .agents/skills
-test ! -e .agents/skills/runtime-continuity &&
+collection=/absolute/path/to/context-engineering-3.0.0-rc.4
+mkdir -p .agents/skills &&
+  test ! -e .agents/skills/runtime-continuity &&
+  test ! -L .agents/skills/runtime-continuity &&
   cp -R "$collection/skills/runtime-continuity" .agents/skills/
 ```
 
-Use `.agents/skills/` for [Codex](https://developers.openai.com/codex/skills/), `.claude/skills/` for Claude Code or `.cursor/skills/` for Cursor. Review bundled scripts before execution. Keep `references/` and `scripts/` beside `SKILL.md`. In Codex, name `$runtime-continuity` explicitly to test the selected skill. Automatic discovery varies by host. For a custom harness, start with the [decision map](SKILL.md), load the relevant entrypoint and fetch its resources on demand.
+In a new session, ask the agent to use `$runtime-continuity` on a timeout with a missing receipt. The [installation check](INSTALL.md#one-skill-in-a-project) gives you two inputs and the expected change in behavior.
 
-For **Claude Code** the following commands install the GitHub version. Local changes become available there only after publication. To test an extracted local copy, use its absolute directory path in place of the GitHub repository on the first line.
+**Claude Code.** Pin the [marketplace](https://code.claude.com/docs/en/plugins/install) to the preview tag. For an extracted copy, use the local path in the [installation guide](INSTALL.md#the-collection-in-claude-code).
 
 ```text
-/plugin marketplace add muratcankoylan/Agent-Skills-for-Context-Engineering
+/plugin marketplace add muratcankoylan/Agent-Skills-for-Context-Engineering#v3.0.0-rc.4
 /plugin install context-engineering@context-engineering-marketplace
 ```
 
-The [Claude marketplace](.claude-plugin/marketplace.json) bundles the collection under the [context-engineering plugin](.claude-plugin/plugin.json). Hosts that support [Open Plugins](https://open-plugins.com) can use the [Open Plugins manifest](.plugin/plugin.json). Choose one installation method per host to avoid duplicate entries.
+**Upgrading.** Existing skill names are unchanged. Back up local edits and replace complete directories. The [migration notes](CHANGELOG.md) cover changes to the scoring example, pairwise judge and report formats.
+
+## Replay a decision
+
+Run `python3 replay.py` from the extracted folder or a checkout with Python 3.10 or later. This optional exercise works offline.
+
+A booking assistant inferred the correct answer even though its input omitted a policy exception. The customer then narrowed the audience. In the [walkthrough](REPLAY.md), restore the missing passage and rerun the same decision. Eligibility changes. The outstanding notice still needs a delivery check. The replay cannot stop workers or send messages.
 
 ## Find a skill
 
-Start with the decision that blocks the next step. When several skills apply, pass along the smallest useful result, such as the failing request, the verified checkpoint or the evidence that changed the decision.
+The [agent's decision map](SKILL.md) is also in the download. Choose the question that blocks the next step. Each link opens the instructions an agent receives after selection.
 
 ### Identify the failure
 
 | Request | Read |
 | --- | --- |
-| Explain what the model could see at a decision point | [context-fundamentals](skills/context-fundamentals/SKILL.md) |
-| Find which step dropped the evidence a RAG answer needed | [retrieval-diagnostics](skills/retrieval-diagnostics/SKILL.md) |
-| Diagnose distraction, stale beliefs or position effects | [context-degradation](skills/context-degradation/SKILL.md) |
-| Decide which of several conflicting reports holds up | [evidence-reconciliation](skills/evidence-reconciliation/SKILL.md) |
+| Reconstruct the exact request a worker received | [context-fundamentals](skills/context-fundamentals/SKILL.md) |
+| Locate a missing passage between source and rendered input | [retrieval-diagnostics](skills/retrieval-diagnostics/SKILL.md) |
+| Test why a reader missed evidence it actually saw | [context-degradation](skills/context-degradation/SKILL.md) |
+| Check whether reports rely on the same observation | [evidence-reconciliation](skills/evidence-reconciliation/SKILL.md) |
 | Recover unfinished work after a crash, timeout or takeover | [runtime-continuity](skills/runtime-continuity/SKILL.md) |
 
 ### Change the context
@@ -71,10 +67,10 @@ Start with the decision that blocks the next step. When several skills apply, pa
 | --- | --- |
 | Preserve task state through a shorter summary | [context-compression](skills/context-compression/SKILL.md) |
 | Reduce cost or latency from repeated input, tools and history | [context-optimization](skills/context-optimization/SKILL.md) |
-| Compare model and harness compaction policies on one workload | [compaction-control-profiling](skills/compaction-control-profiling/SKILL.md) |
-| Implement bounded edits to the live context | [self-managed-context](skills/self-managed-context/SKILL.md) |
+| Measure when a model can safely decide to compact | [compaction-control-profiling](skills/compaction-control-profiling/SKILL.md) |
+| Let a model edit its current context under runtime controls | [self-managed-context](skills/self-managed-context/SKILL.md) |
 | Retrieve large outputs from files on demand | [filesystem-context](skills/filesystem-context/SKILL.md) |
-| Retain, update or delete facts across sessions | [memory-systems](skills/memory-systems/SKILL.md) |
+| Resolve a correction across sessions or remove a stored fact | [memory-systems](skills/memory-systems/SKILL.md) |
 | Explore task-specific KV cache transfer in a controlled runtime | [latent-briefing](skills/latent-briefing/SKILL.md) |
 
 ### Design the work
@@ -82,10 +78,10 @@ Start with the decision that blocks the next step. When several skills apply, pa
 | Request | Read |
 | --- | --- |
 | Decide whether a model belongs in a pipeline | [project-development](skills/project-development/SKILL.md) |
-| Revise a tool's inputs, effects and errors | [tool-design](skills/tool-design/SKILL.md) |
+| Specify tool inputs, partial effects and safe retries | [tool-design](skills/tool-design/SKILL.md) |
 | Apply a correction or cancellation to work in progress | [mid-run-steering](skills/mid-run-steering/SKILL.md) |
-| Partition work or choose one owner | [multi-agent-patterns](skills/multi-agent-patterns/SKILL.md) |
-| Write a launch brief and worker return contracts | [long-horizon-prompting](skills/long-horizon-prompting/SKILL.md) |
+| Weigh parallelism against handoff cost and shared failure | [multi-agent-patterns](skills/multi-agent-patterns/SKILL.md) |
+| Specify what each worker should return and how to check it | [long-horizon-prompting](skills/long-horizon-prompting/SKILL.md) |
 | Design remote workers and session isolation | [hosted-agents](skills/hosted-agents/SKILL.md) |
 | Trace beliefs, goals and commitments in a formal model | [bdi-mental-states](skills/bdi-mental-states/SKILL.md) |
 
@@ -93,43 +89,45 @@ Start with the decision that blocks the next step. When several skills apply, pa
 
 | Request | Read |
 | --- | --- |
-| Bound a run with independent checks and rollback | [harness-engineering](skills/harness-engineering/SKILL.md) |
+| Set budgets, protect the verifier and recover interrupted trials | [harness-engineering](skills/harness-engineering/SKILL.md) |
 | Review persistent changes to instructions or capabilities | [instruction-surface-security](skills/instruction-surface-security/SKILL.md) |
-| Compare changes to a self-editing agent or harness | [self-improvement-loops](skills/self-improvement-loops/SKILL.md) |
+| Test whether a self-edit improves the next attempt on unseen work | [self-improvement-loops](skills/self-improvement-loops/SKILL.md) |
 | Test the resulting state and measure failures | [evaluation](skills/evaluation/SKILL.md) |
 | Calibrate a model judge for subjective criteria | [advanced-evaluation](skills/advanced-evaluation/SKILL.md) |
 
-## How skills are written and evaluated
+## What changed in the instructions
 
-Put the selection cue in the name and description. Start the body with the decision an agent needs to make. Write the expected artifact, the observation that changes the next action and the point where the agent must stop. Give one worked case and a near miss. Move detailed methods and volatile measurements into linked resources. See the [authoring template](template/SKILL.md) and [contributor guide](CONTRIBUTING.md).
+A short instruction can hide the most important engineering decision. “Retry with the same key” leaves out which effects the key covers, when it expires and who still owns the write. Each procedure now keeps those decisions close to the action. Longer examples, data formats and experiments live in the skill folder so the agent can open them as needed.
 
-| Question | Evidence | Limit |
-| --- | --- | --- |
-| Can a single skill be installed and read? | [Inventory and platform checks](researcher/generated/corpus-summary.md), package and link tests | Cannot establish task quality |
-| Which skill would be selected? | [Activation fixtures](researcher/fixtures/activation-cases.jsonl) and a separate [model router](researcher/benchmarks/router/) | Label validation cannot measure selection. A forced ranking differs from host discovery. |
-| Does the loaded skill help? | [Offline tasks and graders](researcher/benchmarks/effectiveness/) for matched attempts, including failures and changed inputs | A passed grader covers only the observed outcome. See the [pilot](docs/skill-design-and-evaluation.md#pilot-results). |
-| Can an agent improve its own harness? | [Research workflow](researcher/README.md), isolated candidates, independently checked outcomes and human review | More iterations can overfit an exposed evaluator. |
+- [Memory](skills/memory-systems/references/implementation.md) works through the difference between when a fact was true and when a worker could have known it.
+- [Context optimization](skills/context-optimization/references/optimization_techniques.md) shows why shortening a prompt can increase the cost of processing it again.
+- [Worker coordination](skills/multi-agent-patterns/references/frameworks.md) follows a late result after a retry. A [test](researcher/scripts/tests/test_skill_examples.py) feeds the example back to the coordinator.
+- [Harness engineering](skills/harness-engineering/references/trial-history.md) recovers a trial interrupted between scoring and adoption. [Self-improvement](skills/self-improvement-loops/references/search-protocol.md) checks whether a change helps on a new problem.
 
-Read the [current selection and composition report](researcher/benchmarks/router/results-published/rc3.md) before interpreting the results. In this small pilot, all conditions solved the new decision tasks after a grader correction, including the worker with no skills. The package gives an agent repeatable tools. The pilot could not establish an improvement in task success.
+## How we evaluate the skills
 
-The [baseline](researcher/benchmarks/router/results-published/2026-05-15.md), [description revision](researcher/benchmarks/router/results-published/2026-05-15-v2.md) and [follow-up](researcher/benchmarks/router/results-published/2026-05-19.md) measured earlier catalogs. The first run ended early. Those numbers describe a different routing experiment and cannot establish a benefit for this candidate.
+A host can install a skill, pick it for the right request and still make the wrong change. We test these separately.
 
-## From research to a proposed change
+| Question | What to inspect |
+| --- | --- |
+| Is the installed copy complete? | [Inventory and compatibility](researcher/generated/corpus-summary.md), links resolved after extraction and [examples checked against code](researcher/scripts/tests/test_skill_examples.py) |
+| Can an agent select the right procedure or decline all of them? | [Routing experiments](researcher/benchmarks/router/results-published/README.md) with neighboring tasks and ordinary requests |
+| Did the procedure change the outcome? | [Matched tasks](researcher/benchmarks/effectiveness/README.md), including a [restart exercise](researcher/benchmarks/effectiveness/recovery/README.md) that counts destination effects |
+| What did the rewrite preserve? | [Review by skill](researcher/benchmarks/effectiveness/retention/README.md) with historical versions, decisions to keep and known limits |
 
-The file-based [researcher](researcher/) workflow lets an agent resume an investigation without the original conversation. Start with a failure, retrieve the original source, grade its evidence, compare the proposed behavior with [existing mechanisms](researcher/mechanisms/registry.jsonl), then test the smallest change. Keep [claim provenance](researcher/claims/index.jsonl) and [skill ownership](researcher/corpus/index.json) auditable. A reviewer decides whether to promote a mechanism.
+The earlier decision exercise was too easy. A worker without skills answered every question correctly. We kept those cases for regression testing. In the follow-up, all three implementations recovered the same batch without duplicating a notice. An additional timeout probe exposed a difference in how much work the agents left unfinished. The [evaluation plan](researcher/benchmarks/PLAN.md) explains what it would take to measure improvements across models and workloads.
 
-The [continuous loop](researcher/runbooks/continuous-operation.md) reads a curated seed list. An [optional arXiv query](researcher/runbooks/continuous-operation.md#discover-recent-preprints) adds recent preprints. Retrieval is a separate permission. Source assessment, effectiveness trials and release approval are separate steps. Installing a skill does not install the scheduler.
+## How research changes a skill
 
-## Examples
+We expect more of the engineers building agent harnesses to be agents themselves. A worker proposing a change to memory, retrieval or coordination needs a way to challenge its own explanation. The [research workflow](researcher/README.md) keeps the source, competing explanations, earlier decisions and test results available across sessions.
 
-- [Long-horizon prompt lab](examples/long-horizon-prompt-lab/) compares launch briefs against an authoring rubric.
-- [Instruction surface smoke test](examples/instruction-surface-smoke-test/) checks what a fresh session can inherit.
-- [Digital brain](examples/digital-brain-skill/HOW-SKILLS-BUILT-THIS.md) maps design choices to skills.
-- [Interleaved thinking](examples/interleaved-thinking/) explores learning from failure traces.
-- [LLM judge tools](examples/llm-as-judge-skills/) illustrate a separate TypeScript evaluation implementation.
-- [X to book](examples/x-to-book-system/) and the [book fine-tuning pipeline](examples/book-sft-pipeline/) illustrate synthesis and batch processing.
+The optional [discovery loop](researcher/runbooks/continuous-operation.md#discover-recent-preprints) queues curated sources and can search arXiv. A researcher checks the original evidence, compares it with [existing techniques](researcher/mechanisms/registry.jsonl) and proposes a testable change. A human reviews adoption. Installing the skills leaves this workflow off.
 
-These are separate projects with their own dependencies and assumptions. Review their setup and external service requirements before use.
+Read the [research review](docs/skill-design-and-evaluation.md) for the findings behind the procedures. To contribute a failure or improve the instructions, start with the [authoring guide](CONTRIBUTING.md) and [worked example](template/SKILL.md).
+
+## Examples and further reading
+
+The [example projects](examples/README.md) include a personal knowledge base, a model judge, a long-running task lab and an instruction loading test. Each has its own dependencies. The [documentation index](docs/README.md) separates current procedures from historical research notes.
 
 ## Related work and project history
 

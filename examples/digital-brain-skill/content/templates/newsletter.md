@@ -76,8 +76,8 @@ pillar: "[PLACEHOLDER: Content pillar]"
 
 ## Links & Resources
 <!-- Everything mentioned in the newsletter -->
-- [PLACEHOLDER: Resource 1](url)
-- [PLACEHOLDER: Resource 2](url)
+- `[PLACEHOLDER: Resource 1](url)`
+- `[PLACEHOLDER: Resource 2](url)`
 
 ---
 

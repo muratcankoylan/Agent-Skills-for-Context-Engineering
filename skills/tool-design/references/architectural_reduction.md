@@ -20,6 +20,8 @@ For a failing question such as “Which regions had the largest increase in acti
 
 Keep the model, task set, allowed records, query limits and total budget matched. Preserve server-side query controls, scope checks, audit records and result limits in every variant. A scoped search and read interface can test the discovery hypothesis without granting general command execution.
 
+For the regional comparison, give the fixture one customer with two qualifying orders in a region. Counting joined rows inflates the number of customers. Keep the expected customer IDs as well as the aggregate so a duplicate cannot cancel an omission. If the specialist lookup enforces the correct grain, show how the proposed interface recovers that rule and where it will be checked.
+
 ## Decide what to keep
 
 Check expected values and row counts against a trusted fixture, including a join that would double-count customers. Include an ambiguous definition, an inaccessible table and a question with no matching rows. A valid clarification, a denied request and a verified empty result are distinct outcomes.

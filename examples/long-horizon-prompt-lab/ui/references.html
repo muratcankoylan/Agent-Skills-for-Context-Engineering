@@ -92,7 +92,7 @@
       <div class="reference-heading">
         <p class="section-eyebrow">02 / Research</p>
         <h2>Persistence and stopping</h2>
-        <p>Why long trajectories drift, why one-time budget reminders decay, and why verified progress must live outside the prompt.</p>
+        <p>Separate changes in model behavior from what the controller can verify and enforce.</p>
       </div>
       <div class="reference-list">
         <article class="reference-card">
@@ -104,14 +104,14 @@
         <article class="reference-card">
           <div class="reference-meta"><span>Preprint</span><time datetime="2026-05">May 2026</time></div>
           <h3><a href="https://arxiv.org/abs/2605.23574" target="_blank" rel="noreferrer">Push Your Agent / PushBench ↗</a></h3>
-          <p>Supports external verified-progress ledgers, backlog tracking, and artifact-checkable stopping. Ledger-based controllers substantially improved specified large-quantity tasks where prompt-only configurations failed.</p>
+          <p>The study separately evaluates controllers that track retrievals and controllers that track unfinished work. Their completion rates differ. Match each comparison to its task.</p>
           <p class="caveat"><strong>Scope:</strong> Reported success ranges apply to the tested configurations; they are not a general agent success rate.</p>
         </article>
         <article class="reference-card">
           <div class="reference-meta"><span>Preprint</span><time datetime="2025-08">Aug 2025</time></div>
           <h3><a href="https://arxiv.org/abs/2508.17196" target="_blank" rel="noreferrer">BudgetThinker ↗</a></h3>
-          <p>Supports periodic budget-state reminders from the harness rather than relying on a budget stated once at launch.</p>
-          <p class="caveat"><strong>Boundary:</strong> Reminder effectiveness does not replace hard runtime limits.</p>
+          <p>The study pairs periodic budget signals with training. It does not isolate the effect of an ordinary reminder in a prompt.</p>
+          <p class="caveat"><strong>Boundary:</strong> The runtime still enforces hard limits.</p>
         </article>
         <article class="reference-card">
           <div class="reference-meta"><span>Preprint</span><time datetime="2025-03">Mar 2025</time></div>

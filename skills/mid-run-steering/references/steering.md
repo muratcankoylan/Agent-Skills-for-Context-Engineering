@@ -53,7 +53,25 @@ Changes propagate through every dependent. An unfinished prerequisite blocks reu
 - **Reconcile** means checking the destination for the exact original request if permitted. Use this state whenever dispatch cannot be ruled out. A missing receipt cannot prove cancellation.
 - **Record** a verified effect without repeating it. **Flag** a committed effect that conflicts or may conflict with the update. Report it separately from any proposed remediation.
 
-The CLI exits 0 after classification, including when work is blocked. Invalid snapshots exit 2. Use unique, nonblank IDs and nonempty dependency lists. The checker rejects duplicate keys, undefined dependencies, cycles and unsupported fields.
+For the sample, `render` can continue because its input is independent of the audience. If it embeds a recipient list, add `audience` to its dependencies and expect `stop`. The same update then changes the rendering decision without changing any file. A missing relationship in the graph is enough to produce a wrong recommendation.
+
+A queue entry may count as `pending` only while the controller can rule out dispatch. If queue withdrawal races a consumer, classify the entry as `sent` until the outcome is known. Mark it `committed` only after checking the original effect. A committed public post under a newly private plan requires `flag`, even if the old worker claims it stopped.
+
+The CLI exits 0 after classification, including when work is blocked. Invalid snapshots exit 2. Use distinct, printable, nonblank IDs without surrounding whitespace. Each work item needs at least one dependency. The checker rejects duplicate keys, undefined dependencies, cycles and unsupported fields.
+
+## Apply a second correction before the first settles
+
+Imagine the user first limits a report to paid accounts, then changes the cutoff date before workers acknowledge the first update. Keep both constraints. A worker that used the new date with all accounts is still wrong.
+
+| Event | Controller action |
+| --- | --- |
+| Update U1 narrows the audience | Record the prior and new revision, disable old dispatches and inform affected owners. |
+| Update U2 moves the cutoff | Recompute dependencies from the latest accepted plan. If U2 assumed a different base, resolve the conflict before issuing affected work. |
+| An acknowledgement for U1 arrives | Record which attempt stopped. Do not clear U2's pending checks. |
+| A late worker submits a file from the earlier cutoff | Verify the inputs actually used. Exclude the stale file and reuse any separately verified, unaffected prerequisite. |
+| An earlier notice turns out to have been delivered | Preserve its receipt and report the effect even if the old worker is already closed. Seek separate authority for a correction. |
+
+Run the planner again with a fresh snapshot after each accepted change. The planner has no event history. The caller owns deduplication, ordering and the final check at each write destination. If the destination has no way to reject an obsolete request already in transit, surface the exposure immediately.
 
 ## Run a disagreement test
 

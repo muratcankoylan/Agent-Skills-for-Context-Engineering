@@ -1,5 +1,7 @@
 # Delegate to Agent Tool
 
+> Design sketch. The [TypeScript package](../../src/index.ts) does not export this interface. Code blocks illustrate a proposed host integration.
+
 ## Purpose
 
 Route a task to a specialized agent for execution. Handles context passing, result collection, and error management.
