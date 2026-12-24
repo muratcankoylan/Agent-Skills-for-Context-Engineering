@@ -1,5 +1,7 @@
 # Web Search Tool
 
+> Design sketch. The [TypeScript package](../../src/index.ts) does not export this interface. Code blocks illustrate a proposed host integration.
+
 ## Purpose
 
 Search the web for relevant information on a given topic. Returns structured results with snippets, URLs, and metadata.

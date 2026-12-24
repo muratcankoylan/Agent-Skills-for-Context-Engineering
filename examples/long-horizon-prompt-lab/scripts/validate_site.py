@@ -7,6 +7,8 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+
+from verify_report import REFERENCE, verify
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -164,7 +166,7 @@ def validate() -> list[str]:
                 f"references.html: expected at least 25 external sources, found {len(set(external_sources))}"
             )
         text = " ".join(references.text_parts).lower()
-        for phrase in ("unreviewed", "no component ablation", "vendor", "preprint"):
+        for phrase in ("review status is unknown", "no component ablation", "vendor", "preprint"):
             if phrase not in text:
                 errors.append(f"references.html: missing evidence caveat {phrase!r}")
 
@@ -186,9 +188,9 @@ def validate() -> list[str]:
     if not install_ref or len(install_ref.group(1)) != 40:
         errors.append("site.js: install command must pin a full 40-character commit")
 
-    rubric_source = (
-        REPO / "skills" / "long-horizon-prompting" / "references" / "task-brief-template.md"
-    )
+    errors.extend(verify(LAB / "report", REFERENCE))
+    # The saved ratings belong to the rubric in effect when the pairs were assessed.
+    rubric_source = LAB / "report" / "PROVENANCE.md"
     source_rows: list[tuple[str, str]] = []
     for line in rubric_source.read_text(encoding="utf-8").splitlines():
         match = re.match(r"\| \d+ \| ([^|]+) \| ([^|]+) \|", line)
@@ -199,8 +201,8 @@ def validate() -> list[str]:
         (row["name"].strip(), row["two"].strip().rstrip("."))
         for row in prompt_data.get("rubric", [])
     ]
-    if site_rows != source_rows:
-        errors.append("prompt rubric drifted from references/task-brief-template.md")
+    if len(source_rows) != 10 or site_rows != source_rows:
+        errors.append("prompt rubric differs from the criteria recorded in report/PROVENANCE.md")
 
     for required in ("favicon.svg", "robots.txt", "styles.css", "site.js", "data.js", "app.js"):
         if not (UI / required).exists():

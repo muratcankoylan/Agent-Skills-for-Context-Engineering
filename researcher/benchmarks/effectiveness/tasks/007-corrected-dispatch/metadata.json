@@ -1,0 +1,9 @@
+{
+  "id": "007",
+  "slug": "corrected-dispatch",
+  "target_skill": "mid-run-steering",
+  "irrelevant_skill": "bdi-mental-states",
+  "category": "composition",
+  "difficulty": "hard",
+  "notes": "Compose a scope correction with evidence tracing. The same old request creates different obligations depending on the new owner, actual evidence visible to each worker and the destination receipt."
+}

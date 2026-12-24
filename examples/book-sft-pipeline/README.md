@@ -1,30 +1,19 @@
-# Book SFT Pipeline
+# Prepare a book for supervised fine-tuning
 
-A standalone example skill for training language models to write in any author's style. It is not published as a separate Claude Code marketplace plugin from this repository.
+Use the [standalone skill](SKILL.md) to split a work, inspect the resulting training pairs and test for memorization. The [worked example](examples/gertrude-stein/README.md) includes sample outputs and configuration. Reserve the evaluation material before generating variants of a passage.
 
 ## Installation
 
-### Claude Code / Cursor / Codex
+This example is separate from the plugin. Read the instructions in place or copy the whole example into an unused skill directory. For Codex, run this from the repository root.
 
-Agent Skills hosts expect a directory containing `SKILL.md`, not a flat copied markdown file. From the repository root, copy the whole example directory into the target skill root:
-
-```bash
-# Claude Code project-scoped install
-mkdir -p .claude/skills
-cp -R examples/book-sft-pipeline .claude/skills/book-sft-pipeline
-
-# Cursor project-scoped install
-mkdir -p .cursor/skills
-cp -R examples/book-sft-pipeline .cursor/skills/book-sft-pipeline
-
-# Codex / OpenAI Agent Skills install
-mkdir -p .agents/skills
-cp -R examples/book-sft-pipeline .agents/skills/book-sft-pipeline
+```sh
+mkdir -p .agents/skills &&
+  test ! -e .agents/skills/book-sft-pipeline &&
+  test ! -L .agents/skills/book-sft-pipeline &&
+  cp -R examples/book-sft-pipeline .agents/skills/
 ```
 
-### Manual
-
-Reference the `examples/book-sft-pipeline/SKILL.md` file directly only if your agent does not support the Agent Skills directory layout.
+See the [installation guide](../../INSTALL.md) for other hosts. The sample pipeline illustrates formatting. Check the actual training renderer, source permissions and provider costs before starting a run.
 
 ## What's Included
 

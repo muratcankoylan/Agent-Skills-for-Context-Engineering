@@ -52,7 +52,7 @@ describe('LLM Evaluator Skill Tests', () => {
   });
 
   describe('Pairwise Comparison Skill', () => {
-    it('should mitigate position bias with swap', async () => {
+    it('should report agreement or require review after a swap', async () => {
       const response1 = 'Water boils at 100 degrees Celsius at sea level.';
       const response2 = 'Water boils at 100°C (212°F) at standard atmospheric pressure (sea level).';
 
@@ -65,8 +65,8 @@ describe('LLM Evaluator Skill Tests', () => {
         swapPositions: true
       });
 
-      expect(result.success).toBe(true);
       expect(result.positionConsistency).toBeDefined();
+      expect(result.status).toBe(result.positionConsistency?.consistent ? 'judged' : 'review');
     }, 120000);
 
     it('should identify clear winner for quality difference', async () => {

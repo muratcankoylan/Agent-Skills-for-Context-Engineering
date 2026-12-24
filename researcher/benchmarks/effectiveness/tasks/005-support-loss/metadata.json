@@ -1,0 +1,9 @@
+{
+  "id": "005",
+  "slug": "support-loss",
+  "target_skill": "retrieval-diagnostics",
+  "irrelevant_skill": "bdi-mental-states",
+  "category": "retrieval",
+  "difficulty": "hard",
+  "notes": "Locate a disappearing proof while holding answer quality separate. One route can replace another. An unlogged intermediate stage prevents exact attribution, and an out-of-scope distractor matters even if unused."
+}

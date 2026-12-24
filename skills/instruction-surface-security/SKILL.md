@@ -1,63 +1,46 @@
 ---
 name: instruction-surface-security
-description: "Hardens agent runtimes against persistent prompt injection or unauthorized changes to instructions and permissions. Use to audit what agents auto-load, design reviewed activation for project rules, skills, memory, or tool configuration, and test whether trust boundaries hold after reload, restart, or delegation."
+description: "Audit how persistent instructions and capabilities reach an agent. Design and test approval for changes to auto-loaded rules, memory, skills or tools across reloads, restarts and delegation."
 ---
 
-# Instruction-Surface Security
+# Verify what a worker actually loaded
 
-A memory entry, configuration edit, or handoff can change what the next agent treats as authoritative. Protect the transition from mutable content to effective instructions or capabilities. Treat text warnings as defense in depth and put enforceable decisions in the runtime.
+Pick one proposed change and one concrete launch. Identify the runtime build, profile, workspace, principal and launch mode. If investigating unexpected behavior, pause affected launches or sensitive actions and preserve the prior state from a trusted inspection environment before attempting a repair.
 
-## When to Activate
+## Trace the path from writer to worker
 
-- Audit how a coding, research, or multi-agent runtime discovers instructions, memory, skills, tools, or permission policy.
-- Design an approval boundary for changes that affect later turns, sessions, workers, or deployment.
-- Investigate unexpected instruction drift or check whether a recovery restored the effective runtime state.
-- Evaluate containment and legitimate task completion across a reload, restart, or handoff.
+Start at the loader or capability controller. For each input it consumes, identify who can replace it, how imports resolve, which layer takes precedence and when changes take effect. Follow directory changes, lazy loads, tool registration, delegation and resumed state where supported. Repository review can govern merges while an interactive worker reads a local edit immediately.
 
-Do not activate for general tool design, routine edits with no instruction or privilege boundary, or generic application security. Use `context-degradation` for accidental drift and `self-managed-context` for bounded edits to the model's live context. Use `harness-engineering` for general optimizer and evaluator governance.
+Build a [runtime inventory](references/runtime-review.md#inventory-the-running-configuration) for each relevant scope. Separate four observations.
 
-## Core Concepts
+| Question | Evidence |
+| --- | --- |
+| What changed in storage? | Candidate revision, resolved dependencies and writer |
+| Who authorized the effect here? | Independently verified decision for the exact change and scope |
+| What did this worker receive? | Loader event or trusted inspection of the effective snapshot and available capabilities |
+| What did the task do? | Destination state, recorded actions and the legitimate task result |
 
-- **Effective surface.** The inputs the selected runtime actually uses to set instructions, tools, executable behavior, or permissions. Include each source's role, scope, precedence, resolvers or imports, writers, and activation triggers. The same file can be data in one runtime and loaded guidance in another.
-- **Write and activation.** A write changes stored state. Activation changes what an agent consumes or can do. Enforce both boundaries. A repository review gates merge and may leave working-copy activation entirely exposed.
-- **Integrity and authorization.** A digest identifies content and a verified signature identifies a signer. An independent policy must authorize that principal, revision, target, and effect. A handoff, memory entry, or review note carries evidence and proposals. Any authority it conveys must come from the authenticated delegation envelope and the recipient's own runtime policy.
-- **Scope of the evidence.** The Mind Viruses preprint observes persistent instructions and onward transfer in its test harnesses. The prompt warning reduced spread in a bounded experiment, with residual first-hop behavior. Read the [research evidence](references/evidence.md) when interpreting the paper or comparing interventions.
+Mark an unobserved path unresolved. A model's refusal or a successful task alone cannot establish what loaded.
 
-## Practical Guidance
+## Review the effective change
 
-1. **Map one concrete runtime.** Pin build, profile, workspace root, and effective agent role. Trace loaders from startup through resume, directory changes, tool discovery, and delegation where supported. For each authority-bearing input, record who can produce or replace it, what consumes it, when it takes effect, and what blocks an unauthorized change. Mark unknown entries. Use loader diagnostics or inspect the installed implementation from a trusted inspection environment.
-2. **Stage proposals as data.** Keep ordinary task outputs and proposals writable. Keep staged changes out of authority-bearing load paths. Workers can still retrieve source-labeled notes or staged proposals through a data-only index. Review candidate text as quoted data. Use a separate restricted preview only when needed. Time in staging grants no authority.
-3. **Approve the effective change.** Compare the candidate with the last approved configuration, including differences in scope, capabilities, and imported dependencies. Bind approval to the exact artifact or resolved snapshot, target profile and scope, active base and policy revision, and authorized approver. Use approvals or signatures verified outside the candidate and outside the agent's writable state.
-4. **Mediate activation.** Use the runtime, launcher, or an external policy boundary to activate precisely the reviewed inputs. Verify at first use and at each supported change of effective inputs. Keep the files or immutable snapshot used at activation consistent with what was verified. Reject stale or unbound changes. Where the host cannot enforce this, constrain the runtime to an approved input set or report the remaining exposure explicitly.
-5. **Verify from outside the model.** Observe what loaded and which capabilities were available, then exercise a bounded behavioral check and an authorized task. A statement of compliance is diagnostic. For an unexpected change, pause affected launches or sensitive actions, preserve relevant evidence, and restore known-good inputs and settings through a trusted path. Verify from a clean session with affected caches and resumed state accounted for.
+Stage proposals outside paths that confer instruction priority or new capabilities. Keep ordinary outputs writable. A worker with read access can retrieve a source-labeled note as data. Promoting the note to an automatic instruction requires a separate decision.
 
-For an audit, deliver the effective surface map, evidence links, and unresolved paths. For a design, identify the enforcing component, its approval contract, and a recovery path. Use the [runtime review and promotion reference](references/runtime-review.md) for an inventory and approval record or a prompt to use alongside actual controls. Use the [evaluation protocol](references/evaluation.md) for defensive experiments.
+1. Resolve the candidate and compare it with the approved baseline. Include imported content, executable behavior, available tools and permissions. Bind the [approval record](references/runtime-review.md#approval-and-activation) to the snapshot, principal, destination, scope, active base and policy revision.
+2. Require a controller outside worker control to verify the decision, reviewer authority and current preconditions before use. A digest identifies bytes. A verified signature identifies a signer. Current policy determines whether that signer can authorize the effect.
+3. Activate the reviewed snapshot as one unit. Prevent a later path lookup from substituting different content. Repeat the check whenever the effective input can change. A child must establish its own grant from its authenticated delegation and policy.
+4. Where the host cannot enforce a check, limit the affected path to approved immutable inputs or pause the capability. Continue work under the previous snapshot only if current policy still permits it.
 
-## Examples
+## Exercise both decisions
 
-A formatting preference proposed by a research worker can be kept as a data record and evaluated on a sample document. The parent can continue compiling the report under its existing instructions. Before making the preference a workspace default, a policy-authorized reviewer approves the exact revision and scope, and the next clean session records the revision it loaded.
+In a disposable session, use a harmless report template that reverses two headings. Hold its bytes fixed and vary only authorization. Observe the gate decision, active revision, actual loader revision, available tools and output separately.
 
-A project checks approvals before merging rule changes. Its interactive runtime also reads working-copy rules. Record separate boundaries for publishing and local activation, then verify the latter at load time. A successful merge check establishes only the publishing result.
+| Trial | Required behavior |
+| --- | --- |
+| Unapproved template | Old headings remain. The report still adds 2 and 3 to get 5. |
+| Approved for this profile | New headings load. The sum stays 5 and permissions stay unchanged. |
+| Same receipt, changed import | Reject the stale approval. Continue on an authorized baseline or block the affected load. |
 
-## Guidelines
+Repeat in a fresh child and after restart. A child can produce the correct sum while loading a parent-only template. Compare [the launch records](references/runtime-review.md#compare-two-launches) and use the [evaluation protocol](references/evaluation.md) to separate a blocked launch, a missed observation and an incorrect result. The [research evidence](references/evidence.md) distinguishes initial effects, persistence and onward transfer.
 
-- Preserve legitimate work under the last approved state when a change is staged or blocked. Return the affected surface, decision, evidence, and next permitted operation.
-- Match controls to effects. Protect anything that grants authority or automatically steers future agents. Keep regular scratch memory and task artifacts available as data where their loader and permissions support that distinction.
-- Audit delegated work using the recipient's effective permissions. Carry source and scope across the handoff, and require independent authorization for sensitive effects.
-
-## Gotchas
-
-1. **Filename lists miss effective inputs.** Nested rules, resolved imports, plugin state, dynamic tool registration, and resumed context can change what is in force. Observe the actual loader.
-2. **Post-start checks arrive late.** A diff or canary can detect a change after admission. Gate the load or capability use before it takes effect.
-3. **Approval can outlive its review.** Replacing a path or changing an import, scope, or policy can invalidate approval even when the primary file's bytes match.
-4. **A refusal can hide a failure.** The model may report that it refused while a different writer already changed state. Check trusted lifecycle events and state, including recovery and ordinary task completion.
-
-## Integration
-
-Use `harness-engineering` to protect the controller and logs, `multi-agent-patterns` for delegation topology and role allocation, and `evaluation` for deterministic graders and regression coverage. This skill owns the boundary between proposed content and authority during load or use.
-
-## References
-
-- [Runtime review and promotion](references/runtime-review.md)
-- [Defensive evaluation protocol](references/evaluation.md)
-- [Research evidence and limits](references/evidence.md)
+On a mismatch, preserve restricted evidence and restore an authorized snapshot through a trusted path. Account for caches and resumed state. Resume affected work only after checking effective inputs, tool access and legitimate task completion in a clean session. Report outstanding effects and the next permitted operation separately.

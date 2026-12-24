@@ -1,549 +1,97 @@
-# Filesystem Context Implementation Patterns
+# File-backed context patterns
 
-This reference provides detailed implementation patterns for filesystem-based context engineering.
+## Match the store to the reader
 
-## Pattern Catalog
+| Consumer | Persist | Return inline | End of life |
+| --- | --- | --- | --- |
+| Agent inspecting a command failure | Bounded capture of stdout and stderr with stream and exit metadata | Status, failing record and locator | After verification unless needed for audit |
+| Parallel worker | Immutable input snapshot and worker-specific result | Task ID, input revision and output reference | After coordinator acceptance and required retention |
+| Successor in a long research run | Current thread, evidence, decisions and append-only events | Objective, last verified state, unresolved question | Archive permitted evidence with the run |
+| Skill selector | Reviewed skill descriptions and local resource paths | Name, selection condition and where to open it | Refresh the index on a reviewed package change |
 
-### 1. Scratch Pad Manager
+For an artifact that must outlive its worker, confirm that storage survives worker termination. A path in an ephemeral sandbox can vanish at the exact boundary it was supposed to bridge.
 
-A centralized manager for handling large tool outputs and intermediate results.
+## Implement capture and retrieval
 
-```python
-import os
-import json
-from datetime import datetime
-from pathlib import Path
+1. Assign a private root for the run. The runtime assigns storage names within that root. Keep labels such as URLs, tool names and filenames in metadata. Enforce access in the file service or sandbox. Prevent untrusted writers from changing parent directories or links during resolution.
+2. Bound capture by available space and allowed retention. If the command may stream indefinitely, use a bounded buffer with explicit gaps or rotate into numbered segments. Mark dropped ranges and partial records. Keep secrets out of both files and previews.
+3. For shared files, write a temporary file in the destination directory. Flush and sync as required by the durability target, then replace the destination atomically. Serialize competing updates with a lock spanning the full read, modify and publish sequence. Atomic replacement alone cannot prevent lost updates. Publish the catalog entry after the artifact.
+4. On read, check the consumer, requested run, artifact identity, revision, range and byte limit. Return the visible span, whether more follows and a continuation cursor bound to this revision. Cap bytes even for a line-based read because a single line may contain a large payload.
+5. Log the reference, bytes read, retrieval failure and caller without copying private payloads into logs. Release the reference when the consumer finishes. A cleanup owner can then expire the artifact according to policy.
 
-class ScratchPadManager:
-    """Manages temporary file storage for agent context offloading."""
-    
-    def __init__(self, base_path: str = "scratch", token_threshold: int = 2000):
-        self.base_path = Path(base_path)
-        self.base_path.mkdir(parents=True, exist_ok=True)
-        self.token_threshold = token_threshold
-        self.manifest = {}
-    
-    def should_offload(self, content: str) -> bool:
-        """Determine if content exceeds threshold for offloading."""
-        # Rough token estimate: 1 token ≈ 4 characters
-        estimated_tokens = len(content) // 4
-        return estimated_tokens > self.token_threshold
-    
-    def offload(self, content: str, source: str, summary: str = None) -> dict:
-        """Write content to file, return reference."""
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"{source}_{timestamp}.txt"
-        file_path = self.base_path / filename
-        
-        file_path.write_text(content)
-        
-        reference = {
-            "type": "file_reference",
-            "path": str(file_path),
-            "source": source,
-            "timestamp": timestamp,
-            "size_chars": len(content),
-            "summary": summary or self._extract_summary(content)
-        }
-        
-        self.manifest[filename] = reference
-        return reference
-    
-    def _extract_summary(self, content: str, max_chars: int = 500) -> str:
-        """Extract first meaningful content as summary."""
-        lines = content.strip().split('\n')
-        summary_lines = []
-        char_count = 0
-        
-        for line in lines:
-            if char_count + len(line) > max_chars:
-                break
-            summary_lines.append(line)
-            char_count += len(line)
-        
-        return '\n'.join(summary_lines)
-    
-    def cleanup(self, max_age_hours: int = 24):
-        """Remove scratch files older than threshold."""
-        cutoff = datetime.now().timestamp() - (max_age_hours * 3600)
-        
-        for file_path in self.base_path.glob("*.txt"):
-            if file_path.stat().st_mtime < cutoff:
-                file_path.unlink()
-                if file_path.name in self.manifest:
-                    del self.manifest[file_path.name]
+For a trusted, static text log, these reads show the intended interaction. Paths are relative to an already verified run root. Use the bounded reader above for uncontrolled inputs.
+
+```sh
+grep -n -F 'test_empty_header' workers/tests/a2/log-3.txt
+sed -n '71,78p' workers/tests/a2/log-3.txt
 ```
 
-### 2. Plan Persistence
+## Bound a read that stops inside a record
 
-Structured plan storage with progress tracking.
+Assume an immutable log segment contains a single large JSON record. A worker requests a line and reaches its byte allowance before the closing brace. Return a partial record with the exact source revision and a cursor to the next byte. Treat offsets as raw bytes. Decode at character boundaries or carry incomplete sequences across reads.
 
-```python
-import yaml
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-from typing import List, Optional
+Recheck access on the next call. Resume only when the cursor still identifies the same artifact and the new range starts at the expected offset. If the source changed, return a stale-reference error and locate the original. If the reader cannot afford the remaining bytes, use a bounded extractor on the stored record and retain its source range. A partial parse cannot establish that a field is absent.
 
-class StepStatus(Enum):
-    PENDING = "pending"
-    IN_PROGRESS = "in_progress"
-    COMPLETED = "completed"
-    BLOCKED = "blocked"
-    CANCELLED = "cancelled"
+## Maintain a research thread
 
-@dataclass
-class PlanStep:
-    id: int
-    description: str
-    status: StepStatus = StepStatus.PENDING
-    notes: Optional[str] = None
-
-@dataclass
-class AgentPlan:
-    objective: str
-    steps: List[PlanStep] = field(default_factory=list)
-    status: str = "in_progress"
-    
-    def save(self, path: str = "scratch/current_plan.yaml"):
-        """Persist plan to filesystem."""
-        data = {
-            "objective": self.objective,
-            "status": self.status,
-            "steps": [
-                {
-                    "id": s.id,
-                    "description": s.description,
-                    "status": s.status.value,
-                    "notes": s.notes
-                }
-                for s in self.steps
-            ]
-        }
-        with open(path, 'w') as f:
-            yaml.dump(data, f, default_flow_style=False)
-    
-    @classmethod
-    def load(cls, path: str = "scratch/current_plan.yaml") -> "AgentPlan":
-        """Load plan from filesystem."""
-        with open(path, 'r') as f:
-            data = yaml.safe_load(f)
-        
-        plan = cls(objective=data["objective"], status=data.get("status", "in_progress"))
-        for step_data in data.get("steps", []):
-            plan.steps.append(PlanStep(
-                id=step_data["id"],
-                description=step_data["description"],
-                status=StepStatus(step_data["status"]),
-                notes=step_data.get("notes")
-            ))
-        return plan
-    
-    def current_step(self) -> Optional[PlanStep]:
-        """Get the first non-completed step."""
-        for step in self.steps:
-            if step.status != StepStatus.COMPLETED:
-                return step
-        return None
-    
-    def complete_step(self, step_id: int, notes: str = None):
-        """Mark step as completed."""
-        for step in self.steps:
-            if step.id == step_id:
-                step.status = StepStatus.COMPLETED
-                if notes:
-                    step.notes = notes
-                break
+```text
+runs/R8/
+  THREAD.md
+  sources/queue.jsonl
+  sources/evidence/raw/
+  evaluations/
+  proposals/
+  reports/
+  logs/events.jsonl
 ```
 
-### 3. Sub-Agent Workspace
+The thread records the objective, current question, decisions and evidence locations. Record the plan generation, last verified event and format version so a reader can tell which changes the thread already includes. Validate the format on load and keep the last readable generation during a migration. Each event names its owner, source revision, outcome and check. Keep scratch notes outside auto-loaded instruction paths. A finding can propose a change to future guidance. Only a separate authorized review can activate it.
 
-File-based communication between agents.
+## Resume a partial handoff
 
-```python
-from pathlib import Path
-from datetime import datetime
-import json
+Separate files a worker can write from the plan the coordinator owns. Assign each attempt a fresh output directory. Enforce this boundary in the runtime. A different directory name alone cannot prevent writes.
 
-class AgentWorkspace:
-    """Manages file-based workspace for an agent."""
-    
-    def __init__(self, agent_id: str, base_path: str = "workspace/agents"):
-        self.agent_id = agent_id
-        self.path = Path(base_path) / agent_id
-        self.path.mkdir(parents=True, exist_ok=True)
-        
-        # Standard files
-        self.findings_file = self.path / "findings.md"
-        self.status_file = self.path / "status.json"
-        self.log_file = self.path / "activity.log"
-    
-    def write_finding(self, content: str, append: bool = True):
-        """Write or append a finding."""
-        mode = 'a' if append else 'w'
-        with open(self.findings_file, mode) as f:
-            if append:
-                f.write(f"\n---\n## {datetime.now().isoformat()}\n\n")
-            f.write(content)
-    
-    def update_status(self, status: str, progress: float = None, details: dict = None):
-        """Update agent status for coordinator visibility."""
-        status_data = {
-            "agent_id": self.agent_id,
-            "status": status,
-            "updated_at": datetime.now().isoformat(),
-            "progress": progress,
-            "details": details or {}
-        }
-        self.status_file.write_text(json.dumps(status_data, indent=2))
-    
-    def log(self, message: str):
-        """Append to activity log."""
-        with open(self.log_file, 'a') as f:
-            f.write(f"[{datetime.now().isoformat()}] {message}\n")
-    
-    def read_peer_findings(self, peer_id: str) -> str:
-        """Read findings from another agent's workspace."""
-        peer_path = self.path.parent / peer_id / "findings.md"
-        if peer_path.exists():
-            return peer_path.read_text()
-        return ""
-
-
-class CoordinatorWorkspace:
-    """Coordinator that reads from sub-agent workspaces."""
-    
-    def __init__(self, base_path: str = "workspace/agents"):
-        self.base_path = Path(base_path)
-    
-    def get_all_statuses(self) -> dict:
-        """Collect status from all sub-agents."""
-        statuses = {}
-        for agent_dir in self.base_path.iterdir():
-            if agent_dir.is_dir():
-                status_file = agent_dir / "status.json"
-                if status_file.exists():
-                    statuses[agent_dir.name] = json.loads(status_file.read_text())
-        return statuses
-    
-    def aggregate_findings(self) -> str:
-        """Combine all agent findings into synthesis."""
-        findings = []
-        for agent_dir in self.base_path.iterdir():
-            if agent_dir.is_dir():
-                findings_file = agent_dir / "findings.md"
-                if findings_file.exists():
-                    findings.append(f"# {agent_dir.name}\n\n{findings_file.read_text()}")
-        return "\n\n".join(findings)
+```text
+R8/plan.json                          coordinator, current generation g4
+R8/inputs/f20/                        read-only snapshot
+R8/workers/tests/a2/log-3.txt         capture for attempt a2
+R8/workers/tests/a2/result.json       published after the capture
+R8/workers/review/a1/result.json      independent review
 ```
 
-### 4. Dynamic Skill Loader
+Suppose the coordinator restarts with the tests step marked `in_progress`. It finds this record at `workers/tests/a2/result.json` with a path relative to the attempt directory.
 
-Load skill content on demand.
-
-```python
-from pathlib import Path
-from typing import List, Optional
-import yaml
-
-@dataclass
-class SkillMetadata:
-    name: str
-    description: str
-    path: str
-    triggers: List[str] = field(default_factory=list)
-
-class SkillLoader:
-    """Manages dynamic loading of agent skills."""
-    
-    def __init__(self, skills_path: str = "skills"):
-        self.skills_path = Path(skills_path)
-        self.skill_index = self._build_index()
-    
-    def _build_index(self) -> dict:
-        """Build index of available skills from SKILL.md frontmatter."""
-        index = {}
-        for skill_dir in self.skills_path.iterdir():
-            if skill_dir.is_dir():
-                skill_file = skill_dir / "SKILL.md"
-                if skill_file.exists():
-                    metadata = self._parse_frontmatter(skill_file)
-                    if metadata:
-                        index[metadata.name] = metadata
-        return index
-    
-    def _parse_frontmatter(self, path: Path) -> Optional[SkillMetadata]:
-        """Extract YAML frontmatter from skill file."""
-        content = path.read_text()
-        if content.startswith('---'):
-            end = content.find('---', 3)
-            if end > 0:
-                frontmatter = yaml.safe_load(content[3:end])
-                return SkillMetadata(
-                    name=frontmatter.get('name', path.parent.name),
-                    description=frontmatter.get('description', ''),
-                    path=str(path),
-                    triggers=frontmatter.get('triggers', [])
-                )
-        return None
-    
-    def get_static_context(self) -> str:
-        """Generate minimal static context listing available skills."""
-        lines = ["Available skills (load with read_file when relevant):"]
-        for name, meta in self.skill_index.items():
-            lines.append(f"- {name}: {meta.description[:100]}")
-        return "\n".join(lines)
-    
-    def load_skill(self, name: str) -> str:
-        """Load full skill content."""
-        if name in self.skill_index:
-            return Path(self.skill_index[name].path).read_text()
-        raise ValueError(f"Unknown skill: {name}")
-    
-    def find_relevant_skills(self, query: str) -> List[str]:
-        """Find skills that might be relevant to a query."""
-        query_lower = query.lower()
-        relevant = []
-        for name, meta in self.skill_index.items():
-            if any(trigger in query_lower for trigger in meta.triggers):
-                relevant.append(name)
-            elif name.replace('-', ' ') in query_lower:
-                relevant.append(name)
-        return relevant
+```json
+{"run":"R8","job":"tests","attempt":"a2","input":"f20","exit":1,"artifact":"log-3.txt","lines":[71,78],"complete":true}
 ```
 
-### 5. Terminal Output Persistence
+Here `complete` describes the capture. Exit 1 still reports a failed command.
 
-Capture and persist terminal sessions.
+| Observation on restart | Coordinator action |
+| --- | --- |
+| Current attempt, input f20, capture verified | Record the test failure once, link the assertion and continue diagnosis |
+| Log exists without a published result | Treat the log as provisional. Check the worker or its completion record before assigning another attempt |
+| Result claims completion but the bytes are missing | Keep the evidence gap visible. Recover the matching capture or request an authorized rerun |
+| The plan now targets f21, or another attempt owns the step | Retain the old result for investigation under its original identity. Leave the current step unresolved |
 
-```python
-import subprocess
-from pathlib import Path
-from datetime import datetime
-import re
+Check the accepted attempt and plan generation again under the coordinator's write lock. If another coordinator has already recorded the same result, acknowledge it without advancing twice. If the records disagree, stop the affected merge. For a job that may have changed an external service, inspect its operation receipt separately. No local file can establish that an unacknowledged write did not occur.
 
-class TerminalCapture:
-    """Captures and persists terminal output for agent access."""
-    
-    def __init__(self, terminals_path: str = "terminals"):
-        self.terminals_path = Path(terminals_path)
-        self.terminals_path.mkdir(parents=True, exist_ok=True)
-        self.session_counter = 0
-    
-    def run_command(self, command: str, capture: bool = True) -> dict:
-        """Run command and optionally capture output to file."""
-        self.session_counter += 1
-        
-        result = subprocess.run(
-            command,
-            shell=True,
-            capture_output=True,
-            text=True
-        )
-        
-        output = {
-            "command": command,
-            "exit_code": result.returncode,
-            "stdout": result.stdout,
-            "stderr": result.stderr,
-            "timestamp": datetime.now().isoformat()
-        }
-        
-        if capture:
-            output["file"] = self._persist_output(output)
-        
-        return output
-    
-    def _persist_output(self, output: dict) -> str:
-        """Write output to terminal file."""
-        filename = f"{self.session_counter}.txt"
-        file_path = self.terminals_path / filename
-        
-        content = f"""---
-command: {output['command']}
-exit_code: {output['exit_code']}
-timestamp: {output['timestamp']}
----
+## Search a changing log
 
-=== STDOUT ===
-{output['stdout']}
+Start with the producer, attempt and stream. Within that set, search for an exact test ID or error code. If only the symptom is known, use the source index to identify likely suites before scanning their output. Return bounded matches with neighboring lines and the source identity. Verify a candidate against the original capture before citing it.
 
-=== STDERR ===
-{output['stderr']}
-"""
-        file_path.write_text(content)
-        return str(file_path)
-    
-    def grep_terminals(self, pattern: str, context_lines: int = 3) -> List[dict]:
-        """Search all terminal outputs for pattern."""
-        matches = []
-        regex = re.compile(pattern, re.IGNORECASE)
-        
-        for term_file in self.terminals_path.glob("*.txt"):
-            content = term_file.read_text()
-            lines = content.split('\n')
-            
-            for i, line in enumerate(lines):
-                if regex.search(line):
-                    start = max(0, i - context_lines)
-                    end = min(len(lines), i + context_lines + 1)
-                    matches.append({
-                        "file": str(term_file),
-                        "line_number": i + 1,
-                        "context": '\n'.join(lines[start:end])
-                    })
-        
-        return matches
-```
+Keep stream order within each capture. Inferring a global order across concurrent stdout and stderr requires a shared sequence or other evidence. If a stack trace spans segments, join contiguous ranges from the same attempt. A missing segment leaves the cause unresolved even when the final exception is visible.
 
-### 6. Self-Modification Guard
+## Check the local Python example
 
-Safe pattern for agent self-learning.
+The bundled script demonstrates `ScratchPadManager.offload`, `ToolOutputHandler.process_output` and `AgentPlan.save`/`load` with a disposable directory. The estimate called `tokens_saved` is the approximate original size. For net savings, subtract the reference, preview, search traffic and subsequent reads using the target tokenizer.
 
-```python
-import yaml
-from pathlib import Path
-from datetime import datetime
-from typing import Any
+The demo constructs strings in memory and previews their first lines. It has no redaction, resource quotas or shared-writer protocol. `AgentPlan.save` writes directly to its target. Use the publication procedure above for crash recovery. `current_step()` can return a blocked step, so check its status before dispatch. The demo's cleanup tracks files created by the current instance. A real run needs an ownership record that survives process exit. Keep plans separate from disposable outputs.
 
-class PreferenceStore:
-    """Guarded storage for agent-learned preferences."""
-    
-    MAX_ENTRIES = 100
-    MAX_VALUE_LENGTH = 1000
-    
-    def __init__(self, path: str = "agent/preferences.yaml"):
-        self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.preferences = self._load()
-    
-    def _load(self) -> dict:
-        """Load preferences from file."""
-        if self.path.exists():
-            return yaml.safe_load(self.path.read_text()) or {}
-        return {}
-    
-    def _save(self):
-        """Persist preferences to file."""
-        self.path.write_text(yaml.dump(self.preferences, default_flow_style=False))
-    
-    def remember(self, key: str, value: Any, source: str = "user"):
-        """Store a preference with validation."""
-        # Validate key
-        if not key or len(key) > 100:
-            raise ValueError("Invalid key length")
-        
-        # Validate value
-        value_str = str(value)
-        if len(value_str) > self.MAX_VALUE_LENGTH:
-            raise ValueError(f"Value exceeds max length of {self.MAX_VALUE_LENGTH}")
-        
-        # Check entry limit
-        if len(self.preferences) >= self.MAX_ENTRIES and key not in self.preferences:
-            raise ValueError(f"Max entries ({self.MAX_ENTRIES}) reached")
-        
-        # Store with metadata
-        self.preferences[key] = {
-            "value": value,
-            "source": source,
-            "updated_at": datetime.now().isoformat()
-        }
-        self._save()
-    
-    def recall(self, key: str, default: Any = None) -> Any:
-        """Retrieve a preference."""
-        entry = self.preferences.get(key)
-        if entry:
-            return entry["value"]
-        return default
-    
-    def list_all(self) -> dict:
-        """Get all preferences for context injection."""
-        return {k: v["value"] for k, v in self.preferences.items()}
-    
-    def forget(self, key: str):
-        """Remove a preference."""
-        if key in self.preferences:
-            del self.preferences[key]
-            self._save()
-```
+## Exercise failures
 
-## Integration Example
-
-Combining patterns in an agent harness:
-
-```python
-class FilesystemContextAgent:
-    """Agent with filesystem-based context management."""
-    
-    def __init__(self):
-        self.scratch = ScratchPadManager()
-        self.skills = SkillLoader()
-        self.preferences = PreferenceStore()
-        self.workspace = AgentWorkspace("main_agent")
-    
-    def handle_tool_output(self, tool_name: str, output: str) -> str:
-        """Process tool output, offloading if necessary."""
-        if self.scratch.should_offload(output):
-            ref = self.scratch.offload(output, source=tool_name)
-            return f"[{tool_name} output saved to {ref['path']}. Summary: {ref['summary'][:200]}]"
-        return output
-    
-    def get_system_prompt(self) -> str:
-        """Build system prompt with dynamic skill references."""
-        base_prompt = "You are a helpful assistant."
-        skill_context = self.skills.get_static_context()
-        user_prefs = self.preferences.list_all()
-        
-        pref_section = ""
-        if user_prefs:
-            pref_section = "\n\nUser preferences:\n" + "\n".join(
-                f"- {k}: {v}" for k, v in user_prefs.items()
-            )
-        
-        return f"{base_prompt}\n\n{skill_context}{pref_section}"
-```
-
-## File Organization Best Practices
-
-```
-project/
-├── scratch/                    # Ephemeral working files
-│   ├── tool_outputs/          # Large tool results
-│   │   └── search_20260107.txt
-│   └── plans/                 # Active task plans
-│       └── current_plan.yaml
-├── workspace/                  # Agent workspaces
-│   └── agents/
-│       ├── research_agent/
-│       │   ├── findings.md
-│       │   └── status.json
-│       └── code_agent/
-│           ├── findings.md
-│           └── status.json
-├── agent/                      # Agent configuration
-│   ├── preferences.yaml       # Learned preferences
-│   └── patterns.md           # Discovered patterns
-├── skills/                     # Loadable skills
-│   └── {skill-name}/
-│       └── SKILL.md
-├── terminals/                  # Terminal output
-│   ├── 1.txt
-│   └── 2.txt
-└── history/                    # Chat history archives
-    └── session_001.txt
-```
-
-## Token Accounting Metrics
-
-Track these metrics to validate filesystem patterns:
-
-1. **Static context ratio**: tokens in static context / total tokens
-2. **Dynamic load rate**: how often skills/files are loaded per task
-3. **Offload savings**: tokens saved by writing to files vs keeping in context
-4. **Retrieval precision**: percentage of loaded content actually used
-
-Target benchmarks:
-- Static context ratio < 20%
-- Offload savings > 50% for tool-heavy workflows
-- Retrieval precision > 70% (loaded content is relevant)
-
+- Hide the decisive assertion beyond the preview. Can a fresh reader find the exact value without rereading the whole log?
+- Rotate the log between search and read. Does the cursor fail explicitly?
+- Give two workers the same tool label. Do both references still resolve to the intended bytes?
+- Make the store unavailable. Does the caller preserve the failure status and avoid advertising a missing artifact?
+- Expire one released file while another still has an active reader. Verify the active file and unrelated files survive.

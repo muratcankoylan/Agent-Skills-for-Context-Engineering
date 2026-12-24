@@ -4,8 +4,8 @@
     "subtitle": "Four launch prompts, rewritten as complete, ready-to-run prompts for long-running agents.",
     "skill": "long-horizon-prompting",
     "exemplar": "OpenAI GPT-5.6 Sol Ultra Cycle Double Cover run (July 2026)",
-    "rubric_source": "skills/long-horizon-prompting/references/task-brief-template.md",
-    "honesty_note": "Scores use the skill's own 10-dimension pre-launch rubric, so a high 'after' score means the brief fully applies the skill's checklist as measured by that checklist. This is a structural comparison, not an outcome benchmark: it shows the briefs are harder to satisfy by a near miss, not that any specific run succeeds. The 'before' prompts are competent, prompt-engineered launch prompts (persona, context, chain-of-thought, explicit format, persistence), not strawmen. Each pair lists a residual risk the optimized prompt still cannot remove.",
+    "rubric_source": "examples/long-horizon-prompt-lab/report/PROVENANCE.md",
+    "honesty_note": "The original ten review criteria measure how fully each brief specifies the work. The scores describe the written instructions. Task success requires separate trials. Each pair records a risk the brief cannot resolve.",
     "aggregate": {
       "before_pct": 11,
       "after_pct": 100,
@@ -42,7 +42,7 @@
     {
       "id": "return_condition",
       "name": "Return condition",
-      "two": "A predicate over the artifact; fallback scoped to external budget exhaustion only."
+      "two": "An artifact check for success. Report incomplete work on a verified blocker, cancellation or budget stop."
     },
     {
       "id": "diversity",

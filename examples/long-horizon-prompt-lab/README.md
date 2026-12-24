@@ -1,15 +1,14 @@
-# Long-Horizon Prompting Website
+# Compare task briefs for long-running agents
 
-A dependency-free educational website and before/after lab for the
-[`long-horizon-prompting`](../../skills/long-horizon-prompting/) skill. It explains the method,
-provides a copyable builder template and checklist, maps the research evidence and caveats, and
-shows four complete prompt rewrites.
+Open the lab and choose one of the four tasks. Read the original brief, predict what a worker could leave ambiguous, then compare the revision against the [original scoring rubric](report/PROVENANCE.md#rubric-used-for-the-recorded-scores). Each revision uses the [long-horizon prompting skill](../../skills/long-horizon-prompting/SKILL.md).
 
-This example was built by applying the skill to itself: each "after" is a complete launch prompt
-produced with the skill's brief-writing workflow, and the scoring uses the rubric from
-[`task-brief-template.md`](../../skills/long-horizon-prompting/references/task-brief-template.md).
+The scores describe the briefs. To test execution, give the same starting state to independent workers and inspect what each actually delivers. The [provenance notes](report/PROVENANCE.md) explain the examples.
 
 ![Aggregate before/after](screenshots/shot-hero.png)
+
+## Install one skill
+
+Run `bash examples/long-horizon-prompt-lab/scripts/install_skill.sh /path/to/project` from the repository root. The installer and the website's copy command require an unused destination. Back up existing edits outside the discovery path before [upgrading](../../INSTALL.md#upgrade-or-roll-back).
 
 ## Website
 
@@ -49,7 +48,7 @@ report/            CDC case-study artifacts, fetched local with provenance
   PROVENANCE.md      Source URLs, SHA-256, retrieval date, caveats
 scripts/
   fetch_report.sh    Re-fetch the report PDFs and re-extract text
-  verify_report.py   Assert the skill's annotated CDC reference matches the published prompt
+  verify_report.py   Check archived sources and the links from the skill
   install_skill.sh   Install the skill into .cursor/skills and validate it
   build_lab.py       Source of truth: prompt pairs + rubric scores -> data/ and ui/data.js
   validate_site.py   Deterministic pages, metadata, link, reference, sitemap, and prompt checks
@@ -69,7 +68,7 @@ or an outline.
 | Use case | Domain | Topology | Failure the brief pre-blocks |
 | --- | --- | --- | --- |
 | Autonomous model-improvement run | ML training | Single agent | "Beat the number" invites train-on-eval and single-seed noise wins |
-| Parallel approximation-ratio proof | Algorithms / theory | 64-worker orchestration | Frequent-sync consensus is a diversity-collapse recipe |
+| Parallel approximation-ratio proof | Algorithms / theory | Up to 64 workers | Compare independent attempts with early sharing |
 | Long-horizon distributed-systems RCA | Concurrency | Multi-session single agent | "Find the root cause" has no checkable success predicate |
 | Autonomous security audit / red-team | AppSec | Parallel workers | Persistence + checklist inflates unconfirmed findings |
 
@@ -79,52 +78,18 @@ skill is a checklist of independent failure modes, not one trick.
 
 ## Reproduce
 
-```bash
-# From the repo root. Requires python3 with pypdf and Pillow, and Node with Chrome available.
-python3 -m pip install pypdf Pillow skills-ref
+From the repository root, use Python to verify the local source files and rebuild the site. These checks work offline.
 
-# 1. Bring the exemplar report local and verify the skill reference is faithful to it
-examples/long-horizon-prompt-lab/scripts/fetch_report.sh
+```sh
 python3 examples/long-horizon-prompt-lab/scripts/verify_report.py
-
-# 2. Install the skill into this project's .cursor/skills and validate it
-examples/long-horizon-prompt-lab/scripts/install_skill.sh
-
-# 3. Build, validate, serve, or capture the site
-cd examples/long-horizon-prompt-lab
-npm ci
-npm test
-npm run serve
-# In another terminal: npm run capture
+python3 examples/long-horizon-prompt-lab/scripts/build_lab.py
+python3 examples/long-horizon-prompt-lab/scripts/validate_site.py
 ```
 
-Open `http://localhost:8000/`. Prompt Lab cases use URL hashes such as
-`lab.html#security-audit`. The site remains file-safe for local inspection, while HTTP is
-recommended for clipboard behavior and production parity.
+For browser checks, install the Node dependencies with `npm ci` from this example directory. With Chrome available, run `npm test`. To browse the result, run `npm run serve` and open `http://localhost:8000/`. The [installation guide](../../INSTALL.md) covers installing a skill separately.
 
 ## How to read the scorecard
 
-Each dimension is scored 0 (absent), 1 (present but gameable), or 2 (adversary-proof), straight
-from the skill's rubric. `n/a` marks dimensions that do not apply (the diversity policy is
-irrelevant to a single-agent run). The total is over applicable dimensions only.
+The [original criteria](report/PROVENANCE.md#rubric-used-for-the-recorded-scores) score each applicable dimension from zero to two. A missing condition receives zero, a condition with an obvious loophole receives one and a condition that meets the recorded standard receives two. Inapplicable dimensions stay out of the denominator.
 
-## Honesty and limits
-
-- The scores use the **skill's own rubric**, so a high "after" score means the brief fully
-  applies the skill's checklist, measured by that checklist. This is a structural comparison of
-  specification quality, not an outcome benchmark. It shows the briefs are harder to satisfy with
-  a near miss; it does not claim any particular run succeeds.
-- Every pair carries a **residual risk** the brief cannot remove (harness-enforced budgets,
-  lenient proof verification, solvability framing on ill-posed problems, prompt-advisory scope
-  limits). These are shown in the UI, not hidden.
-- The CDC candidate proof in `report/` had **no peer review or formalization at publication**.
-  The validated artifact of interest is the prompt structure, not the theorem. See
-  `report/PROVENANCE.md`.
-- `.cursor/` is gitignored in this repo, so the installed skill copy is not committed;
-  `scripts/install_skill.sh` is the reproducible record of the install.
-
-## Skills demonstrated
-
-`long-horizon-prompting` (primary). Adjacent skills referenced by the briefs' division of labor:
-`harness-engineering` (runtime-enforced budgets and permissions), `multi-agent-patterns`
-(topology behind the orchestration policy), `advanced-evaluation` (adversarial audit design).
+These are historical ratings of the written briefs. The [current review guide](../../skills/long-horizon-prompting/references/task-brief-template.md#pre-launch-evaluation-rubric) asks the reviewer to try a counterexample. The original scores have not been reassigned. Each example includes a residual risk that needs a runtime check or an independent assessment. See the [source notes](report/PROVENANCE.md) for exactly what the local files establish.

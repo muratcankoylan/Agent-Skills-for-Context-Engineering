@@ -1,5 +1,7 @@
 # Research Agent
 
+> Design sketch. The [TypeScript package](../../src/index.ts) does not export this interface. Code blocks illustrate a proposed host integration.
+
 ## Purpose
 
 The Research Agent gathers, synthesizes, and summarizes information from multiple sources to answer complex research questions. It implements a multi-step research workflow with source verification and citation tracking.

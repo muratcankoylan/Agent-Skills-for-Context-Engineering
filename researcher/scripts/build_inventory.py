@@ -58,6 +58,11 @@ VALIDATOR_OWNERSHIP = (
         "owns": ["Agent Skills format", "platform install layouts", "reference validator"],
     },
     {
+        "id": "plugin-archive",
+        "path": "researcher/scripts/package_skills.py",
+        "owns": ["release file selection", "installed references", "extracted manifests"],
+    },
+    {
         "id": "repository-structure",
         "path": "researcher/scripts/validate_repo.py",
         "owns": ["content invariants", "rubric math", "source evaluations", "run fixtures"],
@@ -65,12 +70,12 @@ VALIDATOR_OWNERSHIP = (
     {
         "id": "skill-health",
         "path": "researcher/scripts/skill_health.py",
-        "owns": ["skill body quality score"],
+        "owns": ["package resources", "entrypoint structure", "claim and activation coverage"],
     },
     {
         "id": "activation-cases",
         "path": "researcher/scripts/check_activation_cases.py",
-        "owns": ["activation boundary smoke tests"],
+        "owns": ["catalog coverage", "label integrity", "scoring supplied routing predictions"],
     },
     {
         "id": "adversarial-benchmarks",
@@ -353,6 +358,9 @@ class InventoryBuilder:
                 self.add_finding("PARSE_ERROR", skill_file, "SKILL.md is missing", skill_dir.name)
                 continue
             digest, _ = self.add_source(skill_file)
+            for folder, pattern in (("references", "*.md"), ("scripts", "*.py")):
+                for resource in sorted((skill_dir / folder).glob(pattern)):
+                    self.add_source(resource)
             try:
                 frontmatter, issues = parse_frontmatter(skill_file.read_text(encoding="utf-8"))
             except (OSError, UnicodeError) as exc:
@@ -662,6 +670,7 @@ class InventoryBuilder:
 
     def build_router_prompts(self) -> dict[str, Any]:
         path = self.root / "researcher" / "benchmarks" / "router" / "prompts.jsonl"
+        self.add_source(path.with_name("open-set.jsonl"))
         records: list[dict[str, Any]] = []
         seen: set[str] = set()
         for line_number, value, digest in self.load_jsonl(path):
@@ -752,6 +761,17 @@ class InventoryBuilder:
         if not tasks_dir.exists():
             self.add_finding("INVALID_EFFECTIVENESS_TASK", tasks_dir, "tasks directory is missing")
             return self._category("researcher/benchmarks/effectiveness/tasks/*", records)
+        for path in ("cases.py", "grade.py", "task.md", "captures.json", "README.md"):
+            self.add_source(tasks_dir.parent / "controller" / path)
+        for path in ("grade.py", "task.md", "captures.json", "README.md"):
+            self.add_source(tasks_dir.parent / "recovery" / path)
+        for path in ("grade.py", "tasks.json", "key.json", "earlier.json", "none.json",
+                     "preview.json", "revised.json", "README.md"):
+            self.add_source(tasks_dir.parent / "retention" / path)
+        self.add_source(tasks_dir.parent / "verify.py")
+        self.add_source(tasks_dir.parent / "rc2-answers.jsonl")
+        self.add_source(tasks_dir.parent / "rc3-answers.jsonl")
+        self.add_source(tasks_dir.parent / "pilot-answers.jsonl")
         for task_dir in sorted(path for path in tasks_dir.iterdir() if path.is_dir()):
             metadata_path = task_dir / "metadata.json"
             metadata = self.load_json(metadata_path)
@@ -862,6 +882,11 @@ class InventoryBuilder:
     def build_manifests(self) -> dict[str, Any]:
         marketplace_path = self.root / ".claude-plugin" / "marketplace.json"
         plugin_path = self.root / ".plugin" / "plugin.json"
+        identity_path = marketplace_path.with_name("plugin.json")
+        identity = self.load_json(identity_path)
+        identity_version = identity.get("version") if isinstance(identity, dict) else None
+        for resource in ("replay.py", "REPLAY.md", "INSTALL.md"):
+            self.add_source(self.root / resource)
         root_skill_path = self.root / "SKILL.md"
         marketplace = self.load_json(marketplace_path)
         plugin = self.load_json(plugin_path)
@@ -890,6 +915,7 @@ class InventoryBuilder:
                     marketplace_skills = sorted(Path(value).name for value in raw_paths if isinstance(value, str))
         plugin_version = plugin.get("version") if isinstance(plugin, dict) else None
         versions = {
+            "claude_plugin": identity_version,
             "marketplace": marketplace_version,
             "open_plugin": plugin_version,
             "collection_skill": root_version,
@@ -904,6 +930,7 @@ class InventoryBuilder:
                 f"manifest={marketplace_skills}, published={actual_skills}",
             )
         records = [
+            {"id": "claude-plugin", "path": self.relative(identity_path), "version": identity_version},
             {"id": "claude-marketplace", "path": self.relative(marketplace_path), "version": marketplace_version},
             {"id": "open-plugin", "path": self.relative(plugin_path), "version": plugin_version},
             {
@@ -922,6 +949,8 @@ class InventoryBuilder:
 
     def build_validators(self) -> dict[str, Any]:
         records: list[dict[str, Any]] = []
+        for name in ("skill_body", "novelty_check", "compare_skill_revisions", "render_router_report"):
+            self.add_source(self.root / f"researcher/scripts/{name}.py")
         for descriptor in VALIDATOR_OWNERSHIP:
             path = self.root / descriptor["path"]
             if not path.exists():

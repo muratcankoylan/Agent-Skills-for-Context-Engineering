@@ -1,189 +1,47 @@
-# Generate Rubric Tool
+# Draft a scoring rubric
 
-## Purpose
+Use [`executeGenerateRubric`](../../src/tools/evaluation/generate-rubric.ts) or [`EvaluatorAgent.generateRubric`](../../src/agents/evaluator.ts) to propose distinctions a reviewer can test. Choose one criterion. Define who reads the response, which evidence they have and what would make them change their rating.
 
-Automatically generate a scoring rubric for a given evaluation criterion. Creates detailed descriptions for each score level to ensure consistent evaluation.
+## Prepare the request
 
-## Tool Definition
+The tool applies schema defaults before requesting a rubric. Call `GenerateRubricInputSchema.parse` locally to inspect the exact values before sending.
+
+| Field | Direct call | Value if omitted during schema parsing |
+| --- | --- | --- |
+| `criterionName`, `criterionDescription` | Both required | No default |
+| `domain` | Optional | Unspecified |
+| `scale` | Optional, one of `1-3`, `1-5`, `1-10` | `1-5` |
+| `includeExamples` | Optional boolean | `true` |
+| `strictness` | Optional, one of `lenient`, `balanced`, `strict` | `balanced` |
+
+This example assumes a TypeScript file in the example project root. The rubric call contacts the provider.
 
 ```typescript
-import { tool } from "ai";
-import { z } from "zod";
+import { GenerateRubricInputSchema, GenerateRubricOutputSchema, executeGenerateRubric } from './src/index.js';
 
-export const generateRubric = tool({
-  description: `Generate a scoring rubric for an evaluation criterion.
-Creates detailed descriptions for each score level.
-Use when you need to establish consistent evaluation standards.`,
-
-  parameters: z.object({
-    criterionName: z.string()
-      .describe("Name of the criterion (e.g., 'Factual Accuracy')"),
-    
-    criterionDescription: z.string()
-      .describe("What this criterion measures"),
-    
-    scale: z.enum(["1-3", "1-5", "1-10"]).default("1-5")
-      .describe("Scoring scale to use"),
-    
-    domain: z.string().optional()
-      .describe("Domain context (e.g., 'medical writing', 'code review')"),
-    
-    includeExamples: z.boolean().default(true)
-      .describe("Include example text for each score level"),
-    
-    strictness: z.enum(["lenient", "balanced", "strict"]).default("balanced")
-      .describe("How strictly to define score boundaries")
-  }),
-
-  execute: async (input) => {
-    return generateRubricWithLLM(input);
-  }
+const input = GenerateRubricInputSchema.parse({
+  criterionName: 'Recovery instructions',
+  criterionDescription: 'Can a replacement worker determine which request to check and why?',
+  domain: 'Batch processing',
+  scale: '1-3'
 });
+const result = GenerateRubricOutputSchema.parse(await executeGenerateRubric(input));
+if (!result.success) throw new Error('Rubric generation failed');
+const scores = result.levels.map(level => level.score).sort((a, b) => a - b);
+if (scores.join(',') !== '1,2,3') throw new Error('Check level coverage');
+console.log(result.levels, result.scoringGuidelines, result.edgeCases);
 ```
 
-## Input Schema
+The generator requires one level for every integer in the requested range. It sorts the levels by score and treats a null example as absent. A failed request or incomplete rubric returns `success: false` and empty levels. Inspect example quality separately.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| criterionName | string | Yes | Name of criterion |
-| criterionDescription | string | Yes | What criterion measures |
-| scale | enum | No | Scoring scale (default: 1-5) |
-| domain | string | No | Domain for context |
-| includeExamples | boolean | No | Include examples (default: true) |
-| strictness | enum | No | Score boundary strictness |
+## Test adjacent scores
 
-## Output Schema
+| Proposed level | Anchor for this task | Example |
+| --- | --- | --- |
+| 1 | The worker cannot identify the operation. | “Check the logs.” |
+| 2 | The operation is identifiable but the reason for checking is missing. | “Check O41.” |
+| 3 | The action, operation and reason are all clear. | “Look up O41 at the destination because the reply was lost and a retry could duplicate delivery.” |
 
-```typescript
-interface GeneratedRubric {
-  success: boolean;
-  
-  criterion: {
-    name: string;
-    description: string;
-  };
-  
-  scale: {
-    min: number;
-    max: number;
-    type: string;
-  };
-  
-  levels: {
-    score: number;
-    label: string;        // e.g., "Excellent", "Poor"
-    description: string;  // Detailed description
-    characteristics: string[];  // Key characteristics
-    example?: string;     // Example text at this level
-  }[];
-  
-  scoringGuidelines: string[];
-  
-  edgeCases: {
-    situation: string;
-    guidance: string;
-  }[];
-  
-  metadata: {
-    domain: string | null;
-    strictness: string;
-    generationTimeMs: number;
-  };
-}
-```
+Test a borderline answer that identifies O41 but cites a receipt for O40. A clear explanation can point to the wrong evidence. Require a separate identity check before allowing a retry. For factual accuracy, verify each consequential claim. For completeness, list the missing required steps. For clarity, ask whether a second worker can identify the next action.
 
-## Usage Example
-
-```typescript
-const rubric = await generateRubric.execute({
-  criterionName: "Code Readability",
-  criterionDescription: "How easy the code is to read and understand",
-  scale: "1-5",
-  domain: "code review",
-  includeExamples: true,
-  strictness: "balanced"
-});
-
-// Result:
-// {
-//   criterion: {
-//     name: "Code Readability",
-//     description: "How easy the code is to read and understand"
-//   },
-//   scale: { min: 1, max: 5, type: "1-5" },
-//   levels: [
-//     {
-//       score: 1,
-//       label: "Poor",
-//       description: "Code is extremely difficult to understand...",
-//       characteristics: [
-//         "No meaningful variable names",
-//         "Deeply nested logic without explanation",
-//         "No comments on complex sections"
-//       ],
-//       example: "function x(a,b,c){return a?b+c:c-b;}"
-//     },
-//     {
-//       score: 5,
-//       label: "Excellent",
-//       description: "Code is immediately understandable...",
-//       characteristics: [
-//         "Self-documenting variable and function names",
-//         "Appropriate comments explaining 'why'",
-//         "Clear logical structure"
-//       ],
-//       example: "function calculateShippingCost(weight, distance, expedited) {\n  // Base rate plus per-mile charge\n  const baseCost = weight * BASE_RATE_PER_KG;\n  ..."
-//     },
-//     ...
-//   ],
-//   scoringGuidelines: [
-//     "Focus on clarity for someone unfamiliar with the codebase",
-//     "Consider both naming and structure",
-//     "Comments should explain 'why', not 'what'"
-//   ],
-//   edgeCases: [
-//     {
-//       situation: "Code uses domain-specific abbreviations",
-//       guidance: "Accept if abbreviations are standard in the domain"
-//     }
-//   ]
-// }
-```
-
-## Rubric Templates
-
-### Factual Accuracy (1-5)
-```
-5: All claims factually correct, properly sourced
-4: Minor factual issues, non-critical
-3: Some factual errors, main points correct
-2: Multiple factual errors affecting reliability
-1: Fundamentally incorrect or misleading
-```
-
-### Clarity (1-5)
-```
-5: Immediately understandable, well-structured
-4: Clear with minor ambiguities
-3: Generally clear, some confusing sections
-2: Difficult to follow, unclear organization
-1: Incomprehensible or incoherent
-```
-
-### Completeness (1-5)
-```
-5: Addresses all aspects comprehensively
-4: Covers main points, minor gaps
-3: Addresses core requirements, notable gaps
-2: Missing significant required elements
-1: Fails to address the question
-```
-
-## Implementation Notes
-
-1. **Domain Adaptation**: Rubrics should reflect domain-specific expectations
-2. **Boundary Clarity**: Clear distinctions between adjacent scores
-3. **Example Quality**: Examples should be realistic, not strawmen
-4. **Edge Case Coverage**: Anticipate common ambiguous situations
-5. **Calibration**: Test rubric against known samples before use
-
+Have reviewers score a small set independently, discuss disagreements at the boundaries and reserve different examples for calibration checks. Freeze the reviewed levels before comparing candidates. A generated rubric is a proposal for that review.

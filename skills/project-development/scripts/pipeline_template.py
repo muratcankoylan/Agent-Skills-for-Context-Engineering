@@ -1,9 +1,11 @@
 """
-LLM Batch Processing Pipeline Template.
+Offline batch processing demo with synthetic inputs and mock responses.
 
-A composable, staged pipeline architecture for LLM batch processing.
-Each stage is discrete, idempotent, and cacheable. Customize the acquire,
-prepare, process, parse, and render functions for your use case.
+Use a private local workspace with one pipeline writer. The working directory
+and parents of configured storage roots are trusted. This demo checks existing
+entries and publishes each file atomically. It cannot protect against concurrent
+untrusted writers replacing directories. Use a fresh batch ID after changes
+because cache hits depend on file presence alone.
 
 Use when:
     - Building a new batch processing pipeline with structured LLM outputs
@@ -29,8 +31,10 @@ Programmatic usage:
 
 import argparse
 import json
+import os
 import re
-import time
+import stat
+import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field, asdict
 from datetime import date
@@ -129,12 +133,75 @@ class ParsedResult:
 # Path Utilities
 # -----------------------------------------------------------------------------
 
+def _identifier(value: str) -> str:
+    """Batch IDs and source-supplied item IDs are names, never paths."""
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+        raise ValueError("IDs must contain only ASCII letters, digits, underscores or hyphens")
+    if os.name == "nt":
+        is_reserved = os.path.isreserved(value) if hasattr(os.path, "isreserved") else Path(value).is_reserved()
+        if is_reserved:
+            raise ValueError("reserved Windows device name")
+    return value
+
+
+def _checked(path: Path, *, directory: bool) -> Path:
+    """Reject dangling links, junctions, special files and aliased file data."""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return path
+    if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise ValueError(f"linked storage entry: {path}")
+    if directory:
+        valid = stat.S_ISDIR(info.st_mode)
+    else:
+        valid = stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+    if not valid:
+        raise ValueError(f"unexpected storage entry: {path}")
+    return path
+
+
+def _batch_path(root: Path, batch_id: str) -> Path:
+    _checked(root, directory=True)
+    return _checked(root / _identifier(batch_id), directory=True)
+
+
+def _file(directory: Path, filename: str) -> Path:
+    # Leaf names are fixed by each stage. Keep them single components if customized.
+    if not re.fullmatch(r"[a-z_]+\.[a-z]+", filename):
+        raise ValueError("invalid stage filename")
+    return _checked(directory / filename, directory=False)
+
+
+def _items(batch_dir: Path) -> list[Path]:
+    items = []
+    for entry in sorted(batch_dir.iterdir()):
+        if stat.S_ISREG(entry.lstat().st_mode):
+            continue
+        _identifier(entry.name)
+        items.append(_checked(entry, directory=True))
+    return items
+
+
+def _write(path: Path, text: str) -> None:
+    stream = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, delete=False
+    )
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            stream.write(text)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def get_batch_dir(batch_id: str) -> Path:
     """Get the data directory for a batch.
 
     Use when: resolving the root directory for a specific batch run.
     """
-    return DATA_DIR / batch_id
+    return _batch_path(DATA_DIR, batch_id)
 
 
 def get_item_dir(batch_id: str, item_id: str) -> Path:
@@ -142,7 +209,7 @@ def get_item_dir(batch_id: str, item_id: str) -> Path:
 
     Use when: locating stage output files for a single pipeline item.
     """
-    return get_batch_dir(batch_id) / item_id
+    return _checked(get_batch_dir(batch_id) / _identifier(item_id), directory=True)
 
 
 def get_output_dir(batch_id: str) -> Path:
@@ -150,7 +217,7 @@ def get_output_dir(batch_id: str) -> Path:
 
     Use when: writing final rendered outputs (HTML, reports, etc.).
     """
-    return OUTPUT_DIR / batch_id
+    return _batch_path(OUTPUT_DIR, batch_id)
 
 
 # -----------------------------------------------------------------------------
@@ -167,20 +234,23 @@ def stage_acquire(batch_id: str, limit: int | None = None) -> list[Path]:
     Returns: List of item directories that were acquired.
     """
     batch_dir = get_batch_dir(batch_id)
-    batch_dir.mkdir(parents=True, exist_ok=True)
+    if limit is not None and (type(limit) is not int or limit < 0):
+        raise ValueError("limit must be a nonnegative integer")
 
     # CUSTOMIZE: Replace with your data acquisition logic
     items = fetch_items_from_source(limit)
+    for item in items:
+        _identifier(item.id)
+    batch_dir.mkdir(parents=True, exist_ok=True)
 
     acquired_dirs: list[Path] = []
     for item in items:
         item_dir = get_item_dir(batch_id, item.id)
         item_dir.mkdir(exist_ok=True)
 
-        raw_file = item_dir / "raw.json"
+        raw_file = _file(item_dir, "raw.json")
         if not raw_file.exists():
-            with open(raw_file, "w") as f:
-                json.dump(asdict(item), f, indent=2)
+            _write(raw_file, json.dumps(asdict(item), indent=2))
             print(f"Acquired: {item.id}")
         else:
             print(f"Cached: {item.id}")
@@ -199,7 +269,7 @@ def fetch_items_from_source(limit: int | None = None) -> list[Item]:
     """
     # Example: Generate sample items
     items: list[Item] = []
-    for i in range(limit or 10):
+    for i in range(10 if limit is None else limit):
         items.append(Item(
             id=f"item-{i:04d}",
             title=f"Sample Item {i}",
@@ -225,12 +295,9 @@ def stage_prepare(batch_id: str) -> int:
     batch_dir = get_batch_dir(batch_id)
     prepared_count = 0
 
-    for item_dir in sorted(batch_dir.iterdir()):
-        if not item_dir.is_dir():
-            continue
-
-        raw_file = item_dir / "raw.json"
-        prompt_file = item_dir / "prompt.md"
+    for item_dir in _items(batch_dir):
+        raw_file = _file(item_dir, "raw.json")
+        prompt_file = _file(item_dir, "prompt.md")
 
         if not raw_file.exists():
             continue
@@ -238,13 +305,12 @@ def stage_prepare(batch_id: str) -> int:
         if prompt_file.exists():
             continue
 
-        with open(raw_file) as f:
+        with raw_file.open(encoding="utf-8") as f:
             item_data: dict[str, Any] = json.load(f)
 
         prompt = generate_prompt(item_data)
 
-        with open(prompt_file, "w") as f:
-            f.write(prompt)
+        _write(prompt_file, prompt)
 
         prepared_count += 1
         print(f"Prepared: {item_dir.name}")
@@ -273,46 +339,39 @@ def stage_process(
     model: str = "claude-sonnet-4-6",
     max_workers: int = 5,
 ) -> list[tuple[str, int, str | None]]:
-    """Stage 3: Execute LLM calls (the expensive, non-deterministic stage).
-
-    Use when: sending prepared prompts to the LLM API and caching
-    responses. This is the only non-deterministic stage.
+    """Stage 3: Cache mock responses locally. There are no API calls.
 
     Output: {batch_dir}/{item_id}/response.md
     Returns: List of (item_id, char_count, error_or_none) tuples.
     """
     batch_dir = get_batch_dir(batch_id)
+    if type(max_workers) is not int or max_workers <= 0:
+        raise ValueError("workers must be a positive integer")
 
     # Collect items needing processing
     to_process: list[tuple[Path, str]] = []
-    for item_dir in sorted(batch_dir.iterdir()):
-        if not item_dir.is_dir():
-            continue
-
-        prompt_file = item_dir / "prompt.md"
-        response_file = item_dir / "response.md"
+    for item_dir in _items(batch_dir):
+        prompt_file = _file(item_dir, "prompt.md")
+        response_file = _file(item_dir, "response.md")
 
         if prompt_file.exists() and not response_file.exists():
-            to_process.append((item_dir, prompt_file.read_text()))
+            to_process.append((item_dir, prompt_file.read_text(encoding="utf-8")))
 
     if not to_process:
         print("No items to process.")
         return []
 
-    print(f"Processing {len(to_process)} items with {max_workers} workers...")
+    print(f"Generating mock responses for {len(to_process)} items with {max_workers} workers...")
 
     results: list[tuple[str, int, str | None]] = []
 
     def process_one(args: tuple[Path, str]) -> tuple[str, int, str | None]:
         item_dir, prompt = args
-        response_file = item_dir / "response.md"
+        response_file = _file(item_dir, "response.md")
 
         try:
-            # CUSTOMIZE: Replace with your LLM API call
             response = call_llm(prompt, model)
-
-            with open(response_file, "w") as f:
-                f.write(response)
+            _write(response_file, response)
 
             return (item_dir.name, len(response), None)
         except Exception as e:
@@ -329,46 +388,26 @@ def stage_process(
             else:
                 print(f"  {item_id}: Done ({chars} chars)")
 
-    print(f"\nProcess complete. {len(results)} items processed.")
+    failures = sum(error is not None for _, _, error in results)
+    print(f"\nProcess complete. {len(results) - failures} succeeded, {failures} failed.")
     return results
 
 
 def call_llm(prompt: str, model: str) -> str:
-    """CUSTOMIZE: Implement your LLM API call here.
-
-    Use when: sending a single prompt to the LLM and returning the response.
-    Replace with actual OpenAI, Anthropic, etc. API calls.
-    """
-    # Example mock response - replace with actual API call
-    #
-    # import anthropic
-    # client = anthropic.Anthropic()
-    # message = client.messages.create(
-    #     model=model,
-    #     max_tokens=1024,
-    #     messages=[{"role": "user", "content": prompt}],
-    # )
-    # return message.content[0].text
-
-    # Simulate API delay
-    time.sleep(0.1)
-
-    # Return mock structured response
+    """Return a fixed parser fixture. Neither argument is sent to a model."""
     return """## Summary
-This is a sample summary of the analyzed content.
+Mock output. No model ran. The score and confidence are synthetic parser inputs.
 
 ## Key Points
-- First key observation from the content
-- Second important finding
-- Third notable aspect
+- Sample list item
+- Another sample list item
 
 ## Score
 Rating: 7
 Confidence: medium
 
 ## Reasoning
-The content demonstrates several characteristics that merit this rating.
-The analysis considered multiple factors including relevance and clarity.
+Fixed text for the local parsing demo.
 """
 
 
@@ -383,26 +422,28 @@ def stage_parse(batch_id: str) -> list[dict[str, Any]]:
     ParsedResult objects for aggregation and rendering.
 
     Output: {batch_dir}/{item_id}/parsed.json
-    Returns: List of parsed result dicts with item IDs.
+    Returns: One diagnostic row per available response. Check parse_errors
+             before consuming a row and reconcile missing IDs separately.
     """
     batch_dir = get_batch_dir(batch_id)
     all_results: list[dict[str, Any]] = []
 
-    for item_dir in sorted(batch_dir.iterdir()):
-        if not item_dir.is_dir():
-            continue
-
-        response_file = item_dir / "response.md"
-        parsed_file = item_dir / "parsed.json"
+    agg_file = _file(batch_dir, "all_results.json")
+    for item_dir in _items(batch_dir):
+        response_file = _file(item_dir, "response.md")
+        parsed_file = _file(item_dir, "parsed.json")
 
         if not response_file.exists():
             continue
 
-        response = response_file.read_text()
-        result = parse_response(response)
+        try:
+            response = response_file.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            result = ParsedResult(parse_errors=["Response is not valid UTF-8"])
+        else:
+            result = parse_response(response)
 
-        with open(parsed_file, "w") as f:
-            json.dump(asdict(result), f, indent=2)
+        _write(parsed_file, json.dumps(asdict(result), indent=2))
 
         all_results.append({
             "id": item_dir.name,
@@ -410,108 +451,85 @@ def stage_parse(batch_id: str) -> list[dict[str, Any]]:
         })
 
         error_count = len(result.parse_errors)
-        print(f"Parsed: {item_dir.name} (score={result.score}, errors={error_count})")
+        print(f"Parsed demo: {item_dir.name} (errors={error_count})")
 
     # Save aggregated results
-    agg_file = batch_dir / "all_results.json"
-    with open(agg_file, "w") as f:
-        json.dump(all_results, f, indent=2)
+    _write(agg_file, json.dumps(all_results, indent=2))
 
     print(f"\nParse complete. Results saved to {agg_file}")
     return all_results
 
 
 def parse_response(text: str) -> ParsedResult:
-    """Parse structured LLM response with graceful error handling.
+    """Parse the four sections requested by PROMPT_TEMPLATE.
 
-    Use when: extracting sections, scores, and lists from a formatted
-    LLM response. Logs parse errors rather than raising exceptions.
+    A rejected response retains diagnostics but never supplies a usable score.
+    Only the Score section contains fields. Other sections can mention ratings
+    or confidence in prose without affecting their values.
     """
-    result = ParsedResult()
+    if not isinstance(text, str):
+        return ParsedResult(parse_errors=["Response must be text"])
 
-    # Extract summary
-    try:
-        result.summary = extract_section(text, "Summary") or ""
-    except Exception as e:
-        result.parse_errors.append(f"Summary: {e}")
+    required = ("summary", "key points", "score", "reasoning")
+    sections: dict[str, list[str]] = {}
+    current = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        heading = line.lstrip("#").strip().removesuffix(":").strip().lower()
+        if line.startswith("#") or heading in required:
+            if heading not in required:
+                return ParsedResult(parse_errors=["Unexpected section"])
+            if heading in sections:
+                return ParsedResult(parse_errors=[f"Duplicate section: {heading}"])
+            current = heading
+            sections[current] = []
+        elif current is None:
+            return ParsedResult(parse_errors=["Unexpected text before first section"])
+        else:
+            sections[current].append(line)
 
-    # Extract key points
-    try:
-        result.key_points = extract_list_items(text, "Key Points")
-    except Exception as e:
-        result.parse_errors.append(f"Key Points: {e}")
+    errors = [f"Missing or empty section: {key}" for key in required if not sections.get(key)]
+    if errors:
+        return ParsedResult(parse_errors=errors)
 
-    # Extract score
-    try:
-        result.score = extract_score(text, "Rating", 1, 10)
-    except Exception as e:
-        result.parse_errors.append(f"Score: {e}")
+    points = []
+    for line in sections["key points"]:
+        if line[0] not in "-*" or len(line) < 3 or not line[1].isspace():
+            return ParsedResult(parse_errors=["Key Points requires a nonempty list of bullets"])
+        points.append(line[1:].strip())
 
-    # Extract confidence
-    try:
-        result.confidence = extract_field(text, "Confidence") or ""
-    except Exception as e:
-        result.parse_errors.append(f"Confidence: {e}")
+    fields = {}
+    for line in sections["score"]:
+        # Accept Markdown emphasis around the label or the label and colon.
+        label, separator, value = line.partition(":")
+        if label.startswith("**") and value.startswith("**"):
+            label, value = label[2:], value[2:]
+        elif label.startswith("**") and label.endswith("**"):
+            label = label[2:-2]
+        key = label.strip().lower()
+        if not separator or key not in ("rating", "confidence"):
+            return ParsedResult(parse_errors=["Expected Rating and Confidence in Score"])
+        if key in fields:
+            return ParsedResult(parse_errors=[f"Duplicate score field: {key}"])
+        fields[key] = value.strip()
 
-    # Extract reasoning
-    try:
-        result.reasoning = extract_section(text, "Reasoning") or ""
-    except Exception as e:
-        result.parse_errors.append(f"Reasoning: {e}")
-
-    return result
-
-
-def extract_section(text: str, section_name: str) -> str | None:
-    """Extract content between section headers.
-
-    Use when: pulling a named markdown section from LLM output.
-    """
-    pattern = rf'(?:^|\n)(?:#+ *)?{re.escape(section_name)}[:\s]*\n(.*?)(?=\n#|\Z)'
-    match = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
-    return match.group(1).strip() if match else None
-
-
-def extract_field(text: str, field_name: str) -> str | None:
-    """Extract value after field label.
-
-    Use when: pulling a single key-value field (e.g., "Confidence: high").
-    """
-    pattern = rf'(?:\*\*)?{re.escape(field_name)}(?:\*\*)?[\s:\-]+([^\n]+)'
-    match = re.search(pattern, text, re.IGNORECASE)
-    return match.group(1).strip() if match else None
-
-
-def extract_list_items(text: str, section_name: str) -> list[str]:
-    """Extract bullet points from a section.
-
-    Use when: parsing a markdown list under a named section header.
-    """
-    section = extract_section(text, section_name)
-    if not section:
-        return []
-
-    items = re.findall(r'^[\-\*]\s*(.+)$', section, re.MULTILINE)
-    return [item.strip() for item in items]
-
-
-def extract_score(
-    text: str, field_name: str, min_val: int, max_val: int
-) -> int | None:
-    """Extract and validate numeric score.
-
-    Use when: pulling a bounded integer score from LLM output.
-    """
-    raw = extract_field(text, field_name)
-    if not raw:
-        return None
-
-    match = re.search(r'\d+', raw)
-    if not match:
-        return None
-
-    score = int(match.group())
-    return max(min_val, min(max_val, score))
+    rating = fields.get("rating", "")
+    confidence = fields.get("confidence", "").lower()
+    if rating not in {str(n) for n in range(1, 11)}:
+        errors.append("Rating must be an integer from 1 to 10")
+    if confidence not in ("low", "medium", "high"):
+        errors.append("Confidence must be low, medium or high")
+    if errors:
+        return ParsedResult(parse_errors=errors)
+    return ParsedResult(
+        summary="\n".join(sections["summary"]),
+        key_points=points,
+        score=int(rating),
+        confidence=confidence,
+        reasoning="\n".join(sections["reasoning"]),
+    )
 
 
 # -----------------------------------------------------------------------------
@@ -529,23 +547,22 @@ def stage_render(batch_id: str) -> Path | None:
     """
     batch_dir = get_batch_dir(batch_id)
     output_dir = get_output_dir(batch_id)
-    output_dir.mkdir(parents=True, exist_ok=True)
 
     # Load aggregated results
-    results_file = batch_dir / "all_results.json"
+    results_file = _file(batch_dir, "all_results.json")
     if not results_file.exists():
         print("No results to render. Run parse stage first.")
         return None
 
-    with open(results_file) as f:
+    with results_file.open(encoding="utf-8") as f:
         results: list[dict[str, Any]] = json.load(f)
 
     # CUSTOMIZE: Replace with your rendering logic
     html = render_html(results, batch_id)
 
-    output_file = output_dir / "index.html"
-    with open(output_file, "w") as f:
-        f.write(html)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_file = _file(output_dir, "index.html")
+    _write(output_file, html)
 
     print(f"Rendered: {output_file}")
     return output_file
@@ -558,13 +575,19 @@ def render_html(results: list[dict[str, Any]], batch_id: str) -> str:
     """
     import html as html_lib
 
+    batch_id = html_lib.escape(batch_id)
     rows = ""
     for r in results:
+        if r.get("parse_errors"):
+            errors = html_lib.escape(", ".join(r["parse_errors"]))
+            rows += (f'<tr><td>{html_lib.escape(r["id"])}</td>'
+                     f'<td colspan="3">Rejected: {errors}</td></tr>')
+            continue
         rows += f"""
         <tr>
             <td>{html_lib.escape(r.get('id', ''))}</td>
             <td>{html_lib.escape(r.get('summary', '')[:100])}...</td>
-            <td>{r.get('score', 'N/A')}</td>
+            <td>{html_lib.escape(str(r.get('score', 'N/A')))}</td>
             <td>{html_lib.escape(r.get('confidence', ''))}</td>
         </tr>"""
 
@@ -582,7 +605,8 @@ def render_html(results: list[dict[str, Any]], batch_id: str) -> str:
 </head>
 <body>
     <h1>Results: {batch_id}</h1>
-    <p>{len(results)} items processed</p>
+    <p>Local demo with mock responses. Scores and confidence are illustrative.</p>
+    <p>{len(results)} responses inspected</p>
     <table>
         <tr>
             <th>ID</th>
@@ -601,58 +625,34 @@ def render_html(results: list[dict[str, Any]], batch_id: str) -> str:
 # -----------------------------------------------------------------------------
 
 def stage_clean(batch_id: str, from_stage: str | None = None) -> int:
-    """Remove stage outputs to enable re-processing.
+    """Remove intermediate data and aggregate results. Leave rendered reports alone.
 
     Use when: a stage produced bad results and needs to be re-run,
     or when clearing all intermediate files for a fresh pipeline run.
 
     Returns: Number of files deleted.
     """
+    stage_outputs = {
+        "acquire": "raw.json",
+        "prepare": "prompt.md",
+        "process": "response.md",
+        "parse": "parsed.json",
+    }
     batch_dir = get_batch_dir(batch_id)
-
+    start = list(stage_outputs).index(from_stage) if from_stage is not None else 0
     if not batch_dir.exists():
         print(f"No data directory for {batch_id}")
         return 0
 
-    stage_outputs: dict[str, list[str]] = {
-        "acquire": ["raw.json"],
-        "prepare": ["prompt.md"],
-        "process": ["response.md"],
-        "parse": ["parsed.json"],
-    }
-
-    stage_order = ["acquire", "prepare", "process", "parse", "render"]
-
-    if from_stage:
-        start_idx = stage_order.index(from_stage)
-        stages_to_clean = stage_order[start_idx:]
-    else:
-        stages_to_clean = stage_order
-
-    files_to_delete: set[str] = set()
-    for s in stages_to_clean:
-        files_to_delete.update(stage_outputs.get(s, []))
-
-    deleted_count = 0
-    for item_dir in batch_dir.iterdir():
-        if not item_dir.is_dir():
-            continue
-
-        for filename in files_to_delete:
-            filepath = item_dir / filename
-            if filepath.exists():
-                filepath.unlink()
-                deleted_count += 1
-
-    # Clean aggregated results
-    if "parse" in stages_to_clean:
-        agg_file = batch_dir / "all_results.json"
-        if agg_file.exists():
-            agg_file.unlink()
-            deleted_count += 1
-
-    print(f"Cleaned {deleted_count} files from stage '{from_stage or 'all'}' onwards")
-    return deleted_count
+    # Validate the entire selection before deleting the first file.
+    filenames = list(stage_outputs.values())[start:]
+    targets = [_file(item, name) for item in _items(batch_dir) for name in filenames]
+    targets.append(_file(batch_dir, "all_results.json"))
+    existing = [path for path in targets if path.exists()]
+    for path in existing:
+        path.unlink()
+    print(f"Cleaned {len(existing)} files from stage '{from_stage or 'all'}' onwards")
+    return len(existing)
 
 
 # -----------------------------------------------------------------------------
@@ -678,13 +678,10 @@ def stage_estimate(batch_id: str) -> dict[str, Any] | None:
     item_count = 0
     total_prompt_chars = 0
 
-    for item_dir in batch_dir.iterdir():
-        if not item_dir.is_dir():
-            continue
-
-        prompt_file = item_dir / "prompt.md"
+    for item_dir in _items(batch_dir):
+        prompt_file = _file(item_dir, "prompt.md")
         if prompt_file.exists():
-            total_prompt_chars += len(prompt_file.read_text())
+            total_prompt_chars += len(prompt_file.read_text(encoding="utf-8"))
             item_count += 1
 
     if item_count == 0:
@@ -709,12 +706,12 @@ def stage_estimate(batch_id: str) -> dict[str, Any] | None:
         "est_cost_usd": round(est_cost, 2),
     }
 
-    print(f"Cost Estimate for {batch_id}")
+    print(f"Illustrative cost for {batch_id} using hypothetical prices and token counts")
     print(f"  Items: {item_count}")
     print(f"  Estimated input tokens: {int(est_input_tokens):,}")
     print(f"  Estimated output tokens: {int(est_output_tokens):,}")
     print(f"  Estimated cost: ${est_cost:.2f}")
-    print(f"\nNote: Actual costs may vary. Add 20-30% buffer for retries.")
+    print("The mock demo makes no API calls. Include retries when budgeting a real run.")
 
     return estimate
 
@@ -726,7 +723,7 @@ def stage_estimate(batch_id: str) -> dict[str, Any] | None:
 def main() -> None:
     """Entry point for CLI usage. Parses arguments and dispatches to stages."""
     parser = argparse.ArgumentParser(
-        description="LLM Batch Processing Pipeline",
+        description="Offline mock batch processing demo",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
@@ -739,7 +736,8 @@ def main() -> None:
     parser.add_argument(
         "--batch-id",
         default=None,
-        help="Batch identifier (default: today's date)",
+        type=_identifier,
+        help="ASCII letters, digits, underscores or hyphens (default: today's date)",
     )
     parser.add_argument(
         "--limit",
@@ -756,7 +754,7 @@ def main() -> None:
     parser.add_argument(
         "--model",
         default="claude-sonnet-4-6",
-        help="Model to use for processing",
+        help="Placeholder model name. This demo never calls a model.",
     )
     parser.add_argument(
         "--clean-stage",
@@ -766,30 +764,33 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    batch_id = args.batch_id or date.today().isoformat()
-    print(f"Batch ID: {batch_id}\n")
+    if args.limit is not None and args.limit < 0:
+        parser.error("--limit must be nonnegative")
+    if args.workers <= 0:
+        parser.error("--workers must be positive")
+    batch_id = args.batch_id if args.batch_id is not None else date.today().isoformat()
+    print(f"Offline demo with mock responses. Batch ID: {batch_id}\n")
 
     if args.stage == "clean":
         stage_clean(batch_id, args.clean_stage)
     elif args.stage == "estimate":
         stage_estimate(batch_id)
-    elif args.stage == "all":
+    if args.stage in ("acquire", "all"):
         stage_acquire(batch_id, args.limit)
+    if args.stage in ("prepare", "all"):
         stage_prepare(batch_id)
-        stage_process(batch_id, args.model, args.workers)
-        stage_parse(batch_id)
+    if args.stage in ("process", "all"):
+        results = stage_process(batch_id, args.model, args.workers)
+        if any(error is not None for _, _, error in results):
+            parser.error("mock response generation failed")
+    rejected = 0
+    if args.stage in ("parse", "all"):
+        rows = stage_parse(batch_id)
+        rejected = sum(bool(row["parse_errors"]) for row in rows)
+    if args.stage in ("render", "all"):
         stage_render(batch_id)
-    else:
-        if args.stage == "acquire":
-            stage_acquire(batch_id, args.limit)
-        elif args.stage == "prepare":
-            stage_prepare(batch_id)
-        elif args.stage == "process":
-            stage_process(batch_id, args.model, args.workers)
-        elif args.stage == "parse":
-            stage_parse(batch_id)
-        elif args.stage == "render":
-            stage_render(batch_id)
+    if rejected:
+        parser.error(f"{rejected} responses rejected. Inspect parse_errors in all_results.json.")
 
 
 if __name__ == "__main__":

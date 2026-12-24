@@ -72,13 +72,13 @@
           <div class="reference-meta"><span>Vendor artifact</span><time datetime="2026-07-10">10 Jul 2026</time></div>
           <h3><a href="https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_prompt.pdf" target="_blank" rel="noreferrer">Prompt used for “A Proof of the Cycle Double Cover Conjecture” ↗</a></h3>
           <p>Demonstrates definitions, exact scope, named partial results, dynamic parallel search, blocked-route bookkeeping, adversarial checks, an effort floor, and a strict return condition.</p>
-          <p class="caveat"><strong>Caveat:</strong> “Up to 64 agents” is available capacity, not evidence that 64 ran continuously. Completion time and effectiveness are vendor-reported; no component ablation is public.</p>
+          <p class="caveat"><strong>Caveat:</strong> “Up to 64 agents” is available capacity, not evidence that 64 ran continuously. The prompt gives no elapsed time. These sources provide no component ablation.</p>
         </article>
         <article class="reference-card">
           <div class="reference-meta"><span>Vendor candidate</span><time datetime="2026-07-10">10 Jul 2026</time></div>
           <h3><a href="https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_proof.pdf" target="_blank" rel="noreferrer">A Proof of the Cycle Double Cover Conjecture ↗</a></h3>
           <p>Illustrates why candidate generation and accepted result are different pipeline stages.</p>
-          <p class="caveat"><strong>Caveat:</strong> The proof was unreviewed: it had no independent peer review, Lean/Coq formalization, or arXiv posting at publication. This site does not describe the conjecture as solved.</p>
+          <p class="caveat"><strong>Caveat:</strong> Review status is unknown from these PDFs. The lab makes no claim about the validity of the proof.</p>
         </article>
         <article class="reference-card">
           <div class="reference-meta"><span>Synthesis</span><time datetime="2026-07-11">11 Jul 2026</time></div>
@@ -92,7 +92,7 @@
       <div class="reference-heading">
         <p class="section-eyebrow">02 / Research</p>
         <h2>Persistence and stopping</h2>
-        <p>Why long trajectories drift, why one-time budget reminders decay, and why verified progress must live outside the prompt.</p>
+        <p>Separate changes in model behavior from what the controller can verify and enforce.</p>
       </div>
       <div class="reference-list">
         <article class="reference-card">
@@ -104,14 +104,14 @@
         <article class="reference-card">
           <div class="reference-meta"><span>Preprint</span><time datetime="2026-05">May 2026</time></div>
           <h3><a href="https://arxiv.org/abs/2605.23574" target="_blank" rel="noreferrer">Push Your Agent / PushBench ↗</a></h3>
-          <p>Supports external verified-progress ledgers, backlog tracking, and artifact-checkable stopping. Ledger-based controllers substantially improved specified large-quantity tasks where prompt-only configurations failed.</p>
+          <p>The study separately evaluates controllers that track retrievals and controllers that track unfinished work. Their completion rates differ. Match each comparison to its task.</p>
           <p class="caveat"><strong>Scope:</strong> Reported success ranges apply to the tested configurations; they are not a general agent success rate.</p>
         </article>
         <article class="reference-card">
           <div class="reference-meta"><span>Preprint</span><time datetime="2025-08">Aug 2025</time></div>
           <h3><a href="https://arxiv.org/abs/2508.17196" target="_blank" rel="noreferrer">BudgetThinker ↗</a></h3>
-          <p>Supports periodic budget-state reminders from the harness rather than relying on a budget stated once at launch.</p>
-          <p class="caveat"><strong>Boundary:</strong> Reminder effectiveness does not replace hard runtime limits.</p>
+          <p>The study pairs periodic budget signals with training. It does not isolate the effect of an ordinary reminder in a prompt.</p>
+          <p class="caveat"><strong>Boundary:</strong> The runtime still enforces hard limits.</p>
         </article>
         <article class="reference-card">
           <div class="reference-meta"><span>Preprint</span><time datetime="2025-03">Mar 2025</time></div>

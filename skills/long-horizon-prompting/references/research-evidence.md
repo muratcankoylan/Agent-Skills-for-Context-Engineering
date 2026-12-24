@@ -1,65 +1,57 @@
-# Research Evidence for Long-Horizon Brief Elements
+# Which instruction should change after a failed run?
 
-Dated academic findings backing each element of the pseudo-formal task brief. Compiled 2026-07-11; handoff-contract evidence added 2026-10-11. Each entry states what was measured and what it implies for prompt design. arXiv identifiers are given where known; treat 2026 preprints as unreviewed.
+Start with the first observable failure. The studies below cover different models, workloads, training procedures and evaluators. Use each to choose a comparison you can run. A reported result belongs to the original setting until a matched trial shows it transfers.
+
+| Trace evidence | First comparison | Keep fixed |
+| --- | --- | --- |
+| Work stopped with missing records. | Show the verified backlog after each restart. | Task manifest, access and total budget |
+| A correct candidate was discarded. | Replay selection on saved candidates with an independent check. | Candidate pool and reference outcome |
+| Workers repeated one approach. | Allow independent attempts before sharing findings. | Tools, worker budget and final verifier |
+| A reviewer found the error but it recurred. | Send the reviser a failing case and an acceptance check. | Reviewer, original artifact and revision budget |
+| Success varied across identical briefs. | Repeat the unchanged configuration before editing. | Workload, controller, tools and model version where available |
 
 ## Give-up drift and premature termination
 
-- **Diagnosing and Mitigating Context Rot in Long-horizon Search** (arXiv 2606.29718, June 2026). As trajectory length grows, the dominant error type shifts from confident-wrong answers to uncertain answers and outright giving up. Rot depends on the content of accumulated context, not just its length; deleting context removes rot but leaves tasks unfinished, so summarize rather than truncate. Implication: solvability framing and effort floors target a real, measured drift, not a hypothetical.
-- **Push Your Agent / PushBench** (arXiv 2605.23574, May 2026). Agents make plausible local tool calls but stop before the requested quantity of work is verifiably complete; failure modes include duplicate submissions, false completion claims, and progress drift. Externally maintained verified-progress ledgers with backlog tracking reached 69-78% task success on configurations where standard and even completion-gated controllers scored 0%. Verifier gating alone prevents false "done" claims but does not repair stuck loops. Implication: the stopping condition must be externally checkable, and verified-progress state should be re-injected each round from outside the prompt.
-- **BudgetThinker** (arXiv 2508.17196, August 2025). A budget stated once in the prompt does not reliably control effort; periodic reminders of remaining budget substantially improve adherence. Implication: one-time budget statements at the top of a long prompt decay; re-injection is a harness job.
-- **METR time-horizon line** (arXiv 2503.14499, March 2025; Time Horizon 1.1, January 2026). Model 50% time horizons have doubled roughly every seven months since 2019, driven primarily by reliability and mistake-recovery rather than raw reasoning. Implication: harness and brief effort should go to checkpointing, recovery, and externally verified progress, the reliability margin, rather than more elaborate reasoning instructions.
+[Diagnosing and Mitigating Context Rot in Long-horizon Search](https://arxiv.org/abs/2606.29718) reports increasing uncertainty and abandoned searches as trajectories lengthen. On a replay, identify what the agent had already established and what it still needed. Compare a shorter working context with the original, keeping source records available. If removing history also removes an unresolved dependency, a shorter run can look efficient while producing less.
+
+[PushBench](https://arxiv.org/abs/2605.23574) tests whether an agent actually completes a requested number of distinct valid items. In settings where the ordinary controller and one requiring a completion check finished no instances, the authors report 69–78% success for a controller tracking retrieval state and 25–50% for one tracking unfinished work units. These are distinct comparisons (`claim-long-horizon-state-ledger`).
+
+For an invoice batch, derive the backlog from the input manifest and accepted item revisions. After interruption, give the next worker the remaining IDs, prior failure categories and access limits. Count duplicate submissions, premature completion reports and unresolved items separately. A verifier that correctly refuses an incomplete batch still needs a way to indicate which items remain.
+
+[BudgetThinker](https://arxiv.org/abs/2508.17196) combines periodic budget signals with training. Its results leave the effect of adding ordinary reminders to an existing agent unresolved (`claim-long-horizon-give-up-drift`). To test reminders, keep the enforced ceiling identical and vary only the information shown to the worker. Check completed work and overspending attempts. [METR's time-horizon study](https://arxiv.org/abs/2503.14499) estimates reliability against tasks of different human durations. Derive a run's actual deadline from its constraints.
 
 ## The verification bottleneck
 
-- **Large Language Monkeys** (arXiv 2407.21787, July 2024). Coverage (any-sample success) scales log-linearly with sample count across four orders of magnitude, but majority voting and reward-model selectors plateau after a few hundred samples. Gains convert to realized performance only where verification is automatic.
-- **Benchmark Test-Time Scaling of General LLM Agents** (arXiv 2602.18998, February 2026). Names the verification gap directly: pass@K rises with K while self-selection accuracy lags and can fall as K grows; sequential scaling hits a model-specific context ceiling. Implication: adding parallel workers without strengthening selection wastes compute.
-- **QEDBench** (arXiv 2602.20629, February 2026). Across a judge-solver matrix with expert human baselines, frontier LLM judges of mathematical proofs are systematically lenient and susceptible to "proof by intimidation" (rewarding rigorous-looking setups without complete deduction). Stricter rubrics, deterministic decoding, and binary prompts did not fix it. Implication: a generic adversarial-audit instruction is insufficient; auditors need enumerated failure modes, and high-stakes claims need a verification chain outside the run.
-- **Pseudo-Formalization for Automatic Proof Verification** (arXiv 2605.20531, May 2026). Translating a natural-language proof into self-contained modules (premises, conclusion, proof stated locally) and verifying each module independently Pareto-dominates whole-proof LLM judging on error-finding precision and recall. Implication: require the generator to produce modular, independently checkable output so verification decomposes.
-- **ProofBench / ProofGrader** (arXiv 2510.13888, October 2025). Judges given a rubric, reference material, and a graded (not binary) scale approach expert grading and, used as a best-of-N selector, close most of the gap to a human oracle. Implication: graded audit criteria beat binary verdicts for candidate selection.
-- **Prover-Verifier Games** (arXiv 2407.13692, July 2024, and successors). Adversarial prover-verifier training increases output checkability; optimizing for correctness alone makes reasoning less legible. Implication at prompt level: dedicated adversarial checkers and legibility requirements on the generator are complements, not alternatives.
+[Large Language Monkeys](https://arxiv.org/abs/2407.21787) reports that generating more samples can increase the fraction of tasks with at least one correct answer while selection methods plateau. [Evaluating Test-Time Scaling of General LLM Agents](https://arxiv.org/abs/2602.18998) examines the corresponding issue across agent tasks. For each task, record whether any candidate passed an independent check and whether the chosen candidate passed. The difference identifies cases a better selector could recover (`claim-long-horizon-verification-gap`).
+
+If no candidate passes, investigate evidence, tools or approach selection. If one passes but the chosen answer fails, keep the pool fixed while changing the verifier. Charge extra evaluation work to the comparison. Test a case with no correct candidate to see whether the selector can abstain.
+
+[QEDBench](https://arxiv.org/abs/2602.20629) found that some proof judges awarded inflated scores relative to expert reviewers. A polished argument can conceal a missing step. Three complementary research directions suggest tests for artifact review.
+
+- [Pseudo-formalization](https://arxiv.org/abs/2605.20531) separates premises, local claims and derivations. Try reviewing one claim at a time, then verify the dependencies between claims.
+- [ProofBench and ProofGrader](https://arxiv.org/abs/2510.13888) study graded judgments with reference material. Check the rubric against known examples, keeping any violation that disqualifies the result separate from an aggregate score.
+- [Prover-verifier games](https://arxiv.org/abs/2407.13692) study training for conclusions that are easier to check. For a prompt experiment, ask one worker for inspectable intermediate artifacts and test whether reviewers find seeded defects more reliably. This experiment changes instructions, while the paper changes training.
 
 ## Diversity collapse in parallel search
 
-- **Diversity Collapse in Multi-Agent LLM Systems** (arXiv 2604.18005, Findings of ACL 2026). Dense communication topologies accelerate premature convergence; authority-driven hierarchies suppress semantic diversity. Collapse comes from interaction structure, not model insufficiency. Implication: early-round independence and sparse communication are structural requirements the orchestration policy must state.
-- **Representational Collapse in Multi-Agent LLM Committees** (arXiv 2604.03809, April 2026). Committees converge more tightly on harder problems; unanimous agreement under collapse reflects shared bias, not corroboration. Implication: never use inter-agent agreement alone as a halting or confidence signal.
-- **ParaThinker** (arXiv 2509.04475, September 2025) and **OPE** (arXiv 2602.08344, February 2026). Early imperfect steps lock a sequential reasoner into a bad path ("tunnel vision"); parallel width beats sequential depth at equal budget, and explicitly partitioning the solution space (diverse outlines first) beats independent draws. Implication: the orchestrator should assign distinct formulations, not just multiple attempts.
-- **Scaling Test-time Compute for LLM Agents** (arXiv 2506.12928, June 2025). Simple best-of-N was the strongest parallel method tested; list-wise comparison of all candidates together beat pairwise voting for selection; reflection helped only when triggered by poor performance rather than on a fixed cadence. Implication: conditional reflection triggers and list-wise audits belong in the verification policy.
+[An idea generation study](https://arxiv.org/abs/2604.18005) reports that dense communication can speed convergence and that authority cues can narrow the ideas explored. [A committee study](https://arxiv.org/abs/2604.03809) reports more similar reasoning on harder questions and sensitivity to the embedding model used to measure similarity. Unanimity can reflect shared evidence or shared error (`claim-long-horizon-diversity-collapse`).
+
+Compare one sequential search, independent workers and workers assigned distinct hypotheses. [ParaThinker](https://arxiv.org/abs/2509.04475) and [outline-guided path exploration](https://arxiv.org/abs/2602.08344) motivate testing whether earlier choices constrain later exploration. Count distinct mechanisms, shared source dependencies and verified outcomes. An alternative phrasing of the same failed proposal counts once.
+
+For selection, [Scaling Test-time Compute for LLM Agents](https://arxiv.org/abs/2506.12928) compares several ways to combine results. Test reviewing all candidates together against pairwise selection on the same saved pool. Blind authorship and vary order. Measure whether an extra revision actually helps after a failed check and how often it breaks an already correct answer.
 
 ## Orchestration and delegation
 
-- **AOrchestra** (arXiv 2602.03786, February 2026). Modeling each subagent as an (instruction, context, tools, model) tuple synthesized per subtask at runtime, with the orchestrator taking no environment actions itself, gave a 16% relative improvement over the strongest static-role baseline across agentic benchmarks. Implication: the orchestrator's core job is writing precise, per-spawn task specs; static role prompts are the weaker pattern.
-- **DeLM** (arXiv 2606.10662, June 2026). Decentralized agents coordinating through shared verified context, where findings, failures, and falsified hypotheses are written into shared state, prevent parallel workers from re-exploring dead ends. Implication: blocked-route bookkeeping should be durable and shared, not implicit in the orchestrator's context.
-- **RL for LLM-based Multi-Agent Systems through Orchestration Traces** (arXiv 2605.02801, May 2026). Survey observation: as of its writing, no published RL method learns the stopping decision; when to stop is entirely prompt and harness territory. Implication: the return condition in the brief is load-bearing because nothing in training supplies it.
+[AOrchestra](https://arxiv.org/abs/2602.03786) constructs assignments from instructions, context, tools and model. [Decentralized Multi-Agent Systems with Shared Context](https://arxiv.org/abs/2606.10662) explores sharing intermediate findings. To preserve early independence and avoid later duplication, let workers record their initial tests privately. Then share evidence, failed cases and open dependencies with authorized participants.
+
+[An orchestration survey](https://arxiv.org/abs/2605.02801) separates decisions about spawning, assigning, communicating, combining and stopping. Inspect each separately. A good final result can conceal expensive duplicate work. A correct stop at a spending limit can leave a required deliverable unfinished.
 
 ## Handoff contracts and homogeneous loops
 
-- **MASS: Recursive Self-Improvement through Multi-Agent Self-Supervision** (Sakana AI and UC Berkeley, arXiv 2610.12176, October 2026; added 2026-10-11). One shared Qwen3.6-27B model acts as executor, workflow optimizer, and evaluator; workflows are text with a role, instruction, output contract, and call order (hop) per subagent. Four findings bear on brief design. (1) Over workflow search, estimated task information fell in roles and instructions and rose in contracts and hops (iterations 3 to 11, 8 to 9 tasks, descriptive text statistics). Implication: task-specific words belong in what each worker must return and check, not in role descriptions. (2) Replacing only the evaluator with GPT-5.5 sped up workflow search less than replacing evaluator and optimizer together; the all-homogeneous loop reached unanimous wins on 11 of 12 tasks, more slowly. Implication: the agent that acts on audit findings needs as much investment as the auditor. (3) Two runs with byte-identical prompts and the same seed diverged completely (one won all six external judgments, one halted under loop detection and lost all six). Implication: evaluate briefs across several runs. (4) Generation, evaluation, and revision in one model share a learned prior, so self-feedback can reinforce errors; progress was measured by withheld external judges. Implication: keep at least one check outside the loop. Evolved workflows also show per-handoff gates, degenerate-value rejection, and recall commands with acceptance criteria and a retry cap. Caveats: preprint, synthetic training tasks, uneven transfer (score per output token 0.96x on Terminal-Bench 2.0 and 0.94x on SWE-bench Verified after two rounds), and evolved thresholds are optimizer proposals. Annotated in `mass-handoff-contracts.md`.
+The [MASS analysis](mass-handoff-contracts.md) distinguishes the wording of a worker's assignment from checks at the next handoff. It includes an example of divergent outcomes under identical prompt text. Retain failure traces and repeat the unchanged brief before attributing a difference to a rewrite. If the same model proposes, judges and revises an artifact, include a check it cannot redefine.
 
 ## Frontier-model open-problem record (2026)
 
-Verification infrastructure, not generation, separates claims from results:
+OpenAI's [Cycle Double Cover prompt](https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_prompt.pdf) for GPT-5.6 Sol Ultra allowed up to 64 concurrent agents and gave an eight-hour effort instruction (`claim-long-horizon-cdc-run`). These are prompt settings. Actual concurrency, elapsed time and independent verification require separate evidence.
 
-- October 2025: a claim that GPT-5 solved ten Erdős problems collapsed within about 48 hours because the "solutions" were already in the literature.
-- May 2026: an OpenAI internal reasoning model disproved the Erdős unit-distance conjecture; the result stands because nine external mathematicians verified it and a companion paper followed. The prompt was reportedly minimal: the problem statement plus the question of whether Erdős was wrong.
-- April 2026: GPT-5.4 Pro produced proof sketches resolving two 1966 primitive-set conjectures; mathematicians repaired gaps and one main theorem was formalized in Lean.
-- July 2026: the Cycle Double Cover candidate proof (GPT-5.6 Sol Ultra, 64 subagents, under one hour) was published with its prompt but without peer review or formalization; at publication it is a plausible-looking proof humans had not yet checked.
-
-Implication: a long-horizon brief maximizes the chance of a strong candidate; the pipeline that converts candidates into results is external verification, and the brief should be written knowing its output enters that pipeline (modular structure, checkable claims, no laundered sources).
-
-## Mapping evidence to brief elements
-
-| Brief element | Primary evidence |
-| --- | --- |
-| Solvability framing, effort floor | Context rot give-up drift (2606.29718); PushBench premature stopping (2605.23574) |
-| Return condition as artifact predicate | PushBench verifier gating; orchestration survey stopping gap (2605.02801) |
-| Non-counting outcomes | Erdős/CDC record: near misses and unverified claims dominate failures |
-| Adversarial audit with enumerated failure modes | QEDBench judge leniency (2602.20629); block verification (2605.20531); ProofBench rubrics (2510.13888) |
-| Early independence, late cross-pollination | Diversity collapse (2604.18005); representational collapse (2604.03809); OPE (2602.08344) |
-| Approach registry and blocked routes | DeLM shared falsified hypotheses (2606.10662) |
-| Per-spawn task specs | AOrchestra tuple synthesis (2602.03786); Anthropic delegation spec |
-| External progress ledger, budget re-injection | PushBench state-tracking controllers; BudgetThinker (2508.17196) |
-| Verifier investment parity | Large Language Monkeys selector plateau (2407.21787); verification gap (2602.18998) |
-| Per-worker output contracts with named checks | MASS task-information shift into contracts and hops (2610.12176) |
-| Recall with acceptance criteria; investment in the reviser | MASS evolved recall commands; evaluator-only versus evaluator-plus-optimizer ablation (2610.12176) |
-| Multi-run brief evaluation | MASS byte-identical-prompt divergence (2610.12176) |
-| Checks outside the loop | MASS shared-prior argument and withheld external judges (2610.12176) |
+The [annotated brief](cdc-prompt-annotated.md) shows how to define near misses and separate successful completion from interruption. For any claim of a novel result, independently search for prior work, record what the proposing worker saw, identify exact human repairs and distinguish the submitted artifact from the verified one. A previously published answer can be correct while defeating a novelty claim.

@@ -1,130 +1,37 @@
-# CLAUDE.md
+# Working on Agent Skills for Context Engineering
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Use [the skill map](SKILL.md) for a user task, [the authoring guide](CONTRIBUTING.md) for a revision and [the generated inventory](researcher/generated/corpus-summary.md) for current counts and versions. The [design study](docs/skill-design-and-evaluation.md) records the evidence behind the procedures.
 
-## Project Overview
+## Editing a skill
 
-Agent Skills for Context Engineering is an open collection of Agent Skills teaching context engineering and harness engineering principles for production AI agent systems. Skills are platform-agnostic (Claude Code, Cursor, Codex/OpenAI Agent Skills, GitHub Copilot, any Open Plugins-conformant tool). v2.6.0 adds the self-managed-context skill (model-controlled live context editing: context as an editable file, self-editing harness invariants, edit-position cache cost, budget nudges, and steering or training context-editing strategy) on top of the long-horizon-prompting skill (v2.5.0), the self-improvement-loops skill (v2.4.0), and the file-based researcher operating system with deterministic gates, cross-platform Agent Skills validation, and a continuous loop. Use the [generated live inventory](researcher/generated/corpus-summary.md) for current corpus counts.
+Read the current entrypoint, referenced resources and relevant tests together. Compare the previous revision and identify which decision must survive. The [retention review](researcher/benchmarks/effectiveness/retention/README.md) has a per-skill checklist. Keep selection cues in the description. Start the body with the work. Include the evidence, limits and stopping conditions needed for a correct action. Link conditional detail at the point of use.
 
-Context engineering is the discipline of curating everything that enters a model's context window (system prompts, tool definitions, retrieved documents, message history, tool outputs) to maximize signal within limited attention budget.
+Run a documented example from an isolated copy. Ensure that a realistic wrong input changes the decision and an unaffected case still works. For a description change, use the [routing protocol](researcher/benchmarks/router/README.md) with the same prompts and seed. For an outcome claim, follow the [measurement plan](researcher/benchmarks/PLAN.md). A fresh agent needs a frozen candidate, separate starting materials and a verifier it cannot edit.
 
-## Repository Structure
+## Verifying the checkout
 
-- `skills/` - published skill directories, each containing a `SKILL.md` with YAML frontmatter (`name`, `description`) and optional `references/` and `scripts/` subdirectories
-- `examples/` - complete demonstration projects; the generated inventory is the count authority
-- `docs/` - Research materials and reference documentation
-- `researcher/` - File-based research-to-skill operating system: rubrics, mechanism registry, claim provenance, corpus index, run state machine, adversarial benchmarks, continuous loop, launchd service definitions
-- `template/SKILL.md` - Canonical skill template (use when creating new skills)
-- `SKILL.md` (root) - Collection-level metadata and skill map
-- `.claude-plugin/marketplace.json` - Claude Code marketplace manifest (single bundled plugin, v2.6.0)
-- `.plugin/plugin.json` - Open Plugins format manifest (v2.6.0)
+Use a development environment with `requirements-dev.txt`. Follow the [contributor checks](CONTRIBUTING.md#run-the-checks) and [CI definition](.github/workflows/validate.yml). Regenerate schema evidence before the inventory. These focused commands exercise the publication boundaries.
 
-## Build & Test Commands
-
-No top-level build system. Repo-level gates and per-project tooling below.
-
-### Top-level deterministic gates (run on every PR via CI)
-
-```
-python3 -m unittest researcher.scripts.tests.test_skill_frontmatter # parser and strict-YAML regression tests
-python3 researcher/scripts/validate_governance.py --check # authority model and generated view
-python3 researcher/scripts/build_inventory.py --check    # corpus references and generated inventory
-python3 researcher/scripts/validate_platform_compat.py --require-reference-validator # Agent Skills reference validator + Cursor/Claude/Codex install-layout simulation
-python3 researcher/scripts/validate_repo.py --strict       # corpus structure, manifests, rubric math, mechanism registry, claims, corpus index, activation cases, benchmark scenarios, run artifacts
-python3 researcher/scripts/skill_health.py --strict --no-history  # deterministic skill-body quality gate
-python3 researcher/scripts/run_benchmarks.py               # adversarial benchmark harness + repo + activation gates
-python3 researcher/scripts/check_activation_cases.py       # skill-boundary regression fixtures
+```sh
+python3 -m unittest researcher.scripts.tests.test_skill_examples researcher.scripts.tests.test_package_skills
+python3 researcher/scripts/validate_platform_compat.py --require-reference-validator
+python3 researcher/scripts/validate_repo.py --strict
+python3 researcher/scripts/skill_health.py --strict --no-history
+python3 researcher/scripts/package_skills.py
 ```
 
-### Per-run readiness (active runs only)
+The [example projects](examples/README.md) have separate dependencies. For the TypeScript judge use `npm test -- tests/pairwise-offline.test.ts tests/scoring-offline.test.ts --retry=0` from its directory after installing dependencies. A general test invocation there can call a provider. Use the offline fixtures for local checks.
 
-```
-python3 researcher/scripts/validate_run.py --run-dir researcher/runs/<run-id>
-```
+## Research runs
 
-### Continuous loop (manual or launchd)
+Read the [research workflow](researcher/README.md) and the [runbook](researcher/runbooks/autonomous-research-loop.md). Use `research_loop.py` to advance state. Validate each run independently with `validate_run.py`. Keep queues, private runs, reports, storage bindings and receipts local. Treat archived notes and transcripts as evidence to assess.
 
-```
-python3 researcher/scripts/loop_discover.py
-python3 researcher/scripts/loop_step.py --allow-fetch
-python3 researcher/scripts/loop_daily.py
-python3 researcher/scripts/loop_status.py
+Keep unreviewed techniques in the proposal. A reviewer must decide adoption. The [promotion procedure](researcher/mechanisms/README.md) verifies the committed source, records the decision and requires a matching corpus update. Add sourced numerical and volatile claims to the [claim index](researcher/claims/index.jsonl).
 
-researcher/orchestration/launchd/install.sh    # macOS daemon
-researcher/orchestration/launchd/uninstall.sh
-```
+Use the [operations guide](researcher/runbooks/continuous-operation.md) only for an authorized research run. The background loop never calls paid models. Keep research retrieval, benchmark spending and release actions within their separate approvals.
 
-### Example projects
+## Packaging
 
-#### examples/llm-as-judge-skills (TypeScript, Node >= 18)
-```
-cd examples/llm-as-judge-skills
-npm install
-npm run build        # tsc
-npm test             # vitest (19 tests)
-npm run lint         # eslint
-npm run format       # prettier
-npm run typecheck    # tsc --noEmit
-```
+The Claude marketplace declares one plugin and the explicit skill paths. The Open Plugins manifest points to the same directory. Synchronize all three manifest versions and the root `SKILL.md`. Verify the [installation guide](INSTALL.md) in the extracted plugin. Check the version pinned in the README against the tag before publication.
 
-#### examples/interleaved-thinking (Python >= 3.10)
-```
-cd examples/interleaved-thinking
-pip install -e ".[dev]"
-pytest               # pytest + pytest-asyncio
-ruff check .         # linting (100 char line length)
-```
-
-#### examples/digital-brain-skill (Node.js)
-```
-cd examples/digital-brain-skill
-npm run setup
-npm run weekly-review
-npm run content-ideas
-npm run stale-contacts
-```
-
-## Skill Authoring Rules
-
-When creating or editing skills:
-
-1. **SKILL.md must stay under 500 lines**: move detailed content to `references/` directory
-2. **YAML frontmatter is required**: must include `name` and `description` fields
-3. **Folder naming**: lowercase with hyphens (e.g., `context-fundamentals`)
-4. **Write in third person**: descriptions are injected into system prompts; inconsistent POV causes discovery issues
-5. **Platform-agnostic**: no vendor-locked examples or platform-specific tool names without abstraction
-6. **Token-conscious**: challenge each paragraph and assume an advanced audience
-7. **Body standard**: include `When to Activate`, `Core Concepts`, `Practical Guidance`, `Examples`, `Guidelines`, `Gotchas`, `Integration`, and `References`
-8. **Explicit boundaries**: every `When to Activate` section needs positive triggers plus a `Do not activate` block routing adjacent work to the right skill
-9. **Include a Gotchas section**: experience-derived failure modes are the highest-signal content in any skill
-10. **Update root README.md** when adding new skills
-11. **Update marketplace/plugin manifests** when adding skills (`.claude-plugin/marketplace.json`, `.plugin/plugin.json`)
-12. **Update the corpus index** (`researcher/corpus/index.json`) to map the new skill to activation scenarios, mechanism IDs, and claim IDs
-13. **Update mechanisms and claims**: add registry entries for reusable behavior changes and `claim-*` provenance for numeric, benchmark, volatile, or vendor-performance claims
-14. **Run `validate_platform_compat.py --require-reference-validator`, `validate_repo.py --strict`, `skill_health.py --strict --no-history`, `check_activation_cases.py`, and `run_benchmarks.py`** before committing skill changes
-
-## Researcher OS Rules
-
-When working through the researcher operating system:
-
-1. **Initialize runs via `research_loop.py init`**: it creates `run-state.json`, queue entry, thread log, source evaluation scaffold, and mechanism proposal template
-2. **Advance state explicitly**: use `retrieve`, `evaluate`, `propose`, `novelty`, `validate-run`, `pr-ready`, `close` subcommands; do not edit `run-state.json` by hand
-3. **Promote mechanisms only after run readiness**: `research_loop.py promote-mechanisms` requires `--reviewed-by` and a passing run-readiness check
-4. **Add claim provenance** to `researcher/claims/index.jsonl` for any numeric, benchmark, or volatile claim added to a skill
-5. **Never invoke paid LLMs from the continuous loop**: HTTP retrieval is stdlib-only, judge adapters are explicitly out of scope until budget-gated
-6. **Never commit runtime queue/report files**: `.gitignore` covers `researcher/queue/*.jsonl`, `researcher/reports/{logs,snapshots,loop-events.jsonl,loop-failures.jsonl,status.md,parked-review.md}`, and `researcher/runs/*/` except the seed run
-
-## Plugin Architecture
-
-All published skills are distributed as a single plugin (`context-engineering`) in the marketplace manifest. This avoids cache duplication: Claude Code caches each plugin's `source` directory separately, so multiple plugins pointing to `source: "./"` would each cache a full copy of the repo.
-
-Progressive disclosure pattern: only skill names/descriptions load at startup; full content loads on activation.
-
-## Key Design Principles
-
-- **Context quality over quantity**: attention scarcity and lost-in-middle behavior mean more context is not always better
-- **Sub-agents isolate context**: they exist to manage attention budget, not simulate org roles
-- **Skills reference each other**: use plain text skill names (not links) in Integration sections to avoid cross-directory reference issues
-- **Examples use Python pseudocode**: conceptual demonstrations that work across environments, not production-ready implementations
-- **Deterministic first, model-judged second**: structure, schema, rubric math, manifest sync, retrieval status, and registry shape must pass before any LLM judge is invoked
-- **Human-controlled merge**: agents may prepare PRs and pass gates, but push and merge always require explicit human approval
+Require explicit approval for creating branches, commits, PRs, pushes and merges. A release candidate leaves the stable version and earlier tags intact.

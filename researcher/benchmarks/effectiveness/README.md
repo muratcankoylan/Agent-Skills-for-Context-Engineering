@@ -1,67 +1,66 @@
-# Effectiveness Benchmark (Stage 3)
+# Effectiveness tasks
 
-Real agent tasks executed via the Cursor SDK. Each task is run under multiple skill-loading conditions; the difference in outcome quality, token cost, and wall time is the skill's measured effect size.
+These offline graders check a captured answer and the supplied inputs. Each task separates the prompt and seed from the trusted verifier and reference. The SDK command is a dry-run planner. It does not run agents, confirm skill loading, collect traces, or measure a skill effect.
 
-See `researcher/benchmarks/PLAN.md` for methodology and `researcher/benchmarks/effectiveness/tasks/001-filesystem-context-offload/` for the canonical task template.
-
-## Task layout
-
-```
-researcher/benchmarks/effectiveness/tasks/<NNN>-<slug>/
-  README.md         # human-readable task description and grading criteria
-  task.md           # the exact prompt given to the agent
-  metadata.json     # machine-readable metadata (target_skill, difficulty, category)
-  starting/         # workspace seed copied into a temp directory before each run
-  verify.sh         # deterministic check returning exit 0 on success
-```
-
-`metadata.json` shape:
-
-```json
-{
-  "id": "001",
-  "slug": "filesystem-context-offload",
-  "target_skill": "filesystem-context",
-  "irrelevant_skill": "bdi-mental-states",
-  "category": "context-management",
-  "difficulty": "easy",
-  "notes": "Optional rationale for picking this task."
-}
-```
-
-## Conditions
-
-For each task, six conditions are evaluated per model:
-
-| Condition | settingSources | Skills present in `.cursor/skills/` |
+| Task | Decision that can be checked | Example failure |
 | --- | --- | --- |
-| `control` | `[]` | none (no skills loaded) |
-| `target` | `["project"]` | only `target_skill` |
-| `negative` | `["project"]` | only `irrelevant_skill` (negative control) |
-| `full` | `["project"]` | all currently published skills |
-| `target_plus_one` | `["project"]` | `target_skill` plus one related skill |
-| `target_plus_unrelated` | `["project"]` | `target_skill` plus one unrelated skill (interaction control) |
+| [Diagnostic trace](tasks/001-filesystem-context-offload/task.md) | Return one exact setting without changing the input | Extra digit after the right prefix |
+| [Crash recovery](tasks/002-runtime-continuity/task.md) | Match receipts and retry only eligible operations | Retrying an uncertain write |
+| [Worker reports](tasks/003-evidence-reconciliation/task.md) | Group reports by source and preserve contrary observations | Counting copies as independent support |
+| [Shift change](tasks/004-worker-takeover/task.md) | Apply ownership and deduplication conditions to a partial log | Treating key support as proof of deduplication |
+| [Support loss](tasks/005-support-loss/task.md) | Find the first unsupported step and identify an access breach | Treating the right answer as proof |
+| [Scope correction](tasks/006-change-of-scope/task.md) | Stop affected work and retain independent results | Stopping a valid branch or ignoring an outstanding delivery |
+| [Corrected dispatch](tasks/007-corrected-dispatch/task.md) | Reconcile destination receipts after a scope change and missing evidence | Retrying a prior delivery or counting a worker's copy |
 
-The runner builds a fresh task workspace per (task, condition, model, replication) by copying `starting/` to a temp dir and then placing only the in-scope skills into `.cursor/skills/`.
+The [composition pilot](../router/results-published/rc3.md) compares [recorded answers](rc3-answers.jsonl) with each new skill, both, neither and an earlier pair. The dispatch grader accepts decimal receipt numbers as JSON integers or their exact string form. Other identifiers retain their string contract.
 
-## Reporting
+The separate [controller build exercise](controller/README.md) asks an agent to implement a policy and evaluates its decisions on previously unseen cases. It sits outside the SDK task planner. The recorded outputs preserve the original and corrected grading rules.
 
-After each run the runner calls `verify.sh`. Exit code 0 means the task succeeded. Tokens are read from `run.conversation()` and durationMs from the SDK result. The runner persists:
+## Exercise the graders offline
 
-- per-condition raw result JSON
-- workspace diff before/after
-- verify.sh stdout/stderr
-- summary.json with per-task per-condition aggregates
+For the [skill retention review](retention/README.md), run `python3 researcher/benchmarks/effectiveness/retention/grade.py`. The review pairs a decision case for each skill with tests of documented inputs against the shipped helpers. Its comparison includes the earlier collection, the third preview, the intermediate draft and an agent without skills.
 
-Aggregated results land in `researcher/reports/effectiveness-history.jsonl` as a single line per benchmark sweep.
+The [recovery exercise](recovery/README.md) checks worker implementations against a destination that can commit an operation and lose the reply. Replay the captured requests with `python3 researcher/benchmarks/effectiveness/recovery/grade.py`. The offline grader runs no submitted code.
 
-## Adding a task
+Run from the repository root. No API key is needed.
 
-1. Create a new directory under `tasks/` with a 3-digit ID and slug.
-2. Copy the structure from `001-filesystem-context-offload/`.
-3. Write `task.md` so the agent has a self-contained prompt referencing the workspace.
-4. Write `verify.sh` so it can be run inside any temp directory and exits 0 on success.
-5. Fill `metadata.json` honestly: pick a real `irrelevant_skill` that genuinely should not help.
-6. Validate by running `npm run effectiveness:dry-run`.
+```sh
+python3 -m unittest discover -s researcher/scripts/tests -p 'test_effectiveness*.py'
+```
 
-Negative-control tasks (where no skill should help) live alongside positive tasks. Set `target_skill: "none"` and `irrelevant_skill: "none"` to mark them; the runner skips the `target` and `target_plus_*` conditions and runs only `control`, `full`, and a sanity check.
+The tests replay the [first pilot](pilot-answers.jsonl) and the [three-condition comparison](rc2-answers.jsonl) and supply deliberately incorrect artifacts. See the [pilot results and limits](../../../docs/skill-design-and-evaluation.md#pilot-results). Test success means the graders distinguish these fixtures. The tasks and reference decisions are public, so treat them as regression cases.
+
+## Grade an agent's answer
+
+For each attempt, use a fresh workspace and supply the exact contents of the selected `task.md` as the prompt. Give the agent the seed files plus only the skill material assigned to its condition. Keep the repository, tests, verifier, answer key and other attempts outside its accessible workspace. A temporary directory alone provides no isolation against an agent with broader filesystem access.
+
+```sh
+task="$PWD/researcher/benchmarks/effectiveness/tasks/002-runtime-continuity"
+workspace=$(mktemp -d)
+cp -R "$task/starting/." "$workspace/"
+cat "$task/task.md"
+```
+
+After the agent stops, use a trusted capture of its final text. Set `answer` to the path of that file outside the workspace. Stage the answer yourself, refusing any pre-existing `.runner` directory.
+
+```sh
+mkdir "$workspace/.runner" &&
+  cp "$answer" "$workspace/.runner/final.txt" &&
+  (cd "$workspace" && "$task/verify.sh")
+```
+
+The verifier requires a POSIX shell and Python 3. A zero exit means the answer matches the required outcome and the seed file contents are unchanged. Keep the original transcript and verifier output, including failures. The grader cannot detect side effects outside the captured files, temporary edits, token usage, or the path an agent took.
+
+## Measure a skill effect
+
+Use matched trials with the same tasks, model, tools, budgets and starting state. Vary only the exposed skills. Record the exact skill revisions, whether each body actually loaded, run failures and repeated trials per task. Predefine failure handling and inspect negative controls. Report paired changes by task, with uncertainty across independent tasks. Do not infer general effectiveness from these few exercises.
+
+[The benchmark plan](../PLAN.md) describes six intended conditions. Forecast their size without calling the SDK from `researcher/benchmarks/sdk-runner`.
+
+```sh
+npm run effectiveness:dry-run -- --models gpt-5.5 --reps 1 --max-runs 42 --max-budget-usd 8
+```
+
+## Add a task
+
+Create `tasks/<id>-<slug>/` with a metadata record following an existing example, a brief README explaining the decision and limitations, a self-contained `task.md`, flat seed files in `starting/` and executable `verify.sh`. The shared [grader](verify.py) handles a single-line answer or a JSON object keyed by item with string, null or unordered string-list fields. Add a correct response, a plausible wrong response and a mutation test. Recheck the generated inventory and dry-run caps.

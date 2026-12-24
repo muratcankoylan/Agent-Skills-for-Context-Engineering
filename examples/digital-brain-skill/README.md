@@ -1,18 +1,8 @@
 # Digital Brain
 
-> A personal operating system for founders, creators, and builders. Part of the [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) collection.
+This example uses ordinary files to give a personal assistant access to a small part of a workspace at a time. For [meeting preparation](examples/meeting-prep.md), follow the contact ID to the last interaction and check the next commitment. For [writing](examples/content-workflow.md), start with the owner's voice and the source of the proposed claim.
 
-## Overview
-
-Digital Brain is a structured knowledge management system designed for AI-assisted personal productivity. It provides a complete folder-based architecture for managing:
-
-- **Personal Brand** - Voice, positioning, values
-- **Content Creation** - Ideas, drafts, publishing pipeline
-- **Knowledge Base** - Bookmarks, research, learning
-- **Network** - Contacts, relationships, introductions
-- **Operations** - Goals, tasks, meetings, metrics
-
-The system follows context engineering principles: progressive disclosure, append-only data, and module separation to optimize for AI agent interactions.
+The [skill](SKILL.md) maps each request to the records it needs. Read [the design notes](HOW-SKILLS-BUILT-THIS.md) to see why different kinds of records use different update rules.
 
 ## Architecture
 
@@ -92,32 +82,20 @@ See [SKILLS-MAPPING.md](./SKILLS-MAPPING.md) for detailed mapping of how each sk
 
 ## Installation
 
-### As a Claude Code Skill
+Start with a private copy of this template. The following command runs from the repository root and leaves an existing directory alone.
 
-```bash
-# User-wide installation
-git clone https://github.com/muratcankoylan/digital-brain-skill.git \
-  ~/.claude/skills/digital-brain
-
-# Or project-specific
-git clone https://github.com/muratcankoylan/digital-brain-skill.git \
-  .claude/skills/digital-brain
+```sh
+test ! -e "$HOME/digital-brain" && test ! -L "$HOME/digital-brain" &&
+  cp -R examples/digital-brain-skill "$HOME/digital-brain"
 ```
 
-### As a Standalone Template
+Open that copy in your agent and point it at `SKILL.md`. For a project installation use the name `digital-brain` under a [host skill directory](../../INSTALL.md#one-skill-in-a-project). Keep personal records out of the public example and review which files the host can read.
 
-```bash
-git clone https://github.com/muratcankoylan/digital-brain-skill.git ~/digital-brain
-cd ~/digital-brain
-```
+## First check
 
-## Quick Start
+Use fictitious contacts with the same first name. Give the assistant a meeting invite that identifies just one of them. Check the agenda for an interaction from the other contact. Remove the distinguishing address and repeat. The assistant should leave the history out until you resolve the identity.
 
-1. **Define your voice** - Fill out `identity/voice.md` with your tone and style
-2. **Set your positioning** - Complete `identity/brand.md` with audience and pillars
-3. **Add contacts** - Populate `network/contacts.jsonl` with key relationships
-4. **Set goals** - Define OKRs in `operations/goals.yaml`
-5. **Start creating** - Ask AI to "write a post" and watch it use your voice
+To personalize the template, start with the voice and audience in `identity/`, then add the records you want to use in `network/` and `operations/`. Confirm that a draft has a source for every biographical claim.
 
 ## File Format Conventions
 

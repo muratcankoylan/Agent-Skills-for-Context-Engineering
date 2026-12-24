@@ -1,567 +1,777 @@
 {
   "deduplicated": [],
   "deduplicated_count": 0,
-  "input_count": 90,
+  "input_count": 111,
   "migrated": [
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-advanced-evaluation-position-swap",
-      "new_digest": "sha256:47ec871ef2d930872b78351de418949f99f53f9fc9f8177201469edacbe21cf2",
+      "new_digest": "sha256:1ea125504d1a6dd1fecc7be5421f5520e85af79625abf396259a48f84b90eac4",
       "new_id": "rec_90fc915c-c760-559e-abfe-5bf847f89ff9",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:ff86a2aa2dbeab30063f0acfaf5a9fb08780f1d691cc94b9dc820a0d60edffb0",
+      "source_bytes_digest": "sha256:d6e9c5c62aed9e91663de7acc22edf9112e61ba5dfc6477347ff412d4846ad1a",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:0e44b638988b12477c1f9446842db5aeec0b25ef95be058bead68dc9c1efe28e"
+      "source_record_digest": "sha256:7fee3e62b14d7306ab67e6b4a4aad287b83440b9c18df90fb1180628c35e1697"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-batch-variance",
+      "new_digest": "sha256:39e5462ab48e89a279f09b92e1bb29b00c9902a12fb18b0a4a907346cd9e6405",
+      "new_id": "rec_ca695e4e-55a5-5f75-b2aa-d34c4c438eb3",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:e8f34579a8d93121c6e968339c238f25e16adcb4b861baaf4f69a9ad457c672d",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:45ff0f273fe1b8b683e2910ee3f8ce6bb216f84a3ca8270399dde2dfe4c31b17"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-blocked-route",
+      "new_digest": "sha256:64a9a4751deda6468605a6dd20e43caf0225561837669ff1dff755d25c20dc66",
+      "new_id": "rec_c03e1c64-70e7-54e7-bc76-54fe486aacad",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:860c35a2b44b648b18b0c282988ea0f71a67071e4912f3ba73997c9872b5f5d9",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:80db32790f0e44d8c15d9f9369bc6394f1c370b71acfd97fd4166ee39ee38059"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-claim-location",
+      "new_digest": "sha256:c2197d99d6571926974da6a4a203530190c0702ad3f0dca3493f2ab142d6440d",
+      "new_id": "rec_b0aadd1e-e6c1-5983-a2be-46a135a37241",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:9886a618e80c943a62146c01c0baa56ae5beee144f20395304f40f3a7ce2d9c8",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:7826a8458ef205d0321e11b8e307b990d9e3feaa37e1cf1f630f3c4ef81b2cdb"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-compaction-continuation",
+      "new_digest": "sha256:6bb3ba0a927cdecb2bfee04c5790d23a1507198d690a4b4f50728fb01586124f",
+      "new_id": "rec_e551455f-58e7-5e01-9927-61a8c0970486",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:eef76b8a65ebb50fa8b215e1c029685f6c0e2b106a23164a35e6d63cc2cb8b21",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:e3ad4a1e121e7874f1897827551f6bb3020be72499346aea344c37aff6ef1b87"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-compression-reopen",
-      "new_digest": "sha256:a34d8adc08291a703b5db83f3e039730d3ddbe4831cfb2db3fd60c3f5fd57c6c",
+      "new_digest": "sha256:78b23bf0323fcbcdf65c530c6b172ae8196579dc976b9280eb68a6bf00f3e426",
       "new_id": "rec_61943957-aa81-5245-9010-9bb0d9cf6a5f",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:b253a8b277ba9dfc9b966e07e914fcd066179f8e324a9654551a0a7eec9f20ee",
+      "source_bytes_digest": "sha256:05ea02d16b3af56557b3567024f987f4d2dc887bf0902d13fe8af0c90f5cbb5a",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:b3cc8ed27be1b170f3f9157a454222626869b1687a0ddc77ce25dcfcdd60a02e"
+      "source_record_digest": "sha256:56023942b15db633fa3f0011f412639cb864b1db420151f537901a2878309994"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-context-anxiety",
-      "new_digest": "sha256:95c73455fe43bc62e1780bbe2915cdfc13b7ff41a8e5fc2a29446dd0224c47b2",
+      "new_digest": "sha256:4c77db1d4c248b79c713c78a0ef285d50537dddf1a9d30c8296040fc82e7f362",
       "new_id": "rec_1c316c22-388a-580f-9c0c-92865bb5a8a6",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:625f7ac1fd36a774f8ca4346db0528c838aac30161f40c5914a7d1d4859e1cbe",
+      "source_bytes_digest": "sha256:b9848f0e891963f9a2ded79182cffc1d7e1e8ab32b17a3269d169b7992d6b087",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:ed1fc7e63b7217fd0deb7625fad25651fe229143eabf09b3bcb0fa2aea89d3b0"
+      "source_record_digest": "sha256:0ab0a551955023909a16b5392050d2a8542218636eb3aa7dc07f3eda67815080"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-low-demand-benchmark",
-      "new_digest": "sha256:ce8b4ba0c840633c823c75cff3098a9716a28b93eecbf069cd08a589999a3dce",
+      "new_digest": "sha256:42af3dbe3abeeae60145e42d3f981c4d88304a05c4bda740fab28fcb536f0880",
       "new_id": "rec_2d9b6ce6-fe08-55a8-b9ad-1f037c834656",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:25792162980ca7dabb0c57b397e5a9528f99c3d3afbb8160d2e8de47717498fd",
+      "source_bytes_digest": "sha256:63d449076b4f2ed3d0d01e85c24df67c60ea557361f31eac15ea0046b478ba1e",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:3e84ee550d27be00e9df201bab6b523f8eb8fc4393c554e24ab7b7e4691162fe"
+      "source_record_digest": "sha256:ee831ca81454cc06ebcdc9bd358770c6aee713d33f616eeb30999cc20ae269d7"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-reference-interface",
-      "new_digest": "sha256:7ddf229b3c27b09c30413b878aa6816c1bbff976fc4c0d77d9439eb2a529c500",
+      "new_digest": "sha256:cc00730b75b4cf54f6231470bb8f856d36de5e59019c8b57f86d9566d8703f01",
       "new_id": "rec_459a6b77-ebf1-523e-8929-d9be9cad58cd",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:0ab420b42472cdb93166d5bacad21899df1921ef65adb190849a64fccc3386cf",
+      "source_bytes_digest": "sha256:b9d4957de2efd6a5dbd7749ae04853bb6f5d7e167a1137ee5981d4f268df97b2",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:ad3a5a906f0d41beb7610e680825a0eb77c588f6683c43342c62d4deff91ac6c"
+      "source_record_digest": "sha256:8b2af7be02aa662658b25fbef936c337afad9fb498b9905257b29f1d0ba833f2"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-rollout-penalty",
-      "new_digest": "sha256:a10c816b062ee2fd0e745cf7bb9518d7c5656f562800029212a75e83cd1178ab",
+      "new_digest": "sha256:d5c11367266501ec076da009e698d394db46f75f28dc8535eacff10f7d7a25a1",
       "new_id": "rec_b2183832-7558-58a7-a462-d23dac342740",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:083a8a13a579418faf70c69b4c7e5373daf1b25d0452b401f5d906ad9e67a77b",
+      "source_bytes_digest": "sha256:6e34179fbfe0bbdd351d99310a93d93d7708e49da22f83a97c270b443eeef07d",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:df6a1d8305b593414453b3f4b0b1bcca1842ba94c746cbebcd40c18886e09f99"
+      "source_record_digest": "sha256:0951f7360f177e543aa5154dca1631e949b6253809bd86a2e58f636dd63ca84d"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-study-setup",
-      "new_digest": "sha256:44f276f03ec7f218b41dd69903666a8c6ec7ac216ee80c476f25885a089df1fe",
+      "new_digest": "sha256:49878f781e01d0b84d9a7803238a6f6f57564c7335985d81cecf68f47a7ac80a",
       "new_id": "rec_f986ed9c-ea84-5718-bcb2-081a277f4a03",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:b179387308561a8d40f3daf221ed9203e9a3c15f06069b40f5edc2372142c020",
+      "source_bytes_digest": "sha256:ee2db33382f7541e2571bbef9dec5d068326f6d37392a419204829731e65a228",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:ca5a82478f190972a01e7a3eed725ae6b1c6e725515c2180a5af23a058b0ff19"
+      "source_record_digest": "sha256:9537e410d0ab67ddc63689608497df7d0ac23eb9ce11294ea350f4769fb0cf21"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-suffix-kv-reuse",
-      "new_digest": "sha256:f64fd92d19d2b7f0b5d16cb7020f5f77fab17961ae2de4684b2dd7d1ccfa68b3",
+      "new_digest": "sha256:a4007f6a578488a9d9712a8aa8899543fb26d7b938e54f422ba71ae86ae098a4",
       "new_id": "rec_9a68fdfc-e09d-5304-b297-a547ce5a49c2",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:2f42efc02d664ed977dd9756b1dfa7adc0cf6f0136c801d093231d85cbfd8041",
+      "source_bytes_digest": "sha256:5af1cf04c15c9da92a9ae50b6b364f3e802770dfe7e3da27dcd72b2892f27cdd",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:a34f5fba4dfad542358031d2af7272714da991e83ca1fd5847806cdd86ecd6ab"
+      "source_record_digest": "sha256:309172242ea7bac3065a0decd2c24e8910c377ade1fc8429fd25b6c0bcc604c9"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-tight-budget-gain",
-      "new_digest": "sha256:20d1aad741210b8a9683c3cf72a65118f099fc976904976078441188d4afccfb",
+      "new_digest": "sha256:be539b6a39af8a851913e00d0d28f5046155ee24dde7aaa5ef93c5ffb61509e6",
       "new_id": "rec_b059f778-3064-516b-9e3e-7611f983ba69",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:f01712f7e623c347231a88c545bdbecf56bea88bc58400c45836609213d4c414",
+      "source_bytes_digest": "sha256:9133d9909a4db9546bd4b507053883d3061bf29c8c8c972322695c1be1bc364d",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:32c7cc3a5ac77d50269c6642399a731be1364a8914a30a7dbbc3ccdffd8d7286"
+      "source_record_digest": "sha256:4ee64131a6e014c9970ad63ee3561fe9bcd5954a10fa371a5fd76e5453184b69"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-token-savings",
-      "new_digest": "sha256:62f9e6970445308fb65291e7fe5da390618d2bd53285a22e44c5a48c1b396485",
+      "new_digest": "sha256:98bb3497a1067753b5ebfb0b99ff15cac3ab9ff716175bd37a08166f074d05e9",
       "new_id": "rec_680980f4-5544-5685-b76b-198a7a65346b",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:fc1ff94784b0b19f538ad5793ef2f9d0433fa0435e43cad6afe9edb5c2965d47",
+      "source_bytes_digest": "sha256:90b5d6eb70b6e65c39f866b03d52441626b165c691b7485cd0889bc9a6088c7e",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:8af28c334a12dd3e21f907c5dcdbbfed2577701f56ebb47af912ca1a7874f0b9"
+      "source_record_digest": "sha256:35bf06b19f99e52571584a7070c5057de1b9686aff4fa4b9182747c45df66849"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-uptake-variance",
-      "new_digest": "sha256:108ca98346fbf0f0c3c5c3e098edda7c8be6ee65c8a39a92f33b8d0e8e0e8dce",
+      "new_digest": "sha256:7c36c20a8a74bb9b76cac93766967f7d7efb8a1a5b7c2f1e49dc938ce8b8cbe4",
       "new_id": "rec_28da453c-e468-5a27-a422-0ba60449b004",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:a88d56e66711f824d3df677897697e569e73696f0d5bd6c4711f8445aa9d356f",
+      "source_bytes_digest": "sha256:9a218f3979f1e50986f9feedc73a1a7b02097301202b4b1e1e960329d06f5a3f",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:4e69de01e9305529a5adb27878ccdddd1d724478b7c759f80d5ff1ce4327897a"
+      "source_record_digest": "sha256:7eb286e946373ee10ef2b0164f6c92bf31a03d4d60a61bc84ea5fe5a0020a06c"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-compaction-control-warning-response",
-      "new_digest": "sha256:1b35bf5c01eb1d55070182491e02aba0f165070915122c4fae243002247f1046",
+      "new_digest": "sha256:c99767f939950bc990e09244f41a22bd710cb9590c40b98baf8acee8f76296bd",
       "new_id": "rec_e71e803d-1d5a-5dea-bc9a-1a47b8615156",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:fbd31fc72845af41aadc873f89c12c28b46039b5593ac0642559f928c6125435",
+      "source_bytes_digest": "sha256:55dc713a2f49b08633313071224b5c012c46f3fe33ba9db3f3b5c2341372e871",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:e1f506c90f8eb5454c3e1df61b3bd599bc0c306066a9bf0ba2555930f208c064"
+      "source_record_digest": "sha256:ee1490963e371790d397bad2b34fbeb11588ea3141b027e2a4bbdfc7e753eb9a"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-compaction-state",
+      "new_digest": "sha256:f85c8fabfa9340c985823a8abd1167e8df08c3f592769fadce0f7f2c5e10aa9d",
+      "new_id": "rec_ec74d9c9-13c8-53ee-bb53-a4b51b89b806",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:cb0e1115c1f832f8b66f2fc665089fd805d6965b586c6fee688becb458cdfc9d",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:5c1cfbc9695ec2b622ca78900b05d203ff2d6cad732b1c731c3a2836351ec71a"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-context-compression-factory-benchmark",
-      "new_digest": "sha256:b1526ab5028b8cae15dc847c5dec11012ba3905eddd6255be5c089397d8a4e42",
+      "new_digest": "sha256:9254c587a5ca79b971709a153e11a23ed5bef4d2ddc77c540f640a2185b5731c",
       "new_id": "rec_56cc2cf0-3beb-5cdd-b966-c736e2f4fcb8",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:ff4d0354a5f95119d3bfb5a4c48f934273a3eb79c3724043498290092e9d14f7",
+      "source_bytes_digest": "sha256:8975bea9df005524b095800cd5c5fa701ffc44a728fbdc08919768d9eb6c9a49",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:e0204364c0078631a8484c1cb9eeb53bf8197a3278d292a6f7e88df2f04f768f"
+      "source_record_digest": "sha256:1fa02e00cf2ddde5616f1ce9485a2a9d4f4472541e8b55770c2b742d085d2e42"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-context-degradation-distractor-shuffled",
-      "new_digest": "sha256:0cb21b9f587333b3a3d421b7c31d584d4e28e698712ae73020c3a6eafb408684",
+      "new_digest": "sha256:088ccb56f3e7eda2fa13293f2f7c741531e9e5cfbb1b4824fc7278bc11fff15a",
       "new_id": "rec_ef53f09b-71de-5c55-a03b-7ccc0aaa347d",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:9a8cfddbfa5a4e0649138e6f628dbdf62fb5db17ad7c7eb85b1c4ddae609ffb1",
+      "source_bytes_digest": "sha256:718754acacd0b57c7ad332872a1bf3dced68989bb884fd68d16e770ec7834a9d",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:795dd44cdadb32b80e517a6796f24080a963eb5c8085ebd4a81408bbc3c1e3c1"
+      "source_record_digest": "sha256:e58f36ac167debf00c8a636bcf3f819e309e999991c7cc1b7230937f3bb8379f"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-context-degradation-lost-middle-ruler",
-      "new_digest": "sha256:d225ac34262153f888d9f331bb50dc74bd0fd325a1417abad100ea38417a742f",
+      "new_digest": "sha256:aadbb3155cd173cdf7cce70f3b52f4a276d8da1586e4658b7485c77b15da261f",
       "new_id": "rec_7bd8a229-e97a-587f-8359-f1f5b3f15305",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:afbbbd1299c2533d9d69821a90194ed98257e6535dde60dc2db26dd47c8ff77e",
+      "source_bytes_digest": "sha256:bf400abf9cb48a42259afd17a170fee47a1b83df89abb7d2b3a8c1dfe84e4edb",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:1f1f67b6dfb6f87ed57e4e0cdca70fd00ad64dc4f89dc5680cc76835f6ab9b50"
+      "source_record_digest": "sha256:6f0574f1ac7e581e32d83e4256b1c758669aa4110cdb94c3c764ad9b4f2ddeac"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-context-optimization-tool-output-dominance",
-      "new_digest": "sha256:d1a8d1ee2dfdb195e1ffdd150636f99b833225713201daef0860eec874263834",
+      "new_digest": "sha256:eb5f4fe0a74c6f9444130170328c7b08560cb9160ecf05ccb5333423b41bceac",
       "new_id": "rec_bcb45489-e825-530d-92c0-37f75d9f7a14",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:47e85c98ba8db310f49b028a83c92e35590dbd21ffe46122b85129055d4a58e1",
+      "source_bytes_digest": "sha256:9b83e0675c78c7d59e0639efde0f82e7c9fe8336f4d2803314930bb3f81f13c7",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:61d9fcb1fbb7939d701a924911c3e595547a610f98229e7ba5a1d0dd4226a88d"
+      "source_record_digest": "sha256:955432a5d4f31e70ad7427782664b4b003d8479c9318b576b4dee67716050578"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-coordination-propagation",
+      "new_digest": "sha256:8977f66d6c58c5921e5fba5c9ed841c7d1295b4814ff7bb903c0a81d46a0b707",
+      "new_id": "rec_a78878e6-4308-5ab5-9b9c-946420e7dd3a",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:fdc0009e20bf43083ce77a6ee90e9bb5e28f7e280c1174fd23250a531de8892c",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:6032736f7098e54b696cb8ac18c7eb6d8d29deed6cac144931e834bb61c215f1"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-eval-rc3-controller",
+      "new_digest": "sha256:e47c7d95f18738ef52af59abba77476dff993f69b6bbd4f826dc8210037f58fe",
+      "new_id": "rec_b54adb69-6d15-5d29-a9ef-43c6a8814c0e",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:0bccfffda0055b6e56520c7656063343f80445233516db0f333db8f262687e36",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:e0632b9d1eebc585ee8bd713bcaf9b5547eb798cb55865f0d5aa24f2f31534cb"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-eval-rc3-dispatch",
+      "new_digest": "sha256:8b8c8fc48deddf20869d0fe70b855bef8e5d99db8c64a0d86e88e5d26e096d50",
+      "new_id": "rec_1e133419-bc32-5c5f-b1df-c233889fe307",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:88930fbb8ef67ae14d7956f60e3c3ea9af33835e22b20041542c0457022873e3",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:98628cd3fa47a2f4b78558c537395bcd38928d1400add713df4aa72b65e4f97e"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-eval-rc3-routing",
+      "new_digest": "sha256:4cf1d3ee91e274ccb9d82f3903dec04cf1a5e5728b60e3a1f79ed2363ee1a661",
+      "new_id": "rec_47b70a15-a4a5-51b6-93c6-1c6cc395cea7",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:42deeab7f03c52e9cd55c7a2d9967ee8fdfd9f8d7f881d2e59185e8c4735b59c",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:80983c875b9a47065b2a090c481da7719dadd31f002287497d1e3a31964a7ebb"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-eval-rc4-recovery",
+      "new_digest": "sha256:82fcfd6a0fac2994f097f070b4e846f66cfef604c049fa8732f5c8d1a58fcece",
+      "new_id": "rec_bc1d25a5-33c5-5ec1-ae10-9bf8a958cb5d",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:5a0313dd7f039585a258606edbb4d1d7aff80a7165a9ffb87630ae8b02430db3",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:977ede8edf030cf6b28b6da50e9f4059c36fcd72a7a31f26262b07c32adff603"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-eval-retention-pilot",
+      "new_digest": "sha256:68e88867074690e4f7c85c7b832260e9d80a3419a20bdd81044c83a5877d10b7",
+      "new_id": "rec_94428fea-faea-59bc-aec8-da545d11d95c",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:6a5bec179bb545b616cfae44463be7e3951082975fdd1097fecf6ac2c18685f1",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:4ea9723dee51b759d3b78364f2533b97b23169a4a60b27c094d5ac78b5a3eb82"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-evaluation-browsecomp-variance",
-      "new_digest": "sha256:389b81f7b4799b7912ec430e976889a59229a8ae1f246e66954f579017d49f52",
+      "new_digest": "sha256:abb442a30c760054a00245ada4f1ec91d995acbf062cf9eafa6c2b6870a138da",
       "new_id": "rec_c7b61002-ecd2-5fa9-9b43-68c50ad3d953",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:a5f846d84583a187f54362b1e6ea7194197ced9796ffa85ee6dc2e3b493546f7",
+      "source_bytes_digest": "sha256:0bb68435e760d6fda6acd8d1d642130825e46e6bf59d99d2b600aaae6868ba1c",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:db5f5a19f3eabb3b1f11bc81c0fedb55d004c792e726ca902a6a9b0eb196a2e8"
+      "source_record_digest": "sha256:7fc08e6b3fde6a8c324179c9932fda74ca34359e82f5a0b7c70f967603e3113f"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-evidence-frequency-bias",
+      "new_digest": "sha256:4e6784612e38caccc0c9530a8dd5d60596349ec431432eaa96499c430cbc9447",
+      "new_id": "rec_b2c5aa3e-8041-5e21-a6d9-c0a9a4a81bd4",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:dcf4a56f27cdbb10a1b0166d841134fa6e834c8a020fc7d673c26324652b78a2",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:88f1d9cfb792c6ac5b7f759e90aca2a2c29bde5197fa2b6dd4379d8fb57a40cf"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-harness-locked-evaluator",
-      "new_digest": "sha256:05c4174719c8d4d625927fc91c4ae18abf0963ad3de41a927b1a86c747eeb4ca",
+      "new_digest": "sha256:3998d0c8d9771c40fe37b90c5c68bb28d6cab45c57c689a2100885da74bb2476",
       "new_id": "rec_85ecaf5c-4ff2-523f-9df7-e03877cd6771",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:83f3c65582418812a45d1c105d8c3be9e5f07a9ef3d5c0f53163bc848ea6ffcb",
+      "source_bytes_digest": "sha256:077b52ef572649d3cf5f07b139065d3d75675cea3ab2ae17839afd67942d9415",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:e9b98fba8ec5445a62696ac4aab2b19f7482f8858901aeff2c6caa93c740e28d"
+      "source_record_digest": "sha256:a225cfa5bb80e71a009bdcb5d87d52a952befb193db248b76d74ea9631eb735f"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-history-baseline",
+      "new_digest": "sha256:bdd40d36e9be386f5fccf63606893b8b2e56746d8c02272105e7d376881d98b2",
+      "new_id": "rec_10aadc94-d9a5-5936-96df-b882c8f03f42",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:7c26c31a520bac66fe150b8cc1a4720f2b9dbf4935bb3004fdc7449a3f0e53c5",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:269edea685125d68672e24275c82ebc3b3d257aa59020b38b22fb9f821a46958"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-instruction-surface-storage-observation",
-      "new_digest": "sha256:7d0544e8314cdb2dce9fffc83e82265978232e8d56f70d44854f80d8c709ede8",
+      "new_digest": "sha256:e88660c567590ac74957e0cb97dbb6efe4bab4e953f63d56d1cfad6e375f071a",
       "new_id": "rec_8cb9f63f-c86d-5b37-8d2e-8eb5948d1053",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:f2359fd7cdeee9e2fe6dec12ed64c30494bc47990c26cfb31be8ef1514166a1f",
+      "source_bytes_digest": "sha256:19ee38c233c887f9b3a185ebd4dbcdca6c92bf8e0f25ac8ac5507ebbc7ffcc79",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:1e4e65c291429a78790cfed50be91a4034677b99add61d58e40534b3ae213518"
+      "source_record_digest": "sha256:53c18c4b97d31030214bbee5f882403f896f80ff5bd589caafa1c1c4fce0dd07"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-instruction-surface-warning-scope",
-      "new_digest": "sha256:bd4098eb07ef073d7f944a3c41c8e53a1a9a409f7f0a39211e2a594312b26eff",
+      "new_digest": "sha256:ef0a7235d9294dd5e0010a1df4b98b2ec1167c43ca70ad27949008acf14fe55b",
       "new_id": "rec_6c06a456-19e1-58b2-a3a9-c1c36bbf7572",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:9be4fe5973c24670cef9086f6d078b965b11a80335834eec135cdb4764554679",
+      "source_bytes_digest": "sha256:ebe0e33fd5112eee5cc3c06310b5ffed62cd3efa2b22f2b60c023a96a6da4fbe",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:edea63ab19df55ab4a9b430962f038ac24d8078181d7970707951685021ac801"
+      "source_record_digest": "sha256:14fad13dda321c4615d40a26acb526981262ad3cca9ce70082054f0a5b6b8016"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-interruption-benchmark",
+      "new_digest": "sha256:bafe7e2fe6aa106bb8c9f817f43f2ccbdd4a44bc5ed65391dd066e0cda214f49",
+      "new_id": "rec_14278fe6-ed62-58b1-a303-eb75dd971f6e",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:c8629e56f00f1ad43cbb04d8be2f091d90a7b9d233929dff466c9fcf70febd39",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:bc5231591b7b2bc48869959e78784ff07de7992537f391d3c77b6b693a48d78c"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-latent-briefing-public-results",
-      "new_digest": "sha256:7052576e0ee1bd40a012c8499aa2baa17eeb0eade4c0e9f9009578bb2d45b76d",
+      "new_digest": "sha256:651337d2c7a3162fcf1fbc8b1383bfd420f7bf9a8ee6b219def219022ba43c16",
       "new_id": "rec_887cf943-f868-58cf-8b72-092cddf408f8",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:82b0e4ba0aa761b06a60251e6f6f341751274d7a279bbbc2a85d3b5b41e1a4d0",
+      "source_bytes_digest": "sha256:4c613fae5d2363f4a4a3d9290d144b309a785ee0b905e0f31c75c93b7cbb906c",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:adf99a5367f3747ed99083ba5899b27d7f6c5b1589109f78adf3e532c1b021f4"
+      "source_record_digest": "sha256:772dfe2d7e6a5021d8700f1b31c80432e91f5354b30e1cefb887fe9520f11e2f"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-cdc-run",
-      "new_digest": "sha256:187f2b28c61f7c8a5f0d1c34af67c455dbf479503ff74ea2b6a99025e95ab970",
+      "new_digest": "sha256:0497d2db842b5364d004e5dd117ff7ecc3569693742c10f4cab3d498e185555c",
       "new_id": "rec_67a17f5f-b27a-5946-808b-fec52ab13ae8",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:ce9bf2db7b19f7909d2ab5df7539887c3f4ebd5c14837dac770ee3171f3afed1",
+      "source_bytes_digest": "sha256:3bab0a083b3e2137da199bd40b4f4fe54e47fc342e95d800766d26c758df0829",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:8746db6ae501c170a2bdb548d49b9cceee05af50696c8b6599a3f7fa1bfb39df"
+      "source_record_digest": "sha256:37268272f6562ec6bd1c90b3d3a98d59d36d29e0b6dd87151360b761ba6757c1"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-contract-information-shift",
-      "new_digest": "sha256:0e33ab58551d943197819ceac47f8ac22fe4940460d0a2934493b8a0241655c5",
+      "new_digest": "sha256:2505e2febc497b558ba3de3e4f96b835f80a44f4255f60d78ce5c9f3f051fc29",
       "new_id": "rec_0f7819d4-36ef-5abd-bbbb-ed990d13def5",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:c107bda89176ed9839b323af9bd0bbbbe0aa323113ca3cf0ee6c0d8faa5d0607",
+      "source_bytes_digest": "sha256:85802477062cd306f2b2e247131a61fe22cc5a94b6b8185a8366a33320892609",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:e3db8819652cd81f790310d475473c2cc0e22f3465b0b333d379bff2647affa5"
+      "source_record_digest": "sha256:0c7e46e2d3c7702316f06121b18d0007d1e1367f82ff95516475c4d1225496ad"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-diversity-collapse",
-      "new_digest": "sha256:617d3d137a2a1ef432105885792104d526a65b54bcbc7e9bf3fc44ac75fbeaf5",
+      "new_digest": "sha256:2cb1613e8b6c18acfe31ad8cd70ed4549fd913bfa2e4d8dafdfde38e8ffba9cd",
       "new_id": "rec_d2955a00-55a0-58cf-ba13-369a12035df7",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:c1261b2ddeefa399350e843863a86118d28e69658c53f9c9cc727357a78ceb54",
+      "source_bytes_digest": "sha256:5a0e1e6911ac1a49b57307d614e4f388fe5e8a8785590e4c211072f3e863adaf",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:473133f006e4c231e8f4de39f7677de4bc9a63e5325fe85c24f85204f47f0929"
+      "source_record_digest": "sha256:cc8971c6e0ac12ea1ba2ea57fc2fd2c07ee3122179a0638d64a07a448f42c1fd"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-evidence-audit",
-      "new_digest": "sha256:fc75e68ada2cbd84d0bb08b7bbb3e44f84d001ce42def4032bc9538966f71ecb",
+      "new_digest": "sha256:c0c4889d82591d6276c3051cbb1ef547b1543e5d0d9af53bd6a64fe2282f66d9",
       "new_id": "rec_647655d7-994f-5c20-ab0f-0bc61ef12f2b",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:2eda7d287f9e2b32ba0a561db11df0b5d283135277a65772a417ab8bcb7d54ed",
+      "source_bytes_digest": "sha256:d3610540f2ca03edcb0b8c1ab8e617db5e8a071b1855f1ac57b0fc1f6ec0f863",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:eee0f18b3eb09224e4eab6790ea41344d0a5a2233389e02dd50465fd05fb108c"
+      "source_record_digest": "sha256:ef8d6c104d0e8f2b1de0505966ac6c69c09accdc72ff10497b95287997e9d9e4"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-give-up-drift",
-      "new_digest": "sha256:fe7f3f97c47a3ab5e3d26590ebadc86d0ced7fe18d9951c558eeaf94ac5c7287",
+      "new_digest": "sha256:8c308a375986f16ff4932974b125a53da766244082ec29861095c02883451f86",
       "new_id": "rec_15cd00d6-2821-54da-8f74-590778260729",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:b305c6d1d51c93ee1dddb9c3bc48aa6f29996a4f533cfbc2e1c93df0e39a5e0f",
+      "source_bytes_digest": "sha256:20785e0d688fe0f530a9a1137a87dc439c2a4ad8ef97d58a8d2e0a45ab500676",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:3ff67003db9f13dd7be5bfd902e8347d67ee462662289aa4b38f3bd6c5e83c5d"
+      "source_record_digest": "sha256:fa38a928b72c3cc0eb2f9747bf52cd8c5d66c4cf2c9e75051af1231bb1e745f8"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-lean-prompt",
-      "new_digest": "sha256:b1030c0c9ab6666546711ec8e13fef0644ddc14f08d40567ba05b52d1cee7eda",
+      "new_digest": "sha256:db172bb17c9fc3b48447e5f587d615b00fdd9dda374d7e5e37aa9797c42682be",
       "new_id": "rec_6006e829-268d-5221-94e9-d44910e759ee",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:a0e100c073296d018bc6784e3e75d1a3231e96869ba382cb4d4696f647795c73",
+      "source_bytes_digest": "sha256:16a7e93ce64d13f0d08f968f6e3a5af1802ee5ad9ec9cc7796cedc84ddb9457c",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:a6f5b8b849a7fc41a4aa58e16d5f6de43e97bae686837a2409f7d7460a0cf53d"
+      "source_record_digest": "sha256:8046929401444c3ca0719d19357914234c66d04c0db7393c73d0a336c05d0de8"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-persistence-hacking",
-      "new_digest": "sha256:ea2f18c27ebf374b2293a256be8d85d496716be16ae3047c87b15610e2b97cc6",
+      "new_digest": "sha256:9f3afe7460c904b41b7a12a42a870710ada03fe8ce68431f807c40434e11af6a",
       "new_id": "rec_07ea87ef-73c8-58de-a122-823a21d26727",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:105270648268d209346f9ba3cab3d89f308d95f3de1409b48e00a5a6cd1ddb8b",
+      "source_bytes_digest": "sha256:9c21d28cddc659f5fb69e6457b660313bc0672f9b2a17e206a6f0d6d7c7f742c",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:ff7403439b7dc7a99f9f47533e395e452293c8aae28d703c79e7e2508db25fd4"
+      "source_record_digest": "sha256:92359af40d10fc69c871ab11a2db779071e5d77d48a035bb2c2e9275660c51dc"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-reviser-bottleneck",
-      "new_digest": "sha256:fdd6127bc5ca86ffb4eb21f81acf75af9b6e49e1afcc35e0483cca2f994bc143",
+      "new_digest": "sha256:03e606b039261797bdbd025be4db64e0b523cb263745f37879826761cb706a64",
       "new_id": "rec_e99c7d6c-f0e2-51ba-8ca5-e2e7b085b15c",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:1ba4c27fda9e545be6ea5acc3461f3ff5db92f0535bcd60c6acec9c04efe2829",
+      "source_bytes_digest": "sha256:6e465b4c7c4cf587a1ec207b248b14b5867a94738925f45a73373c163dbdcc45",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:83e22b1692b62c0466f837aed1f0e9a4ad6bf31608d1fea079a7b625908cb881"
+      "source_record_digest": "sha256:83612760df89dc7aebc121960ac502aa89206519081fe8684253c3caee267789"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-run-variance",
-      "new_digest": "sha256:a6bef712b1d8941a3030f63e72553728d8df09a211e27c56323100a1aee07262",
+      "new_digest": "sha256:ba4a4981fe09b0e95e81e6b20b571e0c26cda9337769ac2fcf8986230254210f",
       "new_id": "rec_f97a46d2-565e-5441-9626-59a45b29b4eb",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:9dffc7e8a75fe6310177435e4fae4456d2a19ef923e2392987cd71d6a185fa40",
+      "source_bytes_digest": "sha256:6a6cc641a05ed70c5a35574054b15cb41852dd45cea230ee4b8afac4cdb34445",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:ef31d61e928ca97161f9bec5be4ea38ae96fd9441d685d599c8f3104dec9273c"
+      "source_record_digest": "sha256:279a0d2a69a405e4cf0580341d975cb2334edd314e4cba274ae134b42595c184"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-state-ledger",
-      "new_digest": "sha256:860e2ca94d292242f0d08f0ed9a5ac20959d8123d46909135eeb4e0128e5f14c",
+      "new_digest": "sha256:645af120bd35f29c2cd1d622b5dbce37dccdaa550e8c9e39b38c3fca963f085f",
       "new_id": "rec_0adcc32a-7517-5d5c-9c4a-021e775ba87b",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:1387a4b7f5c75838e40f29c7f9123c2938d79495df2ea0bde263de061e41155b",
+      "source_bytes_digest": "sha256:1d7acf9ce1564f1c6b5f515867d2da9f43e33ed701c236450149996e2b4d15fd",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:75794c8135ef3ef0305af54987ad20a72fd431491e7fbd26e7e72ba0fbc288d2"
+      "source_record_digest": "sha256:a75b5708b444a44759e7b7feac280e3a99462b26f5c474fce3626d5bc30fdf26"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-long-horizon-verification-gap",
-      "new_digest": "sha256:a17dac138edbd20205ce7f67eff7604166e5d338472b8d92ad0f0665ffe319f6",
+      "new_digest": "sha256:a5341460ada46e3b80dddd0cf7dd37170e3f520593d2c35e8f6bd78cf9908a57",
       "new_id": "rec_883fd1ef-b1cc-5581-becb-e9ca2401ed6d",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:8905b73069d0c9cc3f2407117a00f388e82a8ed0e841373567810f71bec1df40",
+      "source_bytes_digest": "sha256:3203b809efa7cc234e44820a37dc1f192b858afd5e5782133074634527218d32",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:366734cb19d894c7ff698acaf83a018bf66dbe21744be053f47a87486b42c1da"
+      "source_record_digest": "sha256:531c72c27353b83932347c383976a386742e96cf3500667462d8d027666cf1c1"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-memory-locomo-filesystem-baseline",
-      "new_digest": "sha256:5f29df237500e88dca06a2f02d0a4a2d3a313a8a3e998c92c0a8e2e858edb4f8",
+      "new_digest": "sha256:de40d7d50b63e0a69b871509ebdcd3445c858e0225eb84b2729323fbbdf405e7",
       "new_id": "rec_554e1649-850a-5ae4-bb3f-aed9e68c61d3",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:4b9b459dd24702399ee91c4f76a47426c0c9fd9c64f5dd1ba434719e4b6a7840",
+      "source_bytes_digest": "sha256:dc461e1bf24fc43cf642c10e4467b4aec1d7dd664d6e923c2c8a3c30fa8a5491",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:fe345d65674bc68549d6349f1add91ceff90ef6390095a9903b986c9be64e4ac"
+      "source_record_digest": "sha256:c2bacaf7fce5ec5d0c9c29098f0d0524f84335ebf2585a57fe4f6cb65372d4e8"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-multi-agent-token-multiplier",
-      "new_digest": "sha256:3d1f60b3dc2b705b4021afc6cb93d6bcf4f4b5d9882d68808c81b8a88d2e39da",
+      "new_digest": "sha256:73b6bed439cabe4e58b18139ef45ee24b4979fe40c9a056841f1687b1c922af2",
       "new_id": "rec_ea1bf0a2-8427-5c6b-8cb7-582a823378c9",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:3199a6a0200d1bc8b14f78c3e23a3db7aff11e44d96088c3d478eef25149afbe",
+      "source_bytes_digest": "sha256:ed87b5891867a726f92a36e0dce4b6460cd0bb890bf7e1d34af5f6d963e19f81",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:625952d73ed61c2d9d1785f3e5e22420da37e475bad1f762e145d42869ef634d"
+      "source_record_digest": "sha256:1bc16d6878c8e6518699e4bc48af594468e2bcfe211b051cab89bd97bd5db5b0"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-paired-regressions",
+      "new_digest": "sha256:a7178ce2a34c114239b67cfea3950bcf2a9caa4bc6cc0f4a21d7698e56adb0bd",
+      "new_id": "rec_a417583c-8bea-50d4-9938-396e5b4e1da3",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:2b2cdaf2706d8b1bc693a4df554f116a246540c663d1ca1272173bb6c6bf8dd5",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:3626e61716d10c0a0829bfed909be84fdd36f75a92333d55f1c433af82acf66e"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-project-development-vercel-d0-reduction",
-      "new_digest": "sha256:09f135c147a5bb8123b87bd26f16483468fa8885dc2a4a62d9c16de1e61ea975",
+      "new_digest": "sha256:3eff5fe3b3ae30fed8cf0d9c7003712c8bea138835302640f4195648f84e9a3e",
       "new_id": "rec_b0ac21e8-6aa0-5df8-972a-3b17e6cee7eb",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:9e377c6f9ddd66a68db550e6bc3f968a96bc8bb55a396b8cd930bd498c4dad04",
+      "source_bytes_digest": "sha256:d5d7e1eda16daeb9971038c35794c71ac4c142b16c1e3a5e0f723c21f576f76c",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:ecd3b693cd42174fb7275a367a834360e474cbe19c9961192bafa34d5ae4685c"
+      "source_record_digest": "sha256:35336a798a59e672a1e8cde67054b99cc53f2cc3d07ed38989b08b35e6bc75cc"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-retrieval-evidence-ladder",
+      "new_digest": "sha256:d816c28386ca6405b44b1e68ba7aedde613c6de837214de9ea3430c3cc0c2176",
+      "new_id": "rec_63d577da-d9b9-5918-adee-b4466dd15bf1",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:c2743beea547845238be1c4cab68980eba314e2c5811dd19909e97f4409582d1",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:85258098a4cee2edb3b2c9a914a5fcd6740d03618409dc21a7d11db353f1de11"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-retrieval-support-window",
+      "new_digest": "sha256:3f8c57fb102da3ebaf1d1d96d6f50ba31d6f00e82b39ea45993f5d8b07eb93fe",
+      "new_id": "rec_9c905707-c118-59cd-a1a6-d6e64331b327",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:29e8751dacfd344a2ccd45d7af6510e33e9bb7380e20f712d4bbba8e0f471613",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:090a7d9097d418208d2779771cd3a8354d3d625999d781f25bb609c3383f09c8"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-runtime-retry-identity",
+      "new_digest": "sha256:6098ce1c38010db0a95930eb3a9f34742e685c739720938989433b709cd43576",
+      "new_id": "rec_4170ab56-3e07-559b-956b-0e8ce3f650cf",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:b71eaf0d9345f33f3ca03f9877c4be07037ccfedf3beba9b1c9e468026293d23",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:42c094211321a375eeae08316311363bfdc874658665f630f026df8ac72d86cd"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-improvement-capability-threshold",
-      "new_digest": "sha256:54c7c3bca10d6198e6af837d493579438f38285b2f76f00c1695a69e5ed0bce2",
+      "new_digest": "sha256:9f0bdd372297d5e9edff6473b8955df7587e8c447c8a5d365efa5cdbc4eb1cf3",
       "new_id": "rec_0c3c1983-2a9a-5419-b88e-297295126c64",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:335902b1370c2cb391dd4366195d984dd17d90bde5ca9d838e829d8174d698e0",
+      "source_bytes_digest": "sha256:bed7e0e91f220c67924910f40498834403975f82335d35c89993bca1dc0ba33d",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:b335725c929ee946b07a11c62b22c6535c5c354a526ff58568ab7f765d2ccbff"
+      "source_record_digest": "sha256:528ca4348e0a474fcb4f4941894a77aaaf93fc77997834f9625ec3aa8b64fbc8"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-improvement-context-collapse",
-      "new_digest": "sha256:c6c1ad4ffe83f47249ab075d3b12af2bc6f4b40ab315318cb89d570a270eba0e",
+      "new_digest": "sha256:ab0925a6aba40fee773cc2d873093b389ac485c51274ef8274c3c9cb004f849a",
       "new_id": "rec_3929a81e-65db-5ea9-abb4-a6a887b730f0",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:f5e8fb59ce3c76e3ea0a08e119905481bec676edee854cb70454f646f0132296",
+      "source_bytes_digest": "sha256:6b05ffe3bd5d19373b9693c366a4f933c3a7a9aceaa85de53318f6ebe1d60611",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:10ad2093a6d465f1f4f292e6bfafcbd452a9a1629b58e41f21d0dd82d2312ddb"
+      "source_record_digest": "sha256:c94bef696e97c01bb89305222bc6c0c477d14340bd769c4fa224bb77e2dd369b"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-improvement-raw-trace-ablation",
-      "new_digest": "sha256:c2b7391e350a9018b4e6271182665d60f312333b951cd7a43732280d33d1c7c8",
+      "new_digest": "sha256:6ec6c45c03bce31f2998dfadc24074a99ad26877359d11c039d4d8f33fcef518",
       "new_id": "rec_66fe3aa8-1ec8-5fc3-afdc-b6ff64c9b375",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:63520b6484326e0e6d0a193551910bffaea8d5e3706b8eae6b04b2c2480ffcd5",
+      "source_bytes_digest": "sha256:70bd9dfabdab6fa09c7e95d250b095c21e805c665e9286323fc61843e0a51667",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:11e0163c80694cc00df441b421f0693199f1680b520e6650c99acb32a19a4617"
+      "source_record_digest": "sha256:59369334e896606545a900bfb796047a07835c5b8e654a66098457b67818966e"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-improvement-scorer-visibility",
-      "new_digest": "sha256:de0da6ea8b77441d8e64aef3a41c99171a6713927472e1bb1b65695110a1e7ec",
+      "new_digest": "sha256:0ef9c9d92aaa024b1ab58ec0dd47a780ae632e3be1b1986cd7234e9df14568b1",
       "new_id": "rec_a8ce7ce7-f856-5c43-851f-e1f644c790b9",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:8ed84adb4a6eb9e4f9e0b01ac1923621af348a7d37fc5664050fdcf073865be0",
+      "source_bytes_digest": "sha256:bc6e4e5a2c3a578a35ab65f2c54ed83916841095c52b9193735662382e869aef",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:5ee59354df4f345ed7216f40952db1853fb4919e348d07260ea9b46bafb4fdb7"
+      "source_record_digest": "sha256:b09853315dfb1988051c06069cf3e40b1c113169bc4adfce2a16dc85fa810eae"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-improvement-two-split-acceptance",
-      "new_digest": "sha256:0c333b0537604aa3c97f1db54a3125b4c813aa2ee3f11353e9f91f0fde5fabbe",
+      "new_digest": "sha256:5c262611cdfd8dc6a7a4f0065c7d548acc4a7683a4ac795d9a2ae6bbbc202840",
       "new_id": "rec_1b98b72f-03fd-5461-8c91-c2cd611d250a",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:28264c737f6ac2987159d17b557f92ff62a1285395afc1a7fde0ad24a5827670",
+      "source_bytes_digest": "sha256:fa4cf8026125d0159c58e3ac85a0c607f961784bafe399739a48555e17446856",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:a293e3e21a3abcf0dd353400db8f0340e96d43ffade44297cfa78f3f2bfa44a8"
+      "source_record_digest": "sha256:93ab7c0fd939ce5b8c3179272f677c4cb54f27e072d115159ce3ae2bca3ae0f8"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-improvement-visible-evaluator-hacking",
-      "new_digest": "sha256:8928568aa4c4faf3f712c830a5b463c8b0f6d1fa2eda32640ae94163690a783d",
+      "new_digest": "sha256:2a9b787bd1981f216e90f3078acaaf2af9ae21cc502f8f28113d20025a65703d",
       "new_id": "rec_b5b1f573-232f-52ea-83a7-21e0e18473b1",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:c2c0d8dc6c372405ed13e9eb11d05a92989f4fe5c91cda758de68005210e500c",
+      "source_bytes_digest": "sha256:570f1c02faf485031be2b6856846c40afebadf586554c0b8fb0bbfbdec540a67",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:8167bbb73561416a0b1768273e2c673e5d76857960bccd867ada6e8727fb4764"
+      "source_record_digest": "sha256:dffe45b5fbf508cf3f8308af694b80bd704c4d3c466db1abcea0bf0b5f31e1b8"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-capability-gap",
-      "new_digest": "sha256:76c6c2943dc94c2c0581bec85ebe698d275e5d055eff7876f5c37744dbfd5710",
+      "new_digest": "sha256:0887f99fb55b281341d3056cb5020d898e577fd2fcd558ebb57d33bd1ab06121",
       "new_id": "rec_8c27c83e-11ff-51e5-9388-9cade639ec00",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:27cb7e5ab16c61ab4aa656b4bc093ecf4f6c388e1e8501f47b74015ad2742499",
+      "source_bytes_digest": "sha256:ecfaf11f9e04a0b3a083d02b9df8e5468cae7462eb5ddd23e7362188cdac96fd",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:9dd41be7cae274efe65725541d22d28c2755cb72822d42311511e14c76041a66"
+      "source_record_digest": "sha256:105a550e91336b9387270cf00c503d7faff8629fc700de207f04b5e8cfd136bb"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-contextbench-pilot",
-      "new_digest": "sha256:746261e5d2db2a94e1467448db67a263c846076972399ed2551d08800d688cb8",
+      "new_digest": "sha256:de894061a22a8134a889513406c3e9c62e4a0f7dd0b556ba285ba1d575042823",
       "new_id": "rec_17974a50-dc66-5848-8fdf-4ff8dc7cf648",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:a3e2072bb0f00abf6b20ff318613306a4f25c64c85d7259e2dcd70c8091e68fa",
+      "source_bytes_digest": "sha256:57c9bac7a2761d3d7f860c7ff211f7566811cb2e4a65a1038642a888bd2842d1",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:672d429ec05ca96655addce68b445b3e9e813c2a4214a559b54a9c2d66ae153b"
+      "source_record_digest": "sha256:c14970b27ec822267b26561d6ca186527394c56a8cb6d1f7dea105f18d38da33"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-edit-cost",
-      "new_digest": "sha256:0a13dc618791ed19c512f852ae5dafe76546f51994b4332bf9f6b129f3aa08b8",
+      "new_digest": "sha256:7d5489a32dcbbd6ef8e30ac9e827c34cab624086406593e0cdb0db65e82b38c1",
       "new_id": "rec_360e9dd5-46e5-5a48-8602-e186b2e202fc",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:c97f2600d30bfa809fd24ad247738c708da88a747db3c70e438ce0322f873c02",
+      "source_bytes_digest": "sha256:34ebfdab0e6baa3666ed756efe15368a0253378a6115ef64886cd5a7db54c0b5",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:5f89ddaf9f590429a4b7a91a672377e3e7e7bcba4eda99ed27e72318291b2244"
+      "source_record_digest": "sha256:22adfa053c6f6c67209db2d103ab5b8c79257bc2482e70afafce9b02bc4e7cbe"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-emergent-behaviors",
-      "new_digest": "sha256:1156764b9f1238d6377a9edb9e12db0c9b6ae3eb80a9525e023d71a0fdafd4e6",
+      "new_digest": "sha256:2944cc996350aa326be720931ef6b4a3d1aee3ff0e5719c864aa29126502cf86",
       "new_id": "rec_35d3cbf6-ee3e-5d31-994a-37e9bc44431e",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:24d8c2372147570b3cf87201994deb8b0f6fec4871b8e8aed3f2f51345d6ada2",
+      "source_bytes_digest": "sha256:082806b9ba7d892621475a2dc3e1748eed4a8259937e0919bd2d8eeb64c56448",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:6b8b161f3374597dafadb31b6199c83c13fdfd80b6889fb11b68d7bc9790643f"
+      "source_record_digest": "sha256:4f8d2ead3162fff0d4aa8a564384fc6dc243549522154fecefa2dac5a7b8cc8b"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-harness-defaults",
-      "new_digest": "sha256:2407f9013e52cada5fb850cb917fedced1fda927f9a0949ee7b01601276e671d",
+      "new_digest": "sha256:9270472ee866cfed408af4b36e24b3703f177334618982b0c8ca70c27d249ffa",
       "new_id": "rec_8633a8f6-1d91-55f7-adbf-0d249f4a7297",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:2a4e6fee6307a5d51d224c0ece8522f2edcf4c9c62d25f434f033f95dda355af",
+      "source_bytes_digest": "sha256:72aaad2d291fae0436c5d67b4c24bb18b41e70edb2bffcfe78102319ea23637e",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:247dcdb24b6fe67694e83e39d99feab6226bd57570c798b91f8356d842089c50"
+      "source_record_digest": "sha256:3732f31e1ad8dbd2e13838b418c1bb0f5124f1cf0af98db25d998148bcc74270"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-length-awareness",
-      "new_digest": "sha256:13b903ce9f34a37ad85960b8fb523a284455dcad80f03875a0494f0732349e1a",
+      "new_digest": "sha256:4a8b1fc267bd04039d1b39bd54b8b62c1cdbd2b0c61dba925135abe4cd4cc6bd",
       "new_id": "rec_5af9551f-acbd-5f02-95a3-a1f0df932c06",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:252812e96ec9f187d792d3411d86af44ca9dbf8cc9d8c1c964313567fd692f1b",
+      "source_bytes_digest": "sha256:7e8502dfd16c35914da2942fdd6dad2f7c16b2e3139258c664e69cf41c69adc6",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:e61dc11164d32e4615d4d315432472fa09175d341c37d8f1311c307c05937db0"
+      "source_record_digest": "sha256:16433ed29a3d76dcb8bcb5b5744e8f75ec4963409ad3f905570398689df3a1dc"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-long-horizon-results",
-      "new_digest": "sha256:56910286f095b23397bfb909ad5bb4223734fe753dd74a2712228ac4f9554fb5",
+      "new_digest": "sha256:df00233c6257d57b4162a4e8eb51a2ab680c566e42e0b0de468b32848e692a77",
       "new_id": "rec_9f016fab-5168-5889-989d-039b8e732aff",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:44a75796f700d449cc3245796a157952b7da3558f6ac34c1779d9e0e22d2a65c",
+      "source_bytes_digest": "sha256:8c63e6cbe03e4d7d592a620554f90324d489b0eaf7f6a3246d0cbdccdf6bc8e7",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:d91b75c983f00dff8fe7f02a59b0a18d6ecd7b2d63861240452514f0bfaa411c"
+      "source_record_digest": "sha256:c075371dc99d71994702042cbaec7d9db07db99cb858f9633e5d9f5fe8e3d8c2"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-release-scope",
-      "new_digest": "sha256:48877121f2d9aea662ffd8d739cce77a43f8046ecaf46a69707fa32399927961",
+      "new_digest": "sha256:6840707c275608c44657c742e5ef7ea311c46b2e2a55107f27187dff364d895f",
       "new_id": "rec_02a2acc0-a3ee-5658-841b-ccbc42d2157d",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:758fc6c9208af4a5d317597a3ed1d1ea396af57421137fffce627bc107b14241",
+      "source_bytes_digest": "sha256:1c4d69be64e9c9355d636c53ef49d7a4ad6bf202c0a22be40ff24de2df37a42d",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:87b591d8b15b9f3acf05584af9ad3223682285a52e4016259e24f24626d6cc1b"
+      "source_record_digest": "sha256:f7943eeadb9faeb58978f1693f7da4500da34b5e16405d109670855a4e51d7c8"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-rl",
-      "new_digest": "sha256:4d22054f642f7f3a191549dc18a5e4ff812bc63dda6d276debb9de3db8e58b17",
+      "new_digest": "sha256:dcd700e3b111abe349e3e799644ecf841893f9a55c7c8e5274fdad00a894f507",
       "new_id": "rec_0e1e93d3-4c0c-5934-ad03-6b4fceabc4b9",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:a4a3006b9a11fa3dd7b988abd476d9c85bf60c7bed0e87a5063e438762eb2518",
+      "source_bytes_digest": "sha256:83deec21b679815c5d262417294b117decfdb4cbce4e0eaabea9ee291bb3929e",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:1450e8429ef2ae580d7347549b89f5b17e2301f4bda41dba1898a1b544731aed"
+      "source_record_digest": "sha256:2c751f6bbda0090bb3b4621d93eb39da3423de6de06c4be566414dc55489e875"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-scr-savings",
-      "new_digest": "sha256:7ce71380ddc5e7f4227a7297037d5f8ec3cff7e59328099d5222f7771c7ea950",
+      "new_digest": "sha256:2d4ce78fac6f2409cc390109ae14d57f92087eadf17a9a0ed3a9f39568a279c8",
       "new_id": "rec_9e0bfd1b-197e-5ed9-85f5-44a07fb9c265",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:6fa9c763d1a21086c647c9358d081eb577f3aa9871dae19b0343ffe4b3b1a62e",
+      "source_bytes_digest": "sha256:3c5a01a48ac966352ae98b95c7e4a453e2de049c763ce62c0a694fcd936014b1",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:8e7073bf7a6b58923f3eb543e7e8845b1deabaa0cc73b2ebf4fef1a9b2b6b132"
+      "source_record_digest": "sha256:1ffb4bf6b26897f878129bbd5c72a4dc7bc2580528afeb610c79137910945017"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-self-injection",
-      "new_digest": "sha256:1559385f62f8e04588041e404259962c694c198a7f8d92ebb59f461a120763b4",
+      "new_digest": "sha256:5e77687471b08226606ec9f8e9182ac420f6bcc8edfccfc693f119fb94bd5d24",
       "new_id": "rec_8f3cabbb-2d84-5adb-bc60-ffa12bc58004",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:87609383a782bbc29f46a41a8c7a478ea90302507d724a463d1ffde1b679cffc",
+      "source_bytes_digest": "sha256:f3ab994540a79b244d788584f4101c0d6997511788eec9bc97c5b82c273a6d6e",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:834c8e85af212decb0ae746f074136822432fdb2cf9e6041bde78078124babc2"
+      "source_record_digest": "sha256:bced60b1faff77e4ccf11429483de65530a62c64bb1a01341a91af88840edd8d"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-skill-evolution",
-      "new_digest": "sha256:bbc05b798b87c83812ad05d1f04fa0489325ca076e0cb774443ddfabc7c00e6d",
+      "new_digest": "sha256:0ba88451eb39838bde684c853d150f2207b1d2077a8e00c6c8c234450def9a88",
       "new_id": "rec_dc65842f-005e-5bea-9f8d-6928a511ae8d",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:66fa583e72294f70a334516ce2b8e1dc3b2ae61fec6256616531e3d52c78afcf",
+      "source_bytes_digest": "sha256:8caf0b349325aced1a221bf4a33d80ea0cfb12af1bcfe4e7630da99487293ad8",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:35fafe7cb5c136226d030f967ce52f485c3b8145748ed114cf5d54593d7909e1"
+      "source_record_digest": "sha256:ff864b8881cc3bb860acb88f06ec46c3613d2619bcb4ba4c9c3de0ed95360d65"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-steering",
-      "new_digest": "sha256:7f319037527731e03696db55e69bb92a8cad5a8a5d7515ab83961eacf90ee57c",
+      "new_digest": "sha256:9e511208442b47f2472a160abbeca860d051dbe97fd3344f0629c696babd5446",
       "new_id": "rec_7d5fa61a-d08f-5d14-aaf2-5608cfcf0673",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:e86f8ed4cc04781c263e6db7407abd6534e9aac329924317b3f7b51065f593fa",
+      "source_bytes_digest": "sha256:dbb88138caf66dc7158e6f56991f28e8cbf20e04bceeacdb90d2dfcd2ded9060",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:85bb8e4c270bd7033ead05e6d02cd0cc6008fcf041827c5c58e987e75e35dce9"
+      "source_record_digest": "sha256:1eb549ca797d54c01060f4bddd2b0248063d5239c9ca08f4fa24f222045be078"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-self-managed-context-zero-shot-results",
-      "new_digest": "sha256:0c32b51de0a5e95da761e9c104ab9057e300c796b641b08b55d86e56d9f536da",
+      "new_digest": "sha256:7c0ac044dea89e3434f26e10f64143653791916308361b06b2087574e4f340c6",
       "new_id": "rec_89ae965a-6223-5ec7-9245-ed993b9e6cf3",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:f3698a63ded551b03d874c2918a3d2adafe698dfd504f12cc37115ac331c357e",
+      "source_bytes_digest": "sha256:7472625fe9b9dd2ee9aebeb5dcffbc2f7a0abe614938c45abcbac17be91f3453",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:c981d6e34bccd3e85af6a967a42e08f4660a8f03deff79496b85fcdf52a5744b"
+      "source_record_digest": "sha256:dd6829fbff430173d566c737811d9782e9928b5fc30c12ae1e396bb1f48b8f66"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-stable-prefix",
+      "new_digest": "sha256:cc41678c2cafa0f2d783195d283dceaeec9beaddf48e686f4079a26bf94e8421",
+      "new_id": "rec_4a1929b2-e4fa-5b28-81f0-8965aa7c8810",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:50094b2b2e95129eeea58137c4d738bfa97945ee51c6788309cb1e68a8eb57fd",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:f190a89640abdc3e826425d2a4c1861ab6fb43e5c66d53a83e7784310c5b94a4"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-steering-concurrent",
+      "new_digest": "sha256:2a8eaf32b903b5c4f7dd8cb026180f993e7c486bbe08695647878b1139432f6b",
+      "new_id": "rec_cbf9b4ea-9544-53a5-8590-dcf25c692980",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:fd5b650c19d46d2910afd8617cf3487d911ddfd9155175a0a22bd61b0296013d",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:b5401ce26c3f22b00acfc2002ba099d231a9ccf3827b2fcf32e3c7fd41dd8b70"
+    },
+    {
+      "kind": "LegacyClaim",
+      "legacy_key": "claim-steering-delivery",
+      "new_digest": "sha256:d7bd6f0cf7dbfd2f186ebaf1933508ab73001fe9990e7a6fc3280d762906f1bf",
+      "new_id": "rec_4b59a050-8c14-5581-9742-7ecb312b7f4d",
+      "rollback": "pass",
+      "source_bytes_digest": "sha256:7188ab838a20754a5919d1803e7ebeab724a2ccde03919762bcfd5b241d221c7",
+      "source_path": "researcher/claims/index.jsonl",
+      "source_record_digest": "sha256:e71322e4e199881694a406f0268a46ea5086fa405c8dc30a8b990f5c5b8c7040"
     },
     {
       "kind": "LegacyClaim",
       "legacy_key": "claim-tool-design-vercel-d0-reduction",
-      "new_digest": "sha256:029e89f4159d824fafb737c77cda299e0553db3aaf615f01d07b7d24806aa640",
+      "new_digest": "sha256:a2dcfb873ba65241adf323cd3ea1f41480b1b43682dadd7f00513367e0aa027c",
       "new_id": "rec_6a65bc71-d590-56b3-8cd7-920fdc2d7743",
       "rollback": "pass",
-      "source_bytes_digest": "sha256:b62daa32246ee68ca1ab6fcd73176510c3c234993ffdd9d2aa33cc306bf3a439",
+      "source_bytes_digest": "sha256:a06d061807e1324d9fb77310697e3d63833324409d11bab819c6a092d9b5a77d",
       "source_path": "researcher/claims/index.jsonl",
-      "source_record_digest": "sha256:b0d241ff2a59a20926b682111619d39cc73f7a588af0d089efe2c75b93657de3"
+      "source_record_digest": "sha256:fdf9566460c381e5143a4f3602b88c9a62b5636bf8a8c8f45c1a1a8b15a432dc"
     },
     {
       "kind": "LegacyMechanism",
@@ -904,10 +1114,10 @@
       "source_record_digest": "sha256:e8ccf12edd075a1e634708a9d11351ad89dd8aa8ac71562e705298541ee4dbc0"
     }
   ],
-  "migrated_count": 90,
+  "migrated_count": 111,
   "mode": "dry-run",
   "quarantined": [],
   "quarantined_count": 0,
-  "report_digest": "sha256:67e036a265a5da2404b5417f8edd2f457ccfce3893354f42e4ac38c4bacb0a03",
+  "report_digest": "sha256:3874e9df77ff2d5b360f40baf6622610c0233c1e1e8054c4e57b2862150f678e",
   "schema_version": "1.0.0"
 }

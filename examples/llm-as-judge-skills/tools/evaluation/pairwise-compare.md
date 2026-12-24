@@ -1,182 +1,33 @@
-# Pairwise Compare Tool
+# Compare two responses
 
-## Purpose
+Use `executePairwiseCompare` or `EvaluatorAgent.compare` for a preference such as clarity. Verify factual and operational requirements independently. A preferred answer can still fail a required check.
 
-Compare two LLM responses and determine which one better satisfies the given criteria. More reliable for subjective evaluations than direct scoring.
+The [implementation and schemas](../../src/tools/evaluation/pairwise-compare.ts) accept `responseA`, `responseB`, `prompt`, a nonempty list of distinct criterion names and optional `context`. Both `allowTie` and `swapPositions` default to true. Setting `allowTie` to false rejects ties at any level. Setting `swapPositions` to false requests one judgment and omits `positionConsistency`.
 
-## Tool Definition
+## Read the result
 
-```typescript
-import { tool } from "ai";
-import { z } from "zod";
+Check `success` before consuming a verdict. The previous example returned a tie with reduced confidence when passes disagreed. Callers that assumed every result had a winner must handle two unresolved outcomes.
 
-export const pairwiseCompare = tool({
-  description: `Compare two responses and select the better one.
-Use for subjective evaluations like tone, persuasiveness, or writing style.
-More reliable than direct scoring for preferences.
-Returns winner selection with detailed comparison.`,
+| Status | Success | Meaning |
+| --- | --- | --- |
+| `judged` | true | A valid single pass, or agreement on the overall result and every criterion across both orders. `winner` is A, B or TIE. |
+| `review` | false | Both passes are valid but disagree. Inspect `positionConsistency` and `passes` before deciding. |
+| `invalid` | false | Invalid input, a failed call or malformed judgment. Check the request and the number of valid passes before repeating a call. |
 
-  parameters: z.object({
-    responseA: z.string()
-      .describe("First response to compare"),
-    
-    responseB: z.string()
-      .describe("Second response to compare"),
-    
-    prompt: z.string()
-      .describe("The original prompt both responses address"),
-    
-    context: z.string().optional()
-      .describe("Additional context if relevant"),
-    
-    criteria: z.array(z.string())
-      .describe("Aspects to compare on, e.g., ['clarity', 'engagement', 'accuracy']"),
-    
-    allowTie: z.boolean().default(true)
-      .describe("Whether to allow a tie verdict"),
-    
-    swapPositions: z.boolean().default(true)
-      .describe("Evaluate twice with positions swapped to reduce position bias")
-  }),
+Both unresolved outcomes have null `winner`, `confidence` and `analysis` and an empty summary comparison. The `passes` array retains valid evidence even when the second call fails. Treat it as potentially sensitive.
 
-  execute: async (input) => {
-    if (input.swapPositions) {
-      return evaluateWithPositionSwap(input);
-    }
-    return evaluatePairwise(input);
-  }
-});
-```
+## Reconcile display order
 
-## Input Schema
+A and B in structured output identify the original candidates. In the BA pass the first slot contains the original B. The tool maps the overall winner, criterion winners, assessments and analysis back to their original owners. It matches rows by the requested criterion name. Duplicate, absent or extra rows invalidate the pass. Narrative text is preserved verbatim. Read references to display slots in that text using each pass's `order`.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| responseA | string | Yes | First response |
-| responseB | string | Yes | Second response |
-| prompt | string | Yes | Original prompt |
-| context | string | No | Additional context |
-| criteria | string[] | Yes | Comparison dimensions |
-| allowTie | boolean | No | Allow tie verdict (default: true) |
-| swapPositions | boolean | No | Swap positions to reduce bias (default: true) |
+| Display choice in AB | Display choice in BA | Result if all criteria agree |
+| --- | --- | --- |
+| First | Second | A |
+| Second | First | B |
+| First | First | Review |
+| Tie | First | Review |
+| Tie | Tie | TIE |
 
-## Output Schema
+`positionConsistency.disputedCriteria` lists criterion disagreements even if both judges chose the same overall winner. For a resolved comparison, top-level assessments and analysis come from the first pass. `confidence` is the model's self-report or the rounded mean of both self-reports. Calibrate it against held-out human judgments before using a threshold. Swapping order alone cannot distinguish position sensitivity from sampling noise.
 
-```typescript
-interface PairwiseCompareResult {
-  success: boolean;
-  
-  winner: "A" | "B" | "TIE";
-  confidence: number; // 0-1
-  
-  comparison: {
-    criterion: string;
-    winner: "A" | "B" | "TIE";
-    reasoning: string;
-    aStrength: string;
-    bStrength: string;
-  }[];
-  
-  overallReasoning: string;
-  
-  differentiators: {
-    aAdvantages: string[];
-    bAdvantages: string[];
-  };
-  
-  // If swapPositions was true
-  positionConsistency?: {
-    firstPassWinner: "A" | "B" | "TIE";
-    secondPassWinner: "A" | "B" | "TIE";
-    consistent: boolean;
-  };
-  
-  metadata: {
-    evaluationTimeMs: number;
-    positionsSwapped: boolean;
-  };
-}
-```
-
-## Usage Example
-
-```typescript
-const result = await pairwiseCompare.execute({
-  responseA: "Exercise improves cardiovascular health, builds muscle, and boosts mental wellbeing...",
-  
-  responseB: "Working out regularly has many benefits. You'll feel better and look better...",
-  
-  prompt: "Explain the benefits of regular exercise",
-  
-  criteria: ["accuracy", "specificity", "engagement", "completeness"],
-  
-  allowTie: true,
-  swapPositions: true
-});
-
-// Result:
-// {
-//   winner: "A",
-//   confidence: 0.85,
-//   comparison: [
-//     {
-//       criterion: "accuracy",
-//       winner: "A",
-//       reasoning: "Response A uses specific medical terminology...",
-//       aStrength: "Mentions cardiovascular, muscle, mental health",
-//       bStrength: "General but not incorrect"
-//     },
-//     ...
-//   ],
-//   ...
-// }
-```
-
-## Position Swap Algorithm
-
-To mitigate position bias:
-
-```typescript
-async function evaluateWithPositionSwap(input) {
-  // First pass: Original order
-  const pass1 = await evaluate({
-    first: input.responseA,
-    second: input.responseB,
-    ...input
-  });
-  
-  // Second pass: Swapped order
-  const pass2 = await evaluate({
-    first: input.responseB,
-    second: input.responseA,
-    ...input
-  });
-  
-  // Reconcile results
-  const pass2Adjusted = pass2.winner === "A" ? "B" : pass2.winner === "B" ? "A" : "TIE";
-  
-  if (pass1.winner === pass2Adjusted) {
-    return {
-      ...pass1,
-      positionConsistency: { consistent: true, ... }
-    };
-  } else {
-    // Inconsistent - return tie or lower confidence
-    return {
-      winner: "TIE",
-      confidence: 0.5,
-      positionConsistency: { consistent: false, ... },
-      ...
-    };
-  }
-}
-```
-
-## Implementation Notes
-
-1. **Position Bias Mitigation**: Always use `swapPositions: true` for production
-2. **Criteria Order**: Order criteria by importance for better focus
-3. **Tie Handling**: Consider domain - some tasks should rarely tie
-4. **Confidence Calibration**: Lower confidence when evaluations are close
-5. **Length Considerations**: Note if one response is significantly longer
-
+Run `npm test -- tests/pairwise-offline.test.ts --retry=0` in this example directory for [mocked cases](../../tests/pairwise-offline.test.ts). The live suites can make paid calls.

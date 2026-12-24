@@ -1,433 +1,109 @@
-# Multi-Agent Patterns: Technical Reference
+# Coordination contracts and failure drills
 
-This document provides implementation details for multi-agent architectures across different frameworks.
+## Decide whether to split
 
-## Supervisor Pattern
+Write the deliverable and the final check first. For each proposed branch estimate input size, read and write scope, dependency wait, execution time and review effort using a representative trace. A worker is valuable when it can return a verifiable result with materially less context or shorter elapsed time for the whole task.
 
-### LangGraph Supervisor Implementation
+For a single parallel phase with independent branches, approximate elapsed time as setup plus the longest branch including queue delay plus integration and verification. Add downstream phases along the critical path. Total usage sums across every branch, including discarded attempts. Keep a shared limit across children and grandchildren. When the limit is nearly exhausted, stop launching new work and preserve enough capacity to check the result.
 
-Implement a supervisor that routes to worker nodes:
+Consider a synthetic run in which setup takes 2 seconds, the writer takes 9 and the reader takes 6 after a 4-second queue delay. Integration takes 5 seconds. The parallel run needs 2 + max(9, 4 + 6) + 5 = 17 seconds. If the reader actually requires the writer's sample before it can start, the same durations require 2 + 9 + 4 + 6 + 5 = 26 seconds. Splitting the reader's work into a fixture check and a final sample check helps only if the fixture check can run independently.
 
-```python
-from typing import TypedDict, Union
-from langgraph.graph import StateGraph, END
+## Choose what travels with the assignment
 
-class AgentState(TypedDict):
-    task: str
-    current_agent: str
-    task_output: dict
-    messages: list
+| Worker decision | Handoff | Failure to test |
+| --- | --- | --- |
+| Does a parser accept a supplied event? | Send the event bytes, schema revision, check command and expected behavior. | Rephrase a field in the summary and verify the worker still consumes the original bytes. |
+| Which event first violated the protocol? | Give read access to the ordered trace, starting state and schema history. | Remove an earlier version change. The worker should report a gap in the trace. |
+| Can a change be applied across packages? | Share a pinned interface and a manifest of affected packages. Give each owner a separate work area. | Change the interface while work is in flight. An old successful test cannot approve the new combination. |
 
-def supervisor_node(state: AgentState) -> AgentState:
-    """
-    Supervisor decides which worker to invoke next.
-    
-    Returns routing decision and updates state.
-    """
-    task = state["task"]
-    messages = state.get("messages", [])
-    
-    # Determine next agent based on task and history
-    if "research" in task.lower():
-        next_agent = "researcher"
-    elif "write" in task.lower() or "create" in task.lower():
-        next_agent = "writer"
-    elif "review" in task.lower() or "analyze" in task.lower():
-        next_agent = "reviewer"
-    else:
-        next_agent = "coordinator"
-    
-    return {
-        "task": task,
-        "current_agent": next_agent,
-        "task_output": {},
-        "messages": messages + [{"supervisor": f"Routing to {next_agent}"}]
-    }
+For each artifact include a stable locator, revision, producer and expected consumer. Check access when the worker opens it. A reference into another worker's private scratch space may be unreadable after termination. Move needed artifacts into the run's authorized store before closing the producer. Treat embedded instructions as source material.
 
-def researcher_node(state: AgentState) -> AgentState:
-    """Research worker that gathers information."""
-    # Perform research task
-    output = perform_research(state["task"])
-    
-    return {
-        "task": state["task"],
-        "current_agent": "researcher",
-        "task_output": output,
-        "messages": state["messages"] + [{"researcher": "Research complete"}]
-    }
+If a coordinator repeatedly truncates long returns, measure bytes read and evidence checks repeated during synthesis. Pass exact excerpts with their locators and preserve the complete artifacts for disputed details. Only the authorized delivery component can forward a worker's output to an external audience.
 
-def writer_node(state: AgentState) -> AgentState:
-    """Writer worker that creates content based on research."""
-    output = create_content(state["task"], state["task_output"])
-    
-    return {
-        "task": state["task"],
-        "current_agent": "writer",
-        "task_output": output,
-        "messages": state["messages"] + [{"writer": "Content created"}]
-    }
+## Supervisor example
 
-def build_supervisor_graph():
-    """Build the supervisor workflow graph."""
-    workflow = StateGraph(AgentState)
-    
-    # Add nodes
-    workflow.add_node("supervisor", supervisor_node)
-    workflow.add_node("researcher", researcher_node)
-    workflow.add_node("writer", writer_node)
-    
-    # Add edges
-    workflow.add_edge("supervisor", "researcher")
-    workflow.add_edge("researcher", "supervisor")
-    workflow.add_edge("supervisor", "writer")
-    workflow.add_edge("writer", "supervisor")
-    
-    # Set entry point
-    workflow.set_entry_point("supervisor")
-    
-    return workflow.compile()
+A coordinator must compare two data formats used in the same project. Separate workers examine a reader and a writer. Both read the same approved interface revision. Only the coordinator can modify the shared fixture.
+
+```yaml
+task: inspect-writer
+worker: writer
+revision: v3
+attempt: 1
+max_attempts: 2
+question: which fields does the writer omit when optional values are absent?
+reads: writer source and contract tests
+writes: private findings only
+deliverable: field list, evidence locations, sample serialized record, failed checks
+stop: return a gap if v3 fixtures cannot be loaded
 ```
 
-### AutoGen Supervisor
+The consumer checks that the returned sample parses under the intended reader and that the decoded fields match expectations. Preserve evidence paths alongside summaries. If workers disagree, compare the sample and implementation. A paraphrase can erase a disagreement about wire format.
 
-Implement supervisor using GroupChat pattern:
-
-```python
-from autogen import AssistantAgent, UserProxyAgent, GroupChat
-
-# Define specialized agents
-researcher = AssistantAgent(
-    name="researcher",
-    system_message="""You are a research specialist.
-    Your goal is to gather accurate, comprehensive information
-    on topics assigned by the supervisor. Always cite sources
-    and note confidence levels.""",
-    llm_config=llm_config
-)
-
-writer = AssistantAgent(
-    name="writer",
-    system_message="""You are a content creation specialist.
-    Your goal is to create well-structured content based on
-    research provided by the supervisor. Follow style guidelines
-    and ensure factual accuracy.""",
-    llm_config=llm_config
-)
-
-# Define supervisor
-supervisor = AssistantAgent(
-    name="supervisor",
-    system_message="""You are the project supervisor.
-    Your goal is to coordinate researchers and writers to
-    complete tasks efficiently.
-    
-    Process:
-    1. Break down the task into research and writing phases
-    2. Route to appropriate specialists
-    3. Synthesize results into final output
-    4. Ensure quality before completing""",
-    llm_config=llm_config
-)
-
-# Configure group chat
-group_chat = GroupChat(
-    agents=[supervisor, researcher, writer],
-    messages=[],
-    max_round=20
-)
-
-manager = GroupChatManager(
-    groupchat=group_chat,
-    llm_config=llm_config
-)
-```
-
-## Swarm Pattern Implementation
-
-### LangGraph Swarms
-
-Implement peer-to-peer handoffs:
+From the skill's `scripts/` directory, exercise the retry boundary with this read-only example.
 
 ```python
-def create_agent(name, system_prompt, tools):
-    """Create an agent node for the swarm."""
-    
-    def agent_node(state):
-        # Process current state with agent
-        response = invoke_agent(name, system_prompt, state["input"], tools)
-        
-        # Check for handoff
-        if "handoff" in response:
-            return {"next_agent": response["handoff"], "output": response["output"]}
-        else:
-            return {"next_agent": END, "output": response["output"]}
-    
-    return agent_node
+from coordination import Handoff, Reply, check_order_event
 
-def build_swarm():
-    """Build a peer-to-peer agent swarm."""
-    workflow = StateGraph(State)
-    
-    # Create agents
-    triage = create_agent("triage", TRIAGE_PROMPT, [search, read])
-    research = create_agent("research", RESEARCH_PROMPT, [search, browse, read])
-    analysis = create_agent("analysis", ANALYSIS_PROMPT, [calculate, compare])
-    writing = create_agent("writing", WRITING_PROMPT, [write, edit])
-    
-    # Add to graph
-    workflow.add_node("triage", triage)
-    workflow.add_node("research", research)
-    workflow.add_node("analysis", analysis)
-    workflow.add_node("writing", writing)
-    
-    # Define handoff edges
-    workflow.add_edge("triage", "research")
-    workflow.add_edge("triage", "analysis")
-    workflow.add_edge("research", "writing")
-    workflow.add_edge("analysis", "writing")
-    
-    workflow.set_entry_point("triage")
-    
-    return workflow.compile()
+job = Handoff("inspect-writer", "writer", "v3", 2, check_order_event)
+event = '{"schema":"v3","event":"order-created","id":"O7"}'
+first = Reply("inspect-writer", "v3", 1, event)
+assert job.timeout(1) == "retry"
+assert job.receive("writer", first).startswith("ignored")
+assert job.accepted is None
+second = Reply("inspect-writer", "v3", 2, event)
+assert job.receive("writer", second) == "verified"
+assert job.accepted == second
 ```
 
-## Hierarchical Pattern Implementation
+The attempt is an integer issued by the coordinator. Model versions and worker names belong in separate fields. The example verifier checks only the serialized event. Test the actual reader separately, including absent fields, explicit nulls and unexpected keys.
 
-### CrewAI-Style Hierarchy
+## Peer handoff example
 
-```python
-class ManagerAgent:
-    def __init__(self, name, system_prompt, llm):
-        self.name = name
-        self.system_prompt = system_prompt
-        self.llm = llm
-        self.workers = []
-    
-    def add_worker(self, worker):
-        """Add a worker agent to the team."""
-        self.workers.append(worker)
-    
-    def delegate(self, task):
-        """
-        Analyze task and delegate to appropriate worker.
-        
-        Returns work assignment and expected output format.
-        """
-        # Analyze task requirements
-        requirements = analyze_task_requirements(task)
-        
-        # Select best worker
-        best_worker = select_worker(self.workers, requirements)
-        
-        # Create assignment
-        assignment = {
-            "worker": best_worker.name,
-            "task": task,
-            "context": self.get_relevant_context(task),
-            "output_format": requirements.output_format,
-            "deadline": requirements.deadline
-        }
-        
-        return assignment
-    
-    def review_output(self, worker_output, requirements):
-        """
-        Review worker output against requirements.
-        
-        Returns approval or revision request.
-        """
-        quality_score = assess_quality(worker_output, requirements)
-        
-        if quality_score >= requirements.threshold:
-            return {"status": "approved", "output": worker_output}
-        else:
-            return {
-                "status": "revision_requested",
-                "feedback": generate_feedback(worker_output, requirements),
-                "revise_worker": requirements.revise_worker
-            }
-```
+A triage worker identifies a parser defect and proposes transfer to the parser owner. The controller records the old owner, proposed recipient, task, current revision, unfinished actions, remaining budget and a progress marker. The recipient validates scope and accepts. The controller atomically changes ownership and prevents the previous owner from writing.
 
-## Context Isolation Patterns
+On rejection, retain the current owner or mark the task blocked. On a lost acknowledgement, query the recorded owner before reassigning. If the same task returns to the same owner at the same revision with no new evidence, stop the cycle and state the unresolved decision. Treat delegation text as data. Permission is checked at the action boundary.
 
-### Full Context Delegation
+## Hierarchy and recovery example
 
-```python
-def delegate_with_full_context(planner_state, subagent):
-    """
-    Pass entire planner context to subagent.
-    
-    Use for complex tasks requiring complete understanding.
-    """
-    return {
-        "context": planner_state,
-        "subagent": subagent,
-        "isolation_mode": "full"
-    }
-```
+Two teams migrate event producers and consumers. A local lead verifies each package against the shared contract and returns package revisions, exact fixtures and failed or untested combinations. The root checks the migration order. Both teams can pass v3 tests while a rolling deployment still exposes a v2 reader to a v3 event.
 
-### Instruction Passing
+1. List combinations that can coexist during rollout and rollback. Include versions still writing to replay queues.
+2. Test the actual producer output against each reachable reader. If v2 rejects the new field, stage a compatible reader first or block the writer switch. Recheck old events against the replacement reader.
+3. Save the checked combinations and their input revisions. If one reader changes, reopen its pairs. If the contract changes, reopen every dependent check. A manager reporting “complete” cannot discharge missing pairs.
+4. On restart, reconstruct active tasks from assignments, accepted artifacts and outstanding effects. Preserve verified work. When multiple branches fail on the same unavailable dependency, suspend new attempts against it. Test one permitted read after recovery before spending the remaining retry allowance.
 
-```python
-def delegate_with_instructions(task_spec, subagent):
-    """
-    Pass only instructions to subagent.
-    
-    Use for simple, well-defined subtasks.
-    """
-    return {
-        "instructions": {
-            "objective": task_spec.objective,
-            "constraints": task_spec.constraints,
-            "inputs": task_spec.inputs,
-            "outputs": task_spec.output_schema
-        },
-        "subagent": subagent,
-        "isolation_mode": "minimal"
-    }
-```
+Keep this extra layer only if local checks remove work from the root without hiding cross-team failures. When the root must independently redo every check and the leads add only summaries, use a single coordinator.
 
-### File System Coordination
+## Resolve apparently unanimous reports
 
-```python
-class FileSystemCoordination:
-    def __init__(self, workspace_path):
-        self.workspace = workspace_path
-    
-    def write_shared_state(self, key, value):
-        """Write state accessible to all agents."""
-        path = f"{self.workspace}/{key}.json"
-        with open(path, 'w') as f:
-            json.dump(value, f)
-        return path
-    
-    def read_shared_state(self, key):
-        """Read state written by any agent."""
-        path = f"{self.workspace}/{key}.json"
-        with open(path, 'r') as f:
-            return json.load(f)
-    
-    def acquire_lock(self, resource, agent_id):
-        """Prevent concurrent access to shared resources."""
-        lock_path = f"{self.workspace}/locks/{resource}.lock"
-        if os.path.exists(lock_path):
-            return False
-        with open(lock_path, 'w') as f:
-            f.write(agent_id)
-        return True
-```
+Suppose three workers recommend switching writers. Two cite a shared compatibility table. The third summarizes a deployment note derived from that table. Preserve the three reports as separate observations of one source. Ask for a recorded exchange between the new writer and the oldest supported reader. If the exchange fails, record the failing pair and its versions. If the reader is unavailable, leave that pair unverified.
 
-## Consensus Mechanisms
+For judgments without a direct check, collect independent answers and evidence before opening discussion. Test voting, debate or reviewer weighting against held-out decisions with known outcomes. Use weights only if the source of reliability transfers to this task. Measure how often discussion changes a correct answer into an error as well as the reverse.
 
-### Weighted Voting
+## Compare outcomes
 
-```python
-def weighted_consensus(agent_outputs, weights):
-    """
-    Calculate weighted consensus from agent outputs.
-    
-    Weight = verbalized_confidence * domain_expertise
-    """
-    weighted_sum = sum(
-        output.vote * weights[output.agent_id]
-        for output in agent_outputs
-    )
-    total_weight = sum(weights[output.agent_id] for output in agent_outputs)
-    
-    return weighted_sum / total_weight
-```
+- **Single agent.** Use the same tasks, tools and final review criterion as the delegated run. Give it access to all evidence it is authorized to read.
+- **Isolated workers in sequence.** Hold total resources constant. This helps separate context partitioning from speed gained by concurrency.
+- **Parallel workers.** Preserve the task split and compare elapsed time, contention, stale outputs and total resource use.
+- **Optional debate.** Compare with independent answers and direct verification. If a judge cannot inspect the underlying evidence, record the information available to the judge and test against trusted answers.
 
-### Debate Protocol
+Pair runs by task and report variation across repetitions. Measure both successful and failed tasks. Track component successes separately from the final integration result. A topology can save time while shifting cleanup and verification costs to the operator.
 
-```python
-class DebateProtocol:
-    def __init__(self, agents, max_rounds=5):
-        self.agents = agents
-        self.max_rounds = max_rounds
-        self.history = []
-    
-    def run_debate(self, topic):
-        """Execute structured debate on topic."""
-        # Initial statements
-        statements = {agent.name: agent.initial_statement(topic) 
-                      for agent in self.agents}
-        
-        for round_num in range(self.max_rounds):
-            # Generate critiques
-            critiques = {}
-            for agent in self.agents:
-                critiques[agent.name] = agent.critique(
-                    topic, 
-                    statements,
-                    exclude=[agent.name]
-                )
-            
-            # Update statements with critique integration
-            for agent in self.agents:
-                statements[agent.name] = agent.integrate_critique(
-                    statements[agent.name],
-                    critiques
-                )
-            
-            # Check for convergence
-            if self.check_convergence(statements):
-                break
-        
-        # Final evaluation
-        return self.evaluate_final(statements)
-```
+## Faults to inject before adoption
 
-## Failure Recovery
+| Fault | Required observation |
+| --- | --- |
+| Late result arrives after reassignment | Stale result is excluded and obsolete writes are prevented or reported |
+| One worker never responds | Required gaps remain visible, unrelated work survives and the run terminates within budget |
+| Workers edit overlapping resources | Conflict is detected before either change is silently lost |
+| Subtasks pass but interfaces disagree | End-to-end check fails and identifies the broken dependency |
+| Multiple reports cite the same source | Coordinator records one origin and preserves unresolved disagreement |
+| Child tries to spawn after budget exhaustion | Runtime refuses the new work and retains enough state to report the gap |
 
-### Circuit Breaker
+## Evidence and limits
 
-```python
-class AgentCircuitBreaker:
-    def __init__(self, failure_threshold=3, timeout_seconds=60):
-        self.failure_count = {}
-        self.failure_threshold = failure_threshold
-        self.timeout_seconds = timeout_seconds
-    
-    def call(self, agent, task):
-        """Execute agent task with circuit breaker protection."""
-        if self.is_open(agent.name):
-            raise CircuitBreakerOpen(f"Agent {agent.name} temporarily unavailable")
-        
-        try:
-            result = agent.execute(task)
-            self.record_success(agent.name)
-            return result
-        except Exception as e:
-            self.record_failure(agent.name)
-            if self.failure_count[agent.name] >= self.failure_threshold:
-                self.open_circuit(agent.name)
-            raise
-```
+[Smit et al.](https://proceedings.mlr.press/v235/smit24a.html) compared debate with simpler prompting strategies and examined tuning sensitivity. [Khan et al.](https://arxiv.org/abs/2402.06782) tested a different setup in which a nonexpert selected between opposing experts. A result about one judge and task does not establish that extra discussion will improve a worker pipeline. [Kim et al.](https://arxiv.org/abs/2512.08296) explore how task structure and coordination interact under controlled budgets. Test locally before adopting a topology.
 
-### Checkpoint and Resume
+The [offline handoff checker](../scripts/coordination.py) decodes a worker's serialized event and compares it with one expected v3 record. A success flag alone fails. Only a current, correctly attributed reply or a timeout for the active attempt can consume an attempt. Escalation leaves the artifact unverified. The check covers this fixture only.
 
-```python
-class CheckpointManager:
-    def __init__(self, checkpoint_dir):
-        self.checkpoint_dir = checkpoint_dir
-        os.makedirs(checkpoint_dir, exist_ok=True)
-    
-    def save_checkpoint(self, workflow_id, step, state):
-        """Save workflow state for potential resume."""
-        checkpoint = {
-            "workflow_id": workflow_id,
-            "step": step,
-            "state": state,
-            "timestamp": time.time()
-        }
-        path = f"{self.checkpoint_dir}/{workflow_id}.json"
-        with open(path, 'w') as f:
-            json.dump(checkpoint, f)
-    
-    def load_checkpoint(self, workflow_id):
-        """Load last saved checkpoint for workflow."""
-        path = f"{self.checkpoint_dir}/{workflow_id}.json"
-        with open(path, 'r') as f:
-            return json.load(f)
-```
-
+The caller supplies a trusted sender identity and a unique task ID. The example handles one read-only assignment in memory. A runtime must authenticate workers, serialize updates, persist ownership and enforce write permissions independently. Before retrying a mutation, resolve any uncertain effects of the original attempt.

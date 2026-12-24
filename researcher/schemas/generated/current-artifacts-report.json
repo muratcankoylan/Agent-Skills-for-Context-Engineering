@@ -1,12 +1,12 @@
 {
   "counts_by_adapter": {
-    "LegacyClaim": 56,
+    "LegacyClaim": 77,
     "LegacyMechanism": 32,
     "LegacyQueueRecord": 1,
     "LegacyRunState": 1
   },
-  "record_count": 90,
-  "records_digest": "sha256:b94f6acb7df9b4e916b2536084441c13c977a7dc5f51a91920c07d0d9893e6ac",
+  "record_count": 111,
+  "records_digest": "sha256:86aac9c184d4b674a2a8e8b2393615e0daeed2176ae914275023aedf6e9b1687",
   "result": "pass",
   "schema_version": "1.0.0",
   "source_paths": [

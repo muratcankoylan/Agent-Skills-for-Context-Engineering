@@ -1,0 +1,9 @@
+{
+  "id": "002",
+  "slug": "runtime-continuity",
+  "target_skill": "runtime-continuity",
+  "irrelevant_skill": "bdi-mental-states",
+  "category": "recovery",
+  "difficulty": "medium",
+  "notes": "Reconcile a stale handoff against operation-specific receipts and a partial status snapshot. A blanket retry and a blanket halt both lose."
+}

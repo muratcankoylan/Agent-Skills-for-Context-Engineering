@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Single source of truth for the long-horizon prompt lab.
 
-Defines the pre-launch evaluation rubric (from the skill's task-brief-template) and
+Preserves the original pre-launch evaluation rubric and
 the four before/after prompt pairs, scores each pair against the rubric, and emits:
 
     data/prompt-pairs.json   machine-readable pairs + scores
@@ -25,9 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LAB = HERE.parent
 
-# Rubric dimensions, verbatim intent from the skill's pre-launch evaluation rubric
-# (skills/long-horizon-prompting/references/task-brief-template.md). "2 means" is the
-# adversary-proof bar; 1 is present-but-gameable; 0 is absent.
+# Historical scores use the criteria preserved in report/PROVENANCE.md.
 RUBRIC = [
     {"id": "predicate", "name": "Success predicate",
      "two": "An adversarial reader can decide unambiguously whether an artifact satisfies it; quantifiers and scope explicit."},
@@ -40,7 +38,7 @@ RUBRIC = [
     {"id": "persistence_gate", "name": "Persistence-verification pairing",
      "two": "Every persistence instruction has a matching verification gate."},
     {"id": "return_condition", "name": "Return condition",
-     "two": "A predicate over the artifact; fallback scoped to external budget exhaustion only."},
+     "two": "An artifact check for success. Report incomplete work on a verified blocker, cancellation or budget stop."},
     {"id": "diversity", "name": "Diversity policy (parallel)",
      "two": "Early independence, idea-keyed registry, blocked-route rules, late cross-pollination."},
     {"id": "reporting", "name": "Reporting contract",
@@ -768,18 +766,10 @@ entirely within staging.""",
     },
 ]
 
-# Honest framing shown in the UI: the rubric is the skill's own pre-launch rubric, so a
-# high "after" score means "fully applies the skill's checklist," measured by that checklist,
-# not by an independent third party. The before prompts are competent prompt-engineered
-# launch prompts, not strawmen.
 HONESTY_NOTE = (
-    "Scores use the skill's own 10-dimension pre-launch rubric, so a high 'after' score means "
-    "the brief fully applies the skill's checklist as measured by that checklist. This is a "
-    "structural comparison, not an outcome benchmark: it shows the briefs are harder to satisfy "
-    "by a near miss, not that any specific run succeeds. The 'before' prompts are competent, "
-    "prompt-engineered launch prompts (persona, context, chain-of-thought, explicit format, "
-    "persistence), not strawmen. Each pair lists a residual risk the optimized prompt still "
-    "cannot remove."
+    "The original ten review criteria measure how fully each brief specifies the work. "
+    "The scores describe the written instructions. Task success requires separate trials. "
+    "Each pair records a risk the brief cannot resolve."
 )
 
 
@@ -806,7 +796,7 @@ def build() -> dict:
             "subtitle": "Four launch prompts, rewritten as complete, ready-to-run prompts for long-running agents.",
             "skill": "long-horizon-prompting",
             "exemplar": "OpenAI GPT-5.6 Sol Ultra Cycle Double Cover run (July 2026)",
-            "rubric_source": "skills/long-horizon-prompting/references/task-brief-template.md",
+            "rubric_source": "examples/long-horizon-prompt-lab/report/PROVENANCE.md",
             "honesty_note": HONESTY_NOTE,
             "aggregate": {
                 "before_pct": round(agg_before),

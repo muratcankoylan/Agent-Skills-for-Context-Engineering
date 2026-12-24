@@ -1,0 +1,8 @@
+{
+  "name": "context-engineering",
+  "description": "Trace missing evidence, steer running agents, recover interrupted work and evaluate outcomes.",
+  "version": "3.0.0-rc.4",
+  "author": {
+    "name": "Muratcan Koylan"
+  }
+}

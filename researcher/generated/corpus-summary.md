@@ -4,26 +4,26 @@
 This is a generated view of canonical repository artifacts, not a second source of truth.
 
 - Schema: `1.0.0`
-- Source tree: `sha256:aeb3eae7f461c32f9587f1d989d847a3c282e1361399847fe5a9a47e20dd1d60`
+- Source tree: `sha256:df409f76085b7fa0dce98ec78135cc405ea04e7aad22d9bda5fb311762ea50c6`
 - Unresolved references: `0`
 
 | Artifact | Count |
 | --- | ---: |
-| Published skills | 20 |
+| Published skills | 24 |
 | Mechanism registry records | 32 |
 | Accepted-ledger events | 38 |
 | Rejected-ledger events | 1 |
-| Provenance-tracked claims | 56 |
-| Activation cases | 33 |
-| Router prompts | 63 |
-| Adversarial scenarios | 7 |
-| Adversarial goldens | 7 |
-| Effectiveness tasks | 1 |
+| Provenance-tracked claims | 77 |
+| Activation cases | 41 |
+| Router prompts | 75 |
+| Adversarial scenarios | 8 |
+| Adversarial goldens | 8 |
+| Effectiveness tasks | 7 |
 | Example projects | 7 |
 
 ## Compatibility
 
-- Plugin version: `2.6.0`
+- Plugin version: `3.0.0-rc.4`
 - Router runner: `operational`
 - Effectiveness runner: `scaffold`
 

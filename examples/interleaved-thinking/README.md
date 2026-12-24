@@ -1,69 +1,18 @@
-# Reasoning Trace Optimizer
+# Diagnose a failure from an agent trace
 
-<p align="center">
-  <strong>Debug and optimize AI agents by analyzing reasoning traces with MiniMax M2.1's interleaved thinking</strong>
-</p>
+Begin with a tool call whose outcome you can verify. The [example skill](SKILL.md) walks through a search that returned a title followed by a fetch that timed out. An agent can still produce a plausible citation from that trace. The useful test is whether a proposed fix also handles a successful fetch of the wrong document.
 
-<p align="center">
-  <a href="#key-features">Features</a> |
-  <a href="#quick-start">Quick Start</a> |
-  <a href="#how-it-works">How It Works</a> |
-  <a href="#examples">Examples</a> |
-  <a href="#api-reference">API Reference</a>
-</p>
-
----
-
-## The Problem
-
-Traditional AI agents fail in opaque ways. You see the final output, but not **why** decisions were made. When an agent:
-- Calls the wrong tool
-- Loses track of the goal
-- Makes up information
-
-...you're left guessing where things went wrong.
-
-## The Solution
-
-**Reasoning Trace Optimizer** uses MiniMax M2.1's unique **interleaved thinking** capability to expose the agent's reasoning process between every tool call. This enables:
-
-1. **Deep Debugging** - See exactly where reasoning diverged from expected behavior
-2. **Pattern Detection** - Automatically identify failure modes (context degradation, tool confusion, etc.)
-3. **Automated Optimization** - Generate improved prompts based on detected issues
-4. **Shareable Skills** - Convert learnings into reusable Agent Skills for team sharing
-
-## Why MiniMax M2.1?
-
-M2.1's **interleaved thinking** is fundamentally different from traditional reasoning models:
-
-```
-Traditional:  Think → Act → Act → Act → Done
-              ↑
-              (reasoning only at start)
-
-M2.1:         Think → Act → Think → Act → Think → Act → Done
-              ↑            ↑              ↑
-              (continuous reasoning between each tool call)
-```
-
-This matters for agents because:
-- **Long tasks** require maintaining focus across many turns
-- **Tool outputs** introduce unexpected information requiring adaptation
-- **Debugging** needs visibility into decision-making, not just outputs
-
-The `thinking` block (Anthropic SDK) or `reasoning_details` field (OpenAI SDK) exposes this reasoning for analysis.
-
----
+The Python tools analyze recorded interactions, propose prompt changes and generate draft skills. Use only authorized records and redact sensitive values. Model-backed examples can send data to a provider and incur charges. Review the [setup](#quick-start) before running them. Treat the analyzer's explanation as a hypothesis until a replay supports it.
 
 ## Key Features
 
 | Component | Description |
 |-----------|-------------|
-| **TraceCapture** | Wrap M2.1 API to capture all thinking blocks with full context |
+| **TraceCapture** | Collect tool calls, responses and available trace blocks |
 | **TraceAnalyzer** | Detect patterns like context degradation, tool confusion, instruction drift |
-| **PromptOptimizer** | Generate improved prompts based on analysis using M2.1 |
+| **PromptOptimizer** | Propose a revised prompt from the analysis |
 | **OptimizationLoop** | Automated capture → analyze → improve → re-run cycle |
-| **SkillGenerator** | Convert learnings into shareable Agent Skills |
+| **SkillGenerator** | Produce an unreviewed draft and its provenance |
 
 ### Pattern Detection
 
@@ -340,35 +289,18 @@ optimization_artifacts/
 
 ### Generated Skills
 
-The SkillGenerator converts optimization learnings into shareable Agent Skills:
+[The research example](generated_skills/comprehensive-research-agent/SKILL.md) is a manually revised draft. The generator puts selection guidance in a quoted description. The Markdown body begins with the work to do. A failed or incomplete JSON response raises `ValueError` without writing a fallback skill.
 
-```
-generated_skills/
-└── comprehensive-research-agent/
-    ├── SKILL.md              # The shareable skill
-    └── references/
-        ├── optimization_summary.json
-        ├── optimized_prompt.txt
-        └── patterns_found.json
-```
+Use a fresh private output directory. Generation replaces named output files there. Inspect the draft before installation, replay the failure and check that the proposed rule still permits a successful case.
 
-**Example Generated Skill Content:**
+| Method | Inputs | Files under `references/` |
+| --- | --- | --- |
+| `generate` | A loop result or saved prompt with a CLI summary | `optimization_summary.json`, `patterns_found.json`, `optimized_prompt.txt` |
+| `generate_from_analysis` | A nonempty list of analyses and a task description | `optimization_summary.json` with per-trace scores and `patterns_found.json` |
 
-```markdown
-## Patterns to Avoid
+Both methods return the path to `SKILL.md`. The provenance files may contain private prompts and task details. Review them separately before sharing. Independent analyses have no before/after comparison.
 
-- **Missing Validation**: Accepting tool responses at face value without
-  verifying the actual state change occurred.
-- **Hallucinating Sources**: Citing sources that failed to load.
-- **Ignoring Contradictions**: Proceeding when tool results conflict.
-
-## Recommended Practices
-
-- After every tool call, state the outcome explicitly
-- Track sources separately: 'attempted' vs 'successful'
-- Implement error recovery with alternative approaches
-- Cross-reference key claims against multiple sources
-```
+From this example directory, after installing the package, run the offline tests with `python -m unittest discover -s tests -p 'test_skill_generator.py'`. They stub the provider and exercise both entry points.
 
 ---
 
@@ -508,10 +440,11 @@ The optimizer includes several safeguards to handle real-world variability:
 
 ### Parsing Resilience
 
-LLM responses don't always produce valid JSON. The system handles this gracefully:
+The components handle parse failures differently.
 
 | Component | Fallback Behavior |
 |-----------|-------------------|
+| **Skill generator** | Rejects invalid drafts before writing files |
 | **Analyzer** | Extracts scores via regex patterns when JSON fails; defaults to 50/100 (not 0) |
 | **Optimizer** | Multi-strategy prompt extraction: JSON → regex → marker detection → code blocks |
 | **Loop** | Warns when final prompt is unchanged; tracks best-performing iteration |
@@ -537,11 +470,7 @@ Iteration  Score   Patterns  Tool Calls  Notes
 * Iteration 6: JSON parsing failed, fallback returned neutral score
 ```
 
-**Key Learnings:**
-- Scores fluctuate ±15 points between iterations due to stochastic model behavior
-- Best score (72) was achieved mid-run, not at the end
-- `use_best_prompt=True` correctly selected iteration 4's prompt
-- Parsing failures now handled gracefully instead of returning 0 scores
+The parser supplied a fallback score in iteration 6. Exclude it from judgments of task quality. These figures come from one example run with simulated tool results. Use an independent, held-out comparison to decide whether to retain a proposed change.
 
 ---
 
@@ -569,13 +498,9 @@ reasoning_trace_optimizer/
 
 ## Integration
 
-### Claude Code Skill
+### Trace review
 
-This project includes a Claude Code skill (`SKILL.md`) enabling:
-
-- **Auto-trigger on failure** - Analyze when agent tasks fail
-- **On-demand analysis** - Use `/reasoning-trace-optimizer` command
-- **Session analysis** - Analyze thinking from current conversation
+Follow the [trace review procedure](SKILL.md) with records the operator has authorized. The example does not install failure hooks or grant access to private session data.
 
 ### Python Library
 

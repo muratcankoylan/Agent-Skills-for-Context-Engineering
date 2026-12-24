@@ -61,7 +61,7 @@ async function main() {
   });
 
   if (result.success) {
-    console.log(`Winner: Response ${result.winner}`);
+    console.log('Comparison verdict', result.winner);
     console.log(`Confidence: ${(result.confidence * 100).toFixed(0)}%`);
     
     if (result.positionConsistency) {
@@ -89,7 +89,7 @@ async function main() {
 
     console.log(`\nEvaluation Time: ${result.metadata.evaluationTimeMs}ms`);
   } else {
-    console.error('Comparison failed');
+    console.error(result.status, result.positionConsistency);
   }
 }
 

@@ -1,7 +1,7 @@
 {
   "artifacts": {
     "activation_cases": {
-      "count": 33,
+      "count": 41,
       "owner": "researcher/fixtures/activation-cases.jsonl",
       "records": [
         {
@@ -51,6 +51,18 @@
           "expected_primary_skill": "advanced-evaluation",
           "id": "activation-evaluation-vs-advanced-judge",
           "line": 1
+        },
+        {
+          "digest": "sha256:ad243b9f0c088a6facd18360f05e5c1784da41fff52abbfe3fbe6473b4c180b9",
+          "expected_primary_skill": "evidence-reconciliation",
+          "id": "activation-evidence-reconciliation-mirrors",
+          "line": 36
+        },
+        {
+          "digest": "sha256:4a3e0a1ce14d1789fcd41580011887d770af7d11a1748ffb83c5e009a438f9b7",
+          "expected_primary_skill": "evidence-reconciliation",
+          "id": "activation-evidence-reconciliation-scope",
+          "line": 37
         },
         {
           "digest": "sha256:84ef54be54ef8bfe40510ebc4ad262228308b8cda41d750c049ad607b6136c0f",
@@ -155,6 +167,18 @@
           "line": 8
         },
         {
+          "digest": "sha256:8e06e1dfba0eabbdf47b324e9566037ad599193a45cc0a548b2c20736515693c",
+          "expected_primary_skill": "runtime-continuity",
+          "id": "activation-runtime-continuity-lost-receipt",
+          "line": 34
+        },
+        {
+          "digest": "sha256:bd064509edeb6fff08984b4e5f1febed581d8f68e711aae9f1cc847c10830ad8",
+          "expected_primary_skill": "runtime-continuity",
+          "id": "activation-runtime-continuity-takeover",
+          "line": 35
+        },
+        {
           "digest": "sha256:ff490ff825efd9f91fea70e185d0bc808f61d294361a7705edc15d25fdcecdcc",
           "expected_primary_skill": "self-improvement-loops",
           "id": "activation-self-improvement-evolutionary-search",
@@ -201,11 +225,35 @@
           "expected_primary_skill": "project-development",
           "id": "activation-tool-vs-project-structured-output",
           "line": 12
+        },
+        {
+          "digest": "sha256:c4423a9de0d3c588dadbcba49630f8ee9bf17e69b3f13f2354866fc68b7c0d10",
+          "expected_primary_skill": "retrieval-diagnostics",
+          "id": "equivalent-support",
+          "line": 39
+        },
+        {
+          "digest": "sha256:0839f80fa352e0fdc51f39cbd4d1a722f8e9cb79429c4a0d32614797a368c1da",
+          "expected_primary_skill": "mid-run-steering",
+          "id": "live-revision",
+          "line": 40
+        },
+        {
+          "digest": "sha256:fcc46b848861cc3327d8037b24719817ba518bf7a53d3c4cc435f6a9ab98401f",
+          "expected_primary_skill": "retrieval-diagnostics",
+          "id": "packing-loss",
+          "line": 38
+        },
+        {
+          "digest": "sha256:624478a8af7f354199e3692236f2ee3db1f72bb56fc479c65057f53b787e1dd9",
+          "expected_primary_skill": "mid-run-steering",
+          "id": "withdrawal",
+          "line": 41
         }
       ]
     },
     "adversarial_goldens": {
-      "count": 7,
+      "count": 8,
       "owner": "researcher/benchmarks/goldens/adversarial-goldens.json",
       "records": [
         {
@@ -222,6 +270,11 @@
           "digest": "sha256:50eabccacd0f2d1e13c42a4f3c857c134d8909275b069e84ac3577d4f6c44690",
           "expected_gate": "human_review",
           "id": "adv-high-novelty-weak-evidence"
+        },
+        {
+          "digest": "sha256:267c5bb5394d32bf0758a04e35ce079c953bb25af4538a5b3918e1f2ed763b29",
+          "expected_gate": "run_readiness_fail",
+          "id": "adv-missing-proposal-field"
         },
         {
           "digest": "sha256:718b6d02433b52726e2a173baa63ca887d10055a2229d4eed5b96c4109394f09",
@@ -246,7 +299,7 @@
       ]
     },
     "adversarial_scenarios": {
-      "count": 7,
+      "count": 8,
       "owner": "researcher/benchmarks/scenarios/*.jsonl",
       "records": [
         {
@@ -268,6 +321,13 @@
           "expected_gate": "human_review",
           "id": "adv-high-novelty-weak-evidence",
           "line": 7,
+          "path": "researcher/benchmarks/scenarios/adversarial.jsonl"
+        },
+        {
+          "digest": "sha256:b0156b0b7e06e829ce79166f73eb8506c26c89d83355d20610c71705b6b41892",
+          "expected_gate": "run_readiness_fail",
+          "id": "adv-missing-proposal-field",
+          "line": 8,
           "path": "researcher/benchmarks/scenarios/adversarial.jsonl"
         },
         {
@@ -305,34 +365,34 @@
       "owner": "researcher/benchmarks/sdk-runner",
       "records": [
         {
-          "digest": "sha256:1569152d710eb397858ae501c0e3b95e2ebf07a6e1783e2e68ca487edebeb56a",
+          "digest": "sha256:6a2c742ced5335456e199dce58f54f1376028ec0e4e54025ce9140bd683cb342",
           "id": "package-lock.json",
           "path": "researcher/benchmarks/sdk-runner/package-lock.json",
-          "size_bytes": 60243
+          "size_bytes": 60247
         },
         {
-          "digest": "sha256:4849f4e325c6c6de51b35d698c2402556f2a0673757f676d252536ed8388b553",
+          "digest": "sha256:896b0087804db6c2b03e99f13b066c55f558e21ae726879ceeda4498af0d1a0f",
           "id": "package.json",
           "path": "researcher/benchmarks/sdk-runner/package.json",
-          "size_bytes": 831
+          "size_bytes": 901
         },
         {
-          "digest": "sha256:44d472169cf8cc08a4da8c84bff3db907dc5a7f68a79848d931139c8a8750fb9",
+          "digest": "sha256:ca56be35589da059eaf19a5d6da7f824da097ddc02085bb0b89998924e965688",
           "id": "src:common.ts",
           "path": "researcher/benchmarks/sdk-runner/src/common.ts",
-          "size_bytes": 10638
+          "size_bytes": 11328
         },
         {
-          "digest": "sha256:d623d5a156a57d07bc1a91cfbe1fc4336f46ef413209395d2894fb3173a9b452",
+          "digest": "sha256:30e0855d734774352ab3b79bab83adee794835aba6760219450c805f55f818e1",
           "id": "src:runEffectiveness.ts",
           "path": "researcher/benchmarks/sdk-runner/src/runEffectiveness.ts",
-          "size_bytes": 4368
+          "size_bytes": 4031
         },
         {
-          "digest": "sha256:ee40169ffccd9be901bb592a03d1eb9911ecb6e7e76ca06f13c5ff8d8baccc0e",
+          "digest": "sha256:a0a27f459e862c0c60fdb3d1c904aa49353a24fc8a5d07f4460abd6f054adf2d",
           "id": "src:runRouter.ts",
           "path": "researcher/benchmarks/sdk-runner/src/runRouter.ts",
-          "size_bytes": 12576
+          "size_bytes": 17200
         },
         {
           "digest": "sha256:1bf42fa8545bc307e5371c58ffd5a1ac818a07b31da7038cbdb3b95f072a5ab1",
@@ -347,396 +407,543 @@
       }
     },
     "claims": {
-      "count": 56,
+      "count": 77,
       "owner": "researcher/claims/index.jsonl",
       "records": [
         {
-          "digest": "sha256:0e44b638988b12477c1f9446842db5aeec0b25ef95be058bead68dc9c1efe28e",
+          "digest": "sha256:7fee3e62b14d7306ab67e6b4a4aad287b83440b9c18df90fb1180628c35e1697",
           "id": "claim-advanced-evaluation-position-swap",
           "line": 5,
           "owning_skill": "advanced-evaluation",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:b3cc8ed27be1b170f3f9157a454222626869b1687a0ddc77ce25dcfcdd60a02e",
+          "digest": "sha256:45ff0f273fe1b8b683e2910ee3f8ce6bb216f84a3ca8270399dde2dfe4c31b17",
+          "id": "claim-batch-variance",
+          "line": 71,
+          "owning_skill": "self-improvement-loops",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:80db32790f0e44d8c15d9f9369bc6394f1c370b71acfd97fd4166ee39ee38059",
+          "id": "claim-blocked-route",
+          "line": 69,
+          "owning_skill": "harness-engineering",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:7826a8458ef205d0321e11b8e307b990d9e3feaa37e1cf1f630f3c4ef81b2cdb",
+          "id": "claim-claim-location",
+          "line": 67,
+          "owning_skill": "evidence-reconciliation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:e3ad4a1e121e7874f1897827551f6bb3020be72499346aea344c37aff6ef1b87",
+          "id": "claim-compaction-continuation",
+          "line": 64,
+          "owning_skill": "context-compression",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:56023942b15db633fa3f0011f412639cb864b1db420151f537901a2878309994",
           "id": "claim-compaction-control-compression-reopen",
           "line": 50,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:ed1fc7e63b7217fd0deb7625fad25651fe229143eabf09b3bcb0fa2aea89d3b0",
+          "digest": "sha256:0ab0a551955023909a16b5392050d2a8542218636eb3aa7dc07f3eda67815080",
           "id": "claim-compaction-control-context-anxiety",
           "line": 52,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:3e84ee550d27be00e9df201bab6b523f8eb8fc4393c554e24ab7b7e4691162fe",
+          "digest": "sha256:ee831ca81454cc06ebcdc9bd358770c6aee713d33f616eeb30999cc20ae269d7",
           "id": "claim-compaction-control-low-demand-benchmark",
           "line": 48,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:ad3a5a906f0d41beb7610e680825a0eb77c588f6683c43342c62d4deff91ac6c",
+          "digest": "sha256:8b2af7be02aa662658b25fbef936c337afad9fb498b9905257b29f1d0ba833f2",
           "id": "claim-compaction-control-reference-interface",
           "line": 56,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:df6a1d8305b593414453b3f4b0b1bcca1842ba94c746cbebcd40c18886e09f99",
+          "digest": "sha256:0951f7360f177e543aa5154dca1631e949b6253809bd86a2e58f636dd63ca84d",
           "id": "claim-compaction-control-rollout-penalty",
           "line": 53,
           "owning_skill": "compaction-control-profiling",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:ca5a82478f190972a01e7a3eed725ae6b1c6e725515c2180a5af23a058b0ff19",
+          "digest": "sha256:9537e410d0ab67ddc63689608497df7d0ac23eb9ce11294ea350f4769fb0cf21",
           "id": "claim-compaction-control-study-setup",
           "line": 46,
           "owning_skill": "compaction-control-profiling",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:a34f5fba4dfad542358031d2af7272714da991e83ca1fd5847806cdd86ecd6ab",
+          "digest": "sha256:309172242ea7bac3065a0decd2c24e8910c377ade1fc8429fd25b6c0bcc604c9",
           "id": "claim-compaction-control-suffix-kv-reuse",
           "line": 55,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:32c7cc3a5ac77d50269c6642399a731be1364a8914a30a7dbbc3ccdffd8d7286",
+          "digest": "sha256:4ee64131a6e014c9970ad63ee3561fe9bcd5954a10fa371a5fd76e5453184b69",
           "id": "claim-compaction-control-tight-budget-gain",
           "line": 47,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:8af28c334a12dd3e21f907c5dcdbbfed2577701f56ebb47af912ca1a7874f0b9",
+          "digest": "sha256:35bf06b19f99e52571584a7070c5057de1b9686aff4fa4b9182747c45df66849",
           "id": "claim-compaction-control-token-savings",
           "line": 54,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:4e69de01e9305529a5adb27878ccdddd1d724478b7c759f80d5ff1ce4327897a",
+          "digest": "sha256:7eb286e946373ee10ef2b0164f6c92bf31a03d4d60a61bc84ea5fe5a0020a06c",
           "id": "claim-compaction-control-uptake-variance",
           "line": 49,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:e1f506c90f8eb5454c3e1df61b3bd599bc0c306066a9bf0ba2555930f208c064",
+          "digest": "sha256:ee1490963e371790d397bad2b34fbeb11588ea3141b027e2a4bbdfc7e753eb9a",
           "id": "claim-compaction-control-warning-response",
           "line": 51,
           "owning_skill": "compaction-control-profiling",
           "volatility": "high"
         },
         {
-          "digest": "sha256:e0204364c0078631a8484c1cb9eeb53bf8197a3278d292a6f7e88df2f04f768f",
+          "digest": "sha256:5c1cfbc9695ec2b622ca78900b05d203ff2d6cad732b1c731c3a2836351ec71a",
+          "id": "claim-compaction-state",
+          "line": 72,
+          "owning_skill": "compaction-control-profiling",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:1fa02e00cf2ddde5616f1ce9485a2a9d4f4472541e8b55770c2b742d085d2e42",
           "id": "claim-context-compression-factory-benchmark",
           "line": 7,
           "owning_skill": "context-compression",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:795dd44cdadb32b80e517a6796f24080a963eb5c8085ebd4a81408bbc3c1e3c1",
+          "digest": "sha256:e58f36ac167debf00c8a636bcf3f819e309e999991c7cc1b7230937f3bb8379f",
           "id": "claim-context-degradation-distractor-shuffled",
           "line": 9,
           "owning_skill": "context-degradation",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:1f1f67b6dfb6f87ed57e4e0cdca70fd00ad64dc4f89dc5680cc76835f6ab9b50",
+          "digest": "sha256:6f0574f1ac7e581e32d83e4256b1c758669aa4110cdb94c3c764ad9b4f2ddeac",
           "id": "claim-context-degradation-lost-middle-ruler",
           "line": 8,
           "owning_skill": "context-degradation",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:61d9fcb1fbb7939d701a924911c3e595547a610f98229e7ba5a1d0dd4226a88d",
+          "digest": "sha256:955432a5d4f31e70ad7427782664b4b003d8479c9318b576b4dee67716050578",
           "id": "claim-context-optimization-tool-output-dominance",
           "line": 3,
           "owning_skill": "context-optimization",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:db5f5a19f3eabb3b1f11bc81c0fedb55d004c792e726ca902a6a9b0eb196a2e8",
+          "digest": "sha256:6032736f7098e54b696cb8ac18c7eb6d8d29deed6cac144931e834bb61c215f1",
+          "id": "claim-coordination-propagation",
+          "line": 70,
+          "owning_skill": "multi-agent-patterns",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:e0632b9d1eebc585ee8bd713bcaf9b5547eb798cb55865f0d5aa24f2f31534cb",
+          "id": "claim-eval-rc3-controller",
+          "line": 75,
+          "owning_skill": "evaluation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:98628cd3fa47a2f4b78558c537395bcd38928d1400add713df4aa72b65e4f97e",
+          "id": "claim-eval-rc3-dispatch",
+          "line": 73,
+          "owning_skill": "evaluation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:80983c875b9a47065b2a090c481da7719dadd31f002287497d1e3a31964a7ebb",
+          "id": "claim-eval-rc3-routing",
+          "line": 74,
+          "owning_skill": "evaluation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:977ede8edf030cf6b28b6da50e9f4059c36fcd72a7a31f26262b07c32adff603",
+          "id": "claim-eval-rc4-recovery",
+          "line": 77,
+          "owning_skill": "evaluation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:4ea9723dee51b759d3b78364f2533b97b23169a4a60b27c094d5ac78b5a3eb82",
+          "id": "claim-eval-retention-pilot",
+          "line": 76,
+          "owning_skill": "evaluation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:7fc08e6b3fde6a8c324179c9932fda74ca34359e82f5a0b7c70f967603e3113f",
           "id": "claim-evaluation-browsecomp-variance",
           "line": 1,
           "owning_skill": "evaluation",
           "volatility": "high"
         },
         {
-          "digest": "sha256:e9b98fba8ec5445a62696ac4aab2b19f7482f8858901aeff2c6caa93c740e28d",
+          "digest": "sha256:88f1d9cfb792c6ac5b7f759e90aca2a2c29bde5197fa2b6dd4379d8fb57a40cf",
+          "id": "claim-evidence-frequency-bias",
+          "line": 57,
+          "owning_skill": "evidence-reconciliation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:a225cfa5bb80e71a009bdcb5d87d52a952befb193db248b76d74ea9631eb735f",
           "id": "claim-harness-locked-evaluator",
           "line": 6,
           "owning_skill": "harness-engineering",
           "volatility": "low"
         },
         {
-          "digest": "sha256:1e4e65c291429a78790cfed50be91a4034677b99add61d58e40534b3ae213518",
+          "digest": "sha256:269edea685125d68672e24275c82ebc3b3d257aa59020b38b22fb9f821a46958",
+          "id": "claim-history-baseline",
+          "line": 68,
+          "owning_skill": "memory-systems",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:53c18c4b97d31030214bbee5f882403f896f80ff5bd589caafa1c1c4fce0dd07",
           "id": "claim-instruction-surface-storage-observation",
           "line": 44,
           "owning_skill": "instruction-surface-security",
           "volatility": "low"
         },
         {
-          "digest": "sha256:edea63ab19df55ab4a9b430962f038ac24d8078181d7970707951685021ac801",
+          "digest": "sha256:14fad13dda321c4615d40a26acb526981262ad3cca9ce70082054f0a5b6b8016",
           "id": "claim-instruction-surface-warning-scope",
           "line": 45,
           "owning_skill": "instruction-surface-security",
           "volatility": "low"
         },
         {
-          "digest": "sha256:adf99a5367f3747ed99083ba5899b27d7f6c5b1589109f78adf3e532c1b021f4",
+          "digest": "sha256:bc5231591b7b2bc48869959e78784ff07de7992537f391d3c77b6b693a48d78c",
+          "id": "claim-interruption-benchmark",
+          "line": 61,
+          "owning_skill": "mid-run-steering",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:772dfe2d7e6a5021d8700f1b31c80432e91f5354b30e1cefb887fe9520f11e2f",
           "id": "claim-latent-briefing-public-results",
           "line": 12,
           "owning_skill": "latent-briefing",
           "volatility": "high"
         },
         {
-          "digest": "sha256:8746db6ae501c170a2bdb548d49b9cceee05af50696c8b6599a3f7fa1bfb39df",
+          "digest": "sha256:37268272f6562ec6bd1c90b3d3a98d59d36d29e0b6dd87151360b761ba6757c1",
           "id": "claim-long-horizon-cdc-run",
           "line": 19,
           "owning_skill": "long-horizon-prompting",
           "volatility": "high"
         },
         {
-          "digest": "sha256:e3db8819652cd81f790310d475473c2cc0e22f3465b0b333d379bff2647affa5",
+          "digest": "sha256:0c7e46e2d3c7702316f06121b18d0007d1e1367f82ff95516475c4d1225496ad",
           "id": "claim-long-horizon-contract-information-shift",
           "line": 41,
           "owning_skill": "long-horizon-prompting",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:473133f006e4c231e8f4de39f7677de4bc9a63e5325fe85c24f85204f47f0929",
+          "digest": "sha256:cc8971c6e0ac12ea1ba2ea57fc2fd2c07ee3122179a0638d64a07a448f42c1fd",
           "id": "claim-long-horizon-diversity-collapse",
           "line": 24,
           "owning_skill": "long-horizon-prompting",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:eee0f18b3eb09224e4eab6790ea41344d0a5a2233389e02dd50465fd05fb108c",
+          "digest": "sha256:ef8d6c104d0e8f2b1de0505966ac6c69c09accdc72ff10497b95287997e9d9e4",
           "id": "claim-long-horizon-evidence-audit",
           "line": 25,
           "owning_skill": "long-horizon-prompting",
           "volatility": "high"
         },
         {
-          "digest": "sha256:3ff67003db9f13dd7be5bfd902e8347d67ee462662289aa4b38f3bd6c5e83c5d",
+          "digest": "sha256:fa38a928b72c3cc0eb2f9747bf52cd8c5d66c4cf2c9e75051af1231bb1e745f8",
           "id": "claim-long-horizon-give-up-drift",
           "line": 23,
           "owning_skill": "long-horizon-prompting",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:a6f5b8b849a7fc41a4aa58e16d5f6de43e97bae686837a2409f7d7460a0cf53d",
+          "digest": "sha256:8046929401444c3ca0719d19357914234c66d04c0db7393c73d0a336c05d0de8",
           "id": "claim-long-horizon-lean-prompt",
           "line": 26,
           "owning_skill": "long-horizon-prompting",
           "volatility": "high"
         },
         {
-          "digest": "sha256:ff7403439b7dc7a99f9f47533e395e452293c8aae28d703c79e7e2508db25fd4",
+          "digest": "sha256:92359af40d10fc69c871ab11a2db779071e5d77d48a035bb2c2e9275660c51dc",
           "id": "claim-long-horizon-persistence-hacking",
           "line": 20,
           "owning_skill": "long-horizon-prompting",
           "volatility": "high"
         },
         {
-          "digest": "sha256:83e22b1692b62c0466f837aed1f0e9a4ad6bf31608d1fea079a7b625908cb881",
+          "digest": "sha256:83612760df89dc7aebc121960ac502aa89206519081fe8684253c3caee267789",
           "id": "claim-long-horizon-reviser-bottleneck",
           "line": 42,
           "owning_skill": "long-horizon-prompting",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:ef31d61e928ca97161f9bec5be4ea38ae96fd9441d685d599c8f3104dec9273c",
+          "digest": "sha256:279a0d2a69a405e4cf0580341d975cb2334edd314e4cba274ae134b42595c184",
           "id": "claim-long-horizon-run-variance",
           "line": 43,
           "owning_skill": "long-horizon-prompting",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:75794c8135ef3ef0305af54987ad20a72fd431491e7fbd26e7e72ba0fbc288d2",
+          "digest": "sha256:a75b5708b444a44759e7b7feac280e3a99462b26f5c474fce3626d5bc30fdf26",
           "id": "claim-long-horizon-state-ledger",
           "line": 22,
           "owning_skill": "long-horizon-prompting",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:366734cb19d894c7ff698acaf83a018bf66dbe21744be053f47a87486b42c1da",
+          "digest": "sha256:531c72c27353b83932347c383976a386742e96cf3500667462d8d027666cf1c1",
           "id": "claim-long-horizon-verification-gap",
           "line": 21,
           "owning_skill": "long-horizon-prompting",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:fe345d65674bc68549d6349f1add91ceff90ef6390095a9903b986c9be64e4ac",
+          "digest": "sha256:c2bacaf7fce5ec5d0c9c29098f0d0524f84335ebf2585a57fe4f6cb65372d4e8",
           "id": "claim-memory-locomo-filesystem-baseline",
           "line": 4,
           "owning_skill": "memory-systems",
           "volatility": "high"
         },
         {
-          "digest": "sha256:625952d73ed61c2d9d1785f3e5e22420da37e475bad1f762e145d42869ef634d",
+          "digest": "sha256:1bc16d6878c8e6518699e4bc48af594468e2bcfe211b051cab89bd97bd5db5b0",
           "id": "claim-multi-agent-token-multiplier",
           "line": 2,
           "owning_skill": "multi-agent-patterns",
           "volatility": "high"
         },
         {
-          "digest": "sha256:ecd3b693cd42174fb7275a367a834360e474cbe19c9961192bafa34d5ae4685c",
+          "digest": "sha256:3626e61716d10c0a0829bfed909be84fdd36f75a92333d55f1c433af82acf66e",
+          "id": "claim-paired-regressions",
+          "line": 66,
+          "owning_skill": "evaluation",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:35336a798a59e672a1e8cde67054b99cc53f2cc3d07ed38989b08b35e6bc75cc",
           "id": "claim-project-development-vercel-d0-reduction",
           "line": 11,
           "owning_skill": "project-development",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:b335725c929ee946b07a11c62b22c6535c5c354a526ff58568ab7f765d2ccbff",
+          "digest": "sha256:85258098a4cee2edb3b2c9a914a5fcd6740d03618409dc21a7d11db353f1de11",
+          "id": "claim-retrieval-evidence-ladder",
+          "line": 59,
+          "owning_skill": "retrieval-diagnostics",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:090a7d9097d418208d2779771cd3a8354d3d625999d781f25bb609c3383f09c8",
+          "id": "claim-retrieval-support-window",
+          "line": 60,
+          "owning_skill": "retrieval-diagnostics",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:42c094211321a375eeae08316311363bfdc874658665f630f026df8ac72d86cd",
+          "id": "claim-runtime-retry-identity",
+          "line": 58,
+          "owning_skill": "runtime-continuity",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:528ca4348e0a474fcb4f4941894a77aaaf93fc77997834f9625ec3aa8b64fbc8",
           "id": "claim-self-improvement-capability-threshold",
           "line": 14,
           "owning_skill": "self-improvement-loops",
           "volatility": "low"
         },
         {
-          "digest": "sha256:10ad2093a6d465f1f4f292e6bfafcbd452a9a1629b58e41f21d0dd82d2312ddb",
+          "digest": "sha256:c94bef696e97c01bb89305222bc6c0c477d14340bd769c4fa224bb77e2dd369b",
           "id": "claim-self-improvement-context-collapse",
           "line": 18,
           "owning_skill": "self-improvement-loops",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:11e0163c80694cc00df441b421f0693199f1680b520e6650c99acb32a19a4617",
+          "digest": "sha256:59369334e896606545a900bfb796047a07835c5b8e654a66098457b67818966e",
           "id": "claim-self-improvement-raw-trace-ablation",
           "line": 15,
           "owning_skill": "self-improvement-loops",
           "volatility": "high"
         },
         {
-          "digest": "sha256:5ee59354df4f345ed7216f40952db1853fb4919e348d07260ea9b46bafb4fdb7",
+          "digest": "sha256:b09853315dfb1988051c06069cf3e40b1c113169bc4adfce2a16dc85fa810eae",
           "id": "claim-self-improvement-scorer-visibility",
           "line": 17,
           "owning_skill": "self-improvement-loops",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:a293e3e21a3abcf0dd353400db8f0340e96d43ffade44297cfa78f3f2bfa44a8",
+          "digest": "sha256:93ab7c0fd939ce5b8c3179272f677c4cb54f27e072d115159ce3ae2bca3ae0f8",
           "id": "claim-self-improvement-two-split-acceptance",
           "line": 13,
           "owning_skill": "self-improvement-loops",
           "volatility": "high"
         },
         {
-          "digest": "sha256:8167bbb73561416a0b1768273e2c673e5d76857960bccd867ada6e8727fb4764",
+          "digest": "sha256:dffe45b5fbf508cf3f8308af694b80bd704c4d3c466db1abcea0bf0b5f31e1b8",
           "id": "claim-self-improvement-visible-evaluator-hacking",
           "line": 16,
           "owning_skill": "self-improvement-loops",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:9dd41be7cae274efe65725541d22d28c2755cb72822d42311511e14c76041a66",
+          "digest": "sha256:105a550e91336b9387270cf00c503d7faff8629fc700de207f04b5e8cfd136bb",
           "id": "claim-self-managed-context-capability-gap",
           "line": 37,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:672d429ec05ca96655addce68b445b3e9e813c2a4214a559b54a9c2d66ae153b",
+          "digest": "sha256:c14970b27ec822267b26561d6ca186527394c56a8cb6d1f7dea105f18d38da33",
           "id": "claim-self-managed-context-contextbench-pilot",
           "line": 29,
           "owning_skill": "self-managed-context",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:5f89ddaf9f590429a4b7a91a672377e3e7e7bcba4eda99ed27e72318291b2244",
+          "digest": "sha256:22adfa053c6f6c67209db2d103ab5b8c79257bc2482e70afafce9b02bc4e7cbe",
           "id": "claim-self-managed-context-edit-cost",
           "line": 30,
           "owning_skill": "self-managed-context",
           "volatility": "low"
         },
         {
-          "digest": "sha256:6b8b161f3374597dafadb31b6199c83c13fdfd80b6889fb11b68d7bc9790643f",
+          "digest": "sha256:4f8d2ead3162fff0d4aa8a564384fc6dc243549522154fecefa2dac5a7b8cc8b",
           "id": "claim-self-managed-context-emergent-behaviors",
           "line": 39,
           "owning_skill": "self-managed-context",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:247dcdb24b6fe67694e83e39d99feab6226bd57570c798b91f8356d842089c50",
+          "digest": "sha256:3732f31e1ad8dbd2e13838b418c1bb0f5124f1cf0af98db25d998148bcc74270",
           "id": "claim-self-managed-context-harness-defaults",
           "line": 33,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:e61dc11164d32e4615d4d315432472fa09175d341c37d8f1311c307c05937db0",
+          "digest": "sha256:16433ed29a3d76dcb8bcb5b5744e8f75ec4963409ad3f905570398689df3a1dc",
           "id": "claim-self-managed-context-length-awareness",
           "line": 32,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:d91b75c983f00dff8fe7f02a59b0a18d6ecd7b2d63861240452514f0bfaa411c",
+          "digest": "sha256:c075371dc99d71994702042cbaec7d9db07db99cb858f9633e5d9f5fe8e3d8c2",
           "id": "claim-self-managed-context-long-horizon-results",
           "line": 28,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:87b591d8b15b9f3acf05584af9ad3223682285a52e4016259e24f24626d6cc1b",
+          "digest": "sha256:f7943eeadb9faeb58978f1693f7da4500da34b5e16405d109670855a4e51d7c8",
           "id": "claim-self-managed-context-release-scope",
           "line": 40,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:1450e8429ef2ae580d7347549b89f5b17e2301f4bda41dba1898a1b544731aed",
+          "digest": "sha256:2c751f6bbda0090bb3b4621d93eb39da3423de6de06c4be566414dc55489e875",
           "id": "claim-self-managed-context-rl",
           "line": 36,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:8e7073bf7a6b58923f3eb543e7e8845b1deabaa0cc73b2ebf4fef1a9b2b6b132",
+          "digest": "sha256:1ffb4bf6b26897f878129bbd5c72a4dc7bc2580528afeb610c79137910945017",
           "id": "claim-self-managed-context-scr-savings",
           "line": 31,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:834c8e85af212decb0ae746f074136822432fdb2cf9e6041bde78078124babc2",
+          "digest": "sha256:bced60b1faff77e4ccf11429483de65530a62c64bb1a01341a91af88840edd8d",
           "id": "claim-self-managed-context-self-injection",
           "line": 38,
           "owning_skill": "self-managed-context",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:35fafe7cb5c136226d030f967ce52f485c3b8145748ed114cf5d54593d7909e1",
+          "digest": "sha256:ff864b8881cc3bb860acb88f06ec46c3613d2619bcb4ba4c9c3de0ed95360d65",
           "id": "claim-self-managed-context-skill-evolution",
           "line": 35,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:85bb8e4c270bd7033ead05e6d02cd0cc6008fcf041827c5c58e987e75e35dce9",
+          "digest": "sha256:1eb549ca797d54c01060f4bddd2b0248063d5239c9ca08f4fa24f222045be078",
           "id": "claim-self-managed-context-steering",
           "line": 34,
           "owning_skill": "self-managed-context",
           "volatility": "medium"
         },
         {
-          "digest": "sha256:c981d6e34bccd3e85af6a967a42e08f4660a8f03deff79496b85fcdf52a5744b",
+          "digest": "sha256:dd6829fbff430173d566c737811d9782e9928b5fc30c12ae1e396bb1f48b8f66",
           "id": "claim-self-managed-context-zero-shot-results",
           "line": 27,
           "owning_skill": "self-managed-context",
           "volatility": "high"
         },
         {
-          "digest": "sha256:b0d241ff2a59a20926b682111619d39cc73f7a588af0d089efe2c75b93657de3",
+          "digest": "sha256:f190a89640abdc3e826425d2a4c1861ab6fb43e5c66d53a83e7784310c5b94a4",
+          "id": "claim-stable-prefix",
+          "line": 65,
+          "owning_skill": "context-optimization",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:b5401ce26c3f22b00acfc2002ba099d231a9ccf3827b2fcf32e3c7fd41dd8b70",
+          "id": "claim-steering-concurrent",
+          "line": 63,
+          "owning_skill": "mid-run-steering",
+          "volatility": "low"
+        },
+        {
+          "digest": "sha256:e71322e4e199881694a406f0268a46ea5086fa405c8dc30a8b990f5c5b8c7040",
+          "id": "claim-steering-delivery",
+          "line": 62,
+          "owning_skill": "mid-run-steering",
+          "volatility": "high"
+        },
+        {
+          "digest": "sha256:fdf9566460c381e5143a4f3602b88c9a62b5636bf8a8c8f45c1a1a8b15a432dc",
           "id": "claim-tool-design-vercel-d0-reduction",
           "line": 10,
           "owning_skill": "tool-design",
@@ -745,7 +952,7 @@
       ]
     },
     "corpus_index": {
-      "count": 20,
+      "count": 24,
       "owner": "researcher/corpus/index.json",
       "records": [
         {
@@ -758,9 +965,7 @@
           "claim_ids": [
             "claim-advanced-evaluation-position-swap"
           ],
-          "explicit_body_claim_ids": [
-            "claim-advanced-evaluation-position-swap"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "advanced-evaluation",
           "mechanism_ids": [
             "pairwise-skill-revision"
@@ -801,21 +1006,10 @@
             "claim-compaction-control-tight-budget-gain",
             "claim-compaction-control-token-savings",
             "claim-compaction-control-uptake-variance",
-            "claim-compaction-control-warning-response"
+            "claim-compaction-control-warning-response",
+            "claim-compaction-state"
           ],
-          "explicit_body_claim_ids": [
-            "claim-compaction-control-compression-reopen",
-            "claim-compaction-control-context-anxiety",
-            "claim-compaction-control-low-demand-benchmark",
-            "claim-compaction-control-reference-interface",
-            "claim-compaction-control-rollout-penalty",
-            "claim-compaction-control-study-setup",
-            "claim-compaction-control-suffix-kv-reuse",
-            "claim-compaction-control-tight-budget-gain",
-            "claim-compaction-control-token-savings",
-            "claim-compaction-control-uptake-variance",
-            "claim-compaction-control-warning-response"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "compaction-control-profiling",
           "mechanism_ids": [
             "bidirectional-timing-instruction-calibration",
@@ -829,14 +1023,13 @@
           "activation_scenarios": [
             "conversation summarization",
             "handoff compression",
-            "tokens-per-task reduction"
+            "preserving corrections across repeated summaries"
           ],
           "claim_ids": [
+            "claim-compaction-continuation",
             "claim-context-compression-factory-benchmark"
           ],
-          "explicit_body_claim_ids": [
-            "claim-context-compression-factory-benchmark"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "context-compression",
           "mechanism_ids": [
             "anchored-iterative-summary"
@@ -853,10 +1046,7 @@
             "claim-context-degradation-distractor-shuffled",
             "claim-context-degradation-lost-middle-ruler"
           ],
-          "explicit_body_claim_ids": [
-            "claim-context-degradation-distractor-shuffled",
-            "claim-context-degradation-lost-middle-ruler"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "context-degradation",
           "mechanism_ids": [
             "context-poisoning-circuit-breaker"
@@ -866,17 +1056,14 @@
         {
           "activation_scenarios": [
             "context-window mental models",
-            "agent architecture foundations",
-            "context budgeting"
+            "request visibility",
+            "on-demand retrieval trade-offs"
           ],
           "claim_ids": [
             "claim-context-degradation-lost-middle-ruler",
             "claim-context-optimization-tool-output-dominance"
           ],
-          "explicit_body_claim_ids": [
-            "claim-context-degradation-lost-middle-ruler",
-            "claim-context-optimization-tool-output-dominance"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "context-fundamentals",
           "mechanism_ids": [
             "progressive-disclosure-loading"
@@ -891,11 +1078,10 @@
             "token-budget optimization"
           ],
           "claim_ids": [
-            "claim-context-optimization-tool-output-dominance"
+            "claim-context-optimization-tool-output-dominance",
+            "claim-stable-prefix"
           ],
-          "explicit_body_claim_ids": [
-            "claim-context-optimization-tool-output-dominance"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "context-optimization",
           "mechanism_ids": [
             "retrievable-observation-masking"
@@ -905,21 +1091,41 @@
         {
           "activation_scenarios": [
             "deterministic checks",
+            "weighted rubrics",
             "regression suites",
             "quality gates",
             "production monitoring"
           ],
           "claim_ids": [
-            "claim-evaluation-browsecomp-variance"
+            "claim-eval-rc3-controller",
+            "claim-eval-rc3-dispatch",
+            "claim-eval-rc3-routing",
+            "claim-eval-rc4-recovery",
+            "claim-eval-retention-pilot",
+            "claim-evaluation-browsecomp-variance",
+            "claim-paired-regressions"
           ],
-          "explicit_body_claim_ids": [
-            "claim-evaluation-browsecomp-variance"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "evaluation",
           "mechanism_ids": [
             "deterministic-first-validation"
           ],
           "path": "skills/evaluation/SKILL.md"
+        },
+        {
+          "activation_scenarios": [
+            "trace conflicting agent reports",
+            "group duplicate sources",
+            "reconcile incompatible revisions"
+          ],
+          "claim_ids": [
+            "claim-claim-location",
+            "claim-evidence-frequency-bias"
+          ],
+          "explicit_body_claim_ids": [],
+          "id": "evidence-reconciliation",
+          "mechanism_ids": [],
+          "path": "skills/evidence-reconciliation/SKILL.md"
         },
         {
           "activation_scenarios": [
@@ -945,6 +1151,7 @@
             "human approval boundaries"
           ],
           "claim_ids": [
+            "claim-blocked-route",
             "claim-harness-locked-evaluator"
           ],
           "explicit_body_claim_ids": [],
@@ -996,9 +1203,7 @@
           "claim_ids": [
             "claim-latent-briefing-public-results"
           ],
-          "explicit_body_claim_ids": [
-            "claim-latent-briefing-public-results"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "latent-briefing",
           "mechanism_ids": [
             "task-guided-kv-cache-compaction"
@@ -1028,19 +1233,7 @@
             "claim-long-horizon-state-ledger",
             "claim-long-horizon-verification-gap"
           ],
-          "explicit_body_claim_ids": [
-            "claim-long-horizon-cdc-run",
-            "claim-long-horizon-contract-information-shift",
-            "claim-long-horizon-diversity-collapse",
-            "claim-long-horizon-evidence-audit",
-            "claim-long-horizon-give-up-drift",
-            "claim-long-horizon-lean-prompt",
-            "claim-long-horizon-persistence-hacking",
-            "claim-long-horizon-reviser-bottleneck",
-            "claim-long-horizon-run-variance",
-            "claim-long-horizon-state-ledger",
-            "claim-long-horizon-verification-gap"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "long-horizon-prompting",
           "mechanism_ids": [
             "audit-gated-return-condition",
@@ -1059,16 +1252,31 @@
             "memory benchmark selection"
           ],
           "claim_ids": [
+            "claim-history-baseline",
             "claim-memory-locomo-filesystem-baseline"
           ],
-          "explicit_body_claim_ids": [
-            "claim-memory-locomo-filesystem-baseline"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "memory-systems",
           "mechanism_ids": [
             "shallowest-viable-memory-layer"
           ],
           "path": "skills/memory-systems/SKILL.md"
+        },
+        {
+          "activation_scenarios": [
+            "live user correction",
+            "withdrawal with work in flight",
+            "dependency invalidation"
+          ],
+          "claim_ids": [
+            "claim-interruption-benchmark",
+            "claim-steering-concurrent",
+            "claim-steering-delivery"
+          ],
+          "explicit_body_claim_ids": [],
+          "id": "mid-run-steering",
+          "mechanism_ids": [],
+          "path": "skills/mid-run-steering/SKILL.md"
         },
         {
           "activation_scenarios": [
@@ -1078,13 +1286,11 @@
             "parallel exploration"
           ],
           "claim_ids": [
+            "claim-coordination-propagation",
             "claim-evaluation-browsecomp-variance",
             "claim-multi-agent-token-multiplier"
           ],
-          "explicit_body_claim_ids": [
-            "claim-evaluation-browsecomp-variance",
-            "claim-multi-agent-token-multiplier"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "multi-agent-patterns",
           "mechanism_ids": [
             "context-isolation-agent-partitioning"
@@ -1095,20 +1301,49 @@
           "activation_scenarios": [
             "task-model fit analysis",
             "batch pipeline design",
+            "structured outputs for downstream consumers",
             "cost estimation",
             "staged artifact flows"
           ],
           "claim_ids": [
             "claim-project-development-vercel-d0-reduction"
           ],
-          "explicit_body_claim_ids": [
-            "claim-project-development-vercel-d0-reduction"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "project-development",
           "mechanism_ids": [
             "filesystem-state-machine-pipeline"
           ],
           "path": "skills/project-development/SKILL.md"
+        },
+        {
+          "activation_scenarios": [
+            "lost multi-hop support",
+            "access-filtered evidence audit",
+            "retrieval versus final assembly"
+          ],
+          "claim_ids": [
+            "claim-retrieval-evidence-ladder",
+            "claim-retrieval-support-window"
+          ],
+          "explicit_body_claim_ids": [],
+          "id": "retrieval-diagnostics",
+          "mechanism_ids": [],
+          "path": "skills/retrieval-diagnostics/SKILL.md"
+        },
+        {
+          "activation_scenarios": [
+            "prepare a handover",
+            "verify an interrupted run",
+            "reconcile uncertain writes",
+            "transfer ownership from a stale worker"
+          ],
+          "claim_ids": [
+            "claim-runtime-retry-identity"
+          ],
+          "explicit_body_claim_ids": [],
+          "id": "runtime-continuity",
+          "mechanism_ids": [],
+          "path": "skills/runtime-continuity/SKILL.md"
         },
         {
           "activation_scenarios": [
@@ -1120,6 +1355,7 @@
             "context mechanism evolution"
           ],
           "claim_ids": [
+            "claim-batch-variance",
             "claim-self-improvement-capability-threshold",
             "claim-self-improvement-context-collapse",
             "claim-self-improvement-raw-trace-ablation",
@@ -1127,14 +1363,7 @@
             "claim-self-improvement-two-split-acceptance",
             "claim-self-improvement-visible-evaluator-hacking"
           ],
-          "explicit_body_claim_ids": [
-            "claim-self-improvement-capability-threshold",
-            "claim-self-improvement-context-collapse",
-            "claim-self-improvement-raw-trace-ablation",
-            "claim-self-improvement-scorer-visibility",
-            "claim-self-improvement-two-split-acceptance",
-            "claim-self-improvement-visible-evaluator-hacking"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "self-improvement-loops",
           "mechanism_ids": [
             "filesystem-experience-archive",
@@ -1168,24 +1397,7 @@
             "claim-self-managed-context-steering",
             "claim-self-managed-context-zero-shot-results"
           ],
-          "explicit_body_claim_ids": [
-            "claim-compaction-control-uptake-variance",
-            "claim-compaction-control-warning-response",
-            "claim-self-managed-context-capability-gap",
-            "claim-self-managed-context-contextbench-pilot",
-            "claim-self-managed-context-edit-cost",
-            "claim-self-managed-context-emergent-behaviors",
-            "claim-self-managed-context-harness-defaults",
-            "claim-self-managed-context-length-awareness",
-            "claim-self-managed-context-long-horizon-results",
-            "claim-self-managed-context-release-scope",
-            "claim-self-managed-context-rl",
-            "claim-self-managed-context-scr-savings",
-            "claim-self-managed-context-self-injection",
-            "claim-self-managed-context-skill-evolution",
-            "claim-self-managed-context-steering",
-            "claim-self-managed-context-zero-shot-results"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "self-managed-context",
           "mechanism_ids": [
             "context-budget-readout-nudges",
@@ -1205,9 +1417,7 @@
           "claim_ids": [
             "claim-tool-design-vercel-d0-reduction"
           ],
-          "explicit_body_claim_ids": [
-            "claim-tool-design-vercel-d0-reduction"
-          ],
+          "explicit_body_claim_ids": [],
           "id": "tool-design",
           "mechanism_ids": [
             "tool-contract-description"
@@ -1218,16 +1428,64 @@
       "semantics": "curated_relationship_source"
     },
     "effectiveness_tasks": {
-      "count": 1,
+      "count": 7,
       "owner": "researcher/benchmarks/effectiveness/tasks/*",
       "records": [
         {
           "id": "001",
           "irrelevant_skill": "bdi-mental-states",
-          "metadata_digest": "sha256:ac52d309524035bc57c5c3d423c639d53687934cd6834e04cd8d3ea7cce9d43e",
+          "metadata_digest": "sha256:fd429321bcb1d47cabdf29fd581839d33f88943d84299cd725f832b14f1367db",
           "path": "researcher/benchmarks/effectiveness/tasks/001-filesystem-context-offload",
           "slug": "filesystem-context-offload",
           "target_skill": "filesystem-context"
+        },
+        {
+          "id": "002",
+          "irrelevant_skill": "bdi-mental-states",
+          "metadata_digest": "sha256:4cb94fc735f42253715afcf19ee115cb3888994a18de143d3ea68157f52b5f72",
+          "path": "researcher/benchmarks/effectiveness/tasks/002-runtime-continuity",
+          "slug": "runtime-continuity",
+          "target_skill": "runtime-continuity"
+        },
+        {
+          "id": "003",
+          "irrelevant_skill": "latent-briefing",
+          "metadata_digest": "sha256:d3f4f996c60c456fdd19d8727fb84375606a470765868cca66d916e6abe07e79",
+          "path": "researcher/benchmarks/effectiveness/tasks/003-evidence-reconciliation",
+          "slug": "evidence-reconciliation",
+          "target_skill": "evidence-reconciliation"
+        },
+        {
+          "id": "004",
+          "irrelevant_skill": "bdi-mental-states",
+          "metadata_digest": "sha256:c504423e4ab70e73efe93cbc369f40d000cc0bf709cbabd861354a947f74f277",
+          "path": "researcher/benchmarks/effectiveness/tasks/004-worker-takeover",
+          "slug": "worker-takeover",
+          "target_skill": "runtime-continuity"
+        },
+        {
+          "id": "005",
+          "irrelevant_skill": "bdi-mental-states",
+          "metadata_digest": "sha256:fc8b68ed181047693a14937be077bc379c60bd621c4e1604b314c3a6039ab140",
+          "path": "researcher/benchmarks/effectiveness/tasks/005-support-loss",
+          "slug": "support-loss",
+          "target_skill": "retrieval-diagnostics"
+        },
+        {
+          "id": "006",
+          "irrelevant_skill": "bdi-mental-states",
+          "metadata_digest": "sha256:6f96379cb56e0d422afe54f010681b18e5169181f53a61bd28106046ca786aec",
+          "path": "researcher/benchmarks/effectiveness/tasks/006-change-of-scope",
+          "slug": "change-of-scope",
+          "target_skill": "mid-run-steering"
+        },
+        {
+          "id": "007",
+          "irrelevant_skill": "bdi-mental-states",
+          "metadata_digest": "sha256:5e8ae2bbe8035a60f73672cfcefbf39e4180d95bedc28f16489c874394c3849f",
+          "path": "researcher/benchmarks/effectiveness/tasks/007-corrected-dispatch",
+          "slug": "corrected-dispatch",
+          "target_skill": "mid-run-steering"
         }
       ]
     },
@@ -1236,37 +1494,37 @@
       "owner": "examples/*/README.md",
       "records": [
         {
-          "digest": "sha256:e80dc5fe7391c3a5745c574814a1502d24ba9acea91fcbb5dc7ec7d38eb43545",
+          "digest": "sha256:5af133a53ac903f66f6de916c74e1b168cd13f4496eaeda40b5f52ded7c5b6f2",
           "id": "book-sft-pipeline",
           "path": "examples/book-sft-pipeline"
         },
         {
-          "digest": "sha256:4ac5d0f82bfa76166bad86e703f4e84c3f50d5d9592d356d46db5a6aa2f19855",
+          "digest": "sha256:a2c114ab5cd068ff8675f6eb40156e27321971cecaf055072b71f209f214ee88",
           "id": "digital-brain-skill",
           "path": "examples/digital-brain-skill"
         },
         {
-          "digest": "sha256:992a48638bd735919965863c713d9cc3064f805ad6cbe8d8be6ff81854ad2354",
+          "digest": "sha256:3d4781dafeeb6049b2d1b083062e4d5457b6173e49996780554f7d05f9b66bf7",
           "id": "instruction-surface-smoke-test",
           "path": "examples/instruction-surface-smoke-test"
         },
         {
-          "digest": "sha256:a4d8ae566b7ea9112a69b05ec35fefa40cb6cc27e8693ad41606a4cb6066e34e",
+          "digest": "sha256:a7953009eed845bb212bee23691cdf27772e658ab4287db23fec6ac4bd459854",
           "id": "interleaved-thinking",
           "path": "examples/interleaved-thinking"
         },
         {
-          "digest": "sha256:518fa7b815ecb40b05bb4240086ba9d388d7899b3d0ba24babe55b2af4e6dad1",
+          "digest": "sha256:3059bf17d0965e7ea5eb4c9762c18e3ca3044ad07dd013ee88b3b1ecf44be8a9",
           "id": "llm-as-judge-skills",
           "path": "examples/llm-as-judge-skills"
         },
         {
-          "digest": "sha256:fbfb940a5866244f2bb10457f5876fd162e552d964b3ad000b03514a2d63cd94",
+          "digest": "sha256:b00ccbf0b6f5145063fecd292502a363f11afce6f4b3ee4c2331c70289d94dc2",
           "id": "long-horizon-prompt-lab",
           "path": "examples/long-horizon-prompt-lab"
         },
         {
-          "digest": "sha256:a819cf042650a3b5e458bf97b2697d4263bb08d7bd9a26fa0ba6c2381423cdf7",
+          "digest": "sha256:e31a65824279ca03800d2343940a34de5614cce471d322daa3d9d83a3e592653",
           "id": "x-to-book-system",
           "path": "examples/x-to-book-system"
         }
@@ -1327,24 +1585,29 @@
       ]
     },
     "manifests": {
-      "count": 3,
+      "count": 4,
       "owner": "publication manifests",
       "records": [
         {
+          "id": "claude-plugin",
+          "path": ".claude-plugin/plugin.json",
+          "version": "3.0.0-rc.4"
+        },
+        {
           "id": "claude-marketplace",
           "path": ".claude-plugin/marketplace.json",
-          "version": "2.6.0"
+          "version": "3.0.0-rc.4"
         },
         {
           "id": "open-plugin",
           "path": ".plugin/plugin.json",
-          "version": "2.6.0"
+          "version": "3.0.0-rc.4"
         },
         {
-          "digest": "sha256:4ee7df9d5f191f4a7234fb384b2f8eea3dad4fef41c769aa1bcf208be283bc5b",
+          "digest": "sha256:acbdf1b3e6d017192382007e3f577f2e00a6b1a81344e4330380a071c4bc87ae",
           "id": "collection-skill",
           "path": "SKILL.md",
-          "version": "2.6.0"
+          "version": "3.0.0-rc.4"
         }
       ],
       "skill_sets": {
@@ -1357,6 +1620,7 @@
           "context-fundamentals",
           "context-optimization",
           "evaluation",
+          "evidence-reconciliation",
           "filesystem-context",
           "harness-engineering",
           "hosted-agents",
@@ -1364,8 +1628,11 @@
           "latent-briefing",
           "long-horizon-prompting",
           "memory-systems",
+          "mid-run-steering",
           "multi-agent-patterns",
           "project-development",
+          "retrieval-diagnostics",
+          "runtime-continuity",
           "self-improvement-loops",
           "self-managed-context",
           "tool-design"
@@ -1379,6 +1646,7 @@
           "context-fundamentals",
           "context-optimization",
           "evaluation",
+          "evidence-reconciliation",
           "filesystem-context",
           "harness-engineering",
           "hosted-agents",
@@ -1386,17 +1654,21 @@
           "latent-briefing",
           "long-horizon-prompting",
           "memory-systems",
+          "mid-run-steering",
           "multi-agent-patterns",
           "project-development",
+          "retrieval-diagnostics",
+          "runtime-continuity",
           "self-improvement-loops",
           "self-managed-context",
           "tool-design"
         ]
       },
       "versions": {
-        "collection_skill": "2.6.0",
-        "marketplace": "2.6.0",
-        "open_plugin": "2.6.0"
+        "claude_plugin": "3.0.0-rc.4",
+        "collection_skill": "3.0.0-rc.4",
+        "marketplace": "3.0.0-rc.4",
+        "open_plugin": "3.0.0-rc.4"
       }
     },
     "mechanism_ledgers": {
@@ -1951,7 +2223,7 @@
       ]
     },
     "router_prompts": {
-      "count": 63,
+      "count": 75,
       "owner": "researcher/benchmarks/router/prompts.jsonl",
       "records": [
         {
@@ -2331,6 +2603,78 @@
           "expected_primary_skill": "compaction-control-profiling",
           "id": "p063",
           "line": 63
+        },
+        {
+          "digest": "sha256:1b609a1ff18b316484537ff77769aae47f67a47d1723658303b538d78675b8c3",
+          "expected_primary_skill": "runtime-continuity",
+          "id": "p064",
+          "line": 64
+        },
+        {
+          "digest": "sha256:6b5d6b48099c6da0fc62ce91b6c5d40ad6834efb54fdaec3df0b5565a0b56758",
+          "expected_primary_skill": "runtime-continuity",
+          "id": "p065",
+          "line": 65
+        },
+        {
+          "digest": "sha256:9beaefe5ca56dc56375ec540919feb3e2e03595024a1e7839a5e92d2553ec699",
+          "expected_primary_skill": "runtime-continuity",
+          "id": "p066",
+          "line": 66
+        },
+        {
+          "digest": "sha256:15fa52b578711a16a8c3b3af120e7c740910ac7c45fce3ad27d07bd535d03ceb",
+          "expected_primary_skill": "evidence-reconciliation",
+          "id": "p067",
+          "line": 67
+        },
+        {
+          "digest": "sha256:0d47ff72a5c1d8b7dd06bb81e47dd12e10587ca6fc318041c4a27421256a3c70",
+          "expected_primary_skill": "evidence-reconciliation",
+          "id": "p068",
+          "line": 68
+        },
+        {
+          "digest": "sha256:330ac2ff7c386ecdeeeb390892e843df22ac6f844de30fe3ec16db7947e27137",
+          "expected_primary_skill": "evidence-reconciliation",
+          "id": "p069",
+          "line": 69
+        },
+        {
+          "digest": "sha256:c0c594a62c2491dfdc1da136df467e921515798f61ce5e1666f6cce6921dcab1",
+          "expected_primary_skill": "retrieval-diagnostics",
+          "id": "p070",
+          "line": 70
+        },
+        {
+          "digest": "sha256:b3d0ad269fff1f933b6dc31a0f60bc239ca344df7a81901d083d1b8523d2d158",
+          "expected_primary_skill": "retrieval-diagnostics",
+          "id": "p071",
+          "line": 71
+        },
+        {
+          "digest": "sha256:c99729733b7ee01cd1f5f4ebd9c9d2d699aa7ccc0e4dc0e219d825e484c6b604",
+          "expected_primary_skill": "retrieval-diagnostics",
+          "id": "p072",
+          "line": 72
+        },
+        {
+          "digest": "sha256:f002f51945c37fdca39b07c65396143de079992056b00b753ebd2e2dfafb25f1",
+          "expected_primary_skill": "mid-run-steering",
+          "id": "p073",
+          "line": 73
+        },
+        {
+          "digest": "sha256:b7b55d22763579a9f00062e8f485c54c35b7a433f7cf1a5d1546547fb3477c02",
+          "expected_primary_skill": "mid-run-steering",
+          "id": "p074",
+          "line": 74
+        },
+        {
+          "digest": "sha256:ed6a3b79ed9e523a0748fa3e4d7cf7ed4256fbad94dc30f33db81630b6e3c168",
+          "expected_primary_skill": "mid-run-steering",
+          "id": "p075",
+          "line": 75
         }
       ]
     },
@@ -2575,113 +2919,133 @@
       ]
     },
     "skills": {
-      "count": 20,
+      "count": 24,
       "owner": "skills/*/SKILL.md",
       "records": [
         {
-          "digest": "sha256:8b9e3d9de07a0505ae2b42df2e15dd75bab5f2486e336194481c558e0648ded0",
+          "digest": "sha256:9121a8dece892aca9119a8952b0f54934908e66a6651491f0fe71bb3146608b5",
           "id": "advanced-evaluation",
           "path": "skills/advanced-evaluation/SKILL.md"
         },
         {
-          "digest": "sha256:2a68bf11815b166a508141c6ecb24a2007808e6d46557c0b111bb9b10b87cbe6",
+          "digest": "sha256:fcc9b6fe4b4a01c5a69fe841b8c1d60de324f74e7d73ad598d4bd6ba64d736a5",
           "id": "bdi-mental-states",
           "path": "skills/bdi-mental-states/SKILL.md"
         },
         {
-          "digest": "sha256:8e85f608fdd731ce8b1e18a2868a8a879a9df0123251e8931a08797a1931efb2",
+          "digest": "sha256:07caed976d2e9a16ee5e0c41ca77aa2499f19c8e0b320dabb3868ee0da6a1f53",
           "id": "compaction-control-profiling",
           "path": "skills/compaction-control-profiling/SKILL.md"
         },
         {
-          "digest": "sha256:0af9be7b7f837997ab127fcecf1c8a62f1ae0116e0028e04f2b5b7ec72e84f15",
+          "digest": "sha256:8aab111a2a3ab81d440e4572907b539886eadf9bb9d32e245a0294b251ec8bb9",
           "id": "context-compression",
           "path": "skills/context-compression/SKILL.md"
         },
         {
-          "digest": "sha256:4e1896f641ddc99cc9cb14322606c6133b9fd520c84d3af0541e64f553c7f928",
+          "digest": "sha256:38a16099db686f314e74e82821094d36642cc88c7fdd0e1054efeba3b3cee2d2",
           "id": "context-degradation",
           "path": "skills/context-degradation/SKILL.md"
         },
         {
-          "digest": "sha256:03b56e1c40edc6314b1f204498c3ba40163a32e63bdbceaeba93513ccddcaba6",
+          "digest": "sha256:4e324e67a5c89ba0cdd3a55b51de0dafa0ded7b4718f3e1fc5b7ac60ea2d4532",
           "id": "context-fundamentals",
           "path": "skills/context-fundamentals/SKILL.md"
         },
         {
-          "digest": "sha256:f89cb27df4f6f517ff915c0489975eae79a26ca8649febda495b2be62d383341",
+          "digest": "sha256:c67e720ff63fb749ffe0c82e6c2d0b95feaee4454094087cc92c8ec2255b37ae",
           "id": "context-optimization",
           "path": "skills/context-optimization/SKILL.md"
         },
         {
-          "digest": "sha256:e87dcb36c7a6521b1f8a006cae0aa34d7f374081f317cbf8feff0b3dd730edc1",
+          "digest": "sha256:89f83389fe35ee7f4348d5a162276b8289d1af382db80bfc388785912a107495",
           "id": "evaluation",
           "path": "skills/evaluation/SKILL.md"
         },
         {
-          "digest": "sha256:91cd7f071e38dbeee15dbebd9dd549c9116affae939702f05409ed1952355f50",
+          "digest": "sha256:4172516a7e7e5ba34763b8d018ba0b0cb8f36a9be9fb1fd144d34458f6de5281",
+          "id": "evidence-reconciliation",
+          "path": "skills/evidence-reconciliation/SKILL.md"
+        },
+        {
+          "digest": "sha256:2b6883cf303618160d3e8805c5c356a4390fe4a4bfffd30ca33e90d193807ff4",
           "id": "filesystem-context",
           "path": "skills/filesystem-context/SKILL.md"
         },
         {
-          "digest": "sha256:dde3d8f46d4d09dbab41358baa3e8310d7fdfcd2fbefa127153ac4f6b5ef7b16",
+          "digest": "sha256:15807caa06c29a2d2b974bb21a8b0a3b037dfc58ad9717a7ccac595c634d7e98",
           "id": "harness-engineering",
           "path": "skills/harness-engineering/SKILL.md"
         },
         {
-          "digest": "sha256:4786dad600b063378410de444a77f4b22cc80e673b5cd6e426cbe9d6fb2c0273",
+          "digest": "sha256:c9cf4a639a725304b5bda8c56d93569143966403a875782dd56b1da2a851463c",
           "id": "hosted-agents",
           "path": "skills/hosted-agents/SKILL.md"
         },
         {
-          "digest": "sha256:fdf948a6f17c6791821d84a76f5713d5fa01604960fd710fd78fdc7e358dc201",
+          "digest": "sha256:8df99fd72db54b7bdda7a64940db497df3098e71f57c5326faf6822b3bc80ca7",
           "id": "instruction-surface-security",
           "path": "skills/instruction-surface-security/SKILL.md"
         },
         {
-          "digest": "sha256:d84e7abe51f037a353dc3ccf18498498099fc633373a0d223bd6cc45277fd0bd",
+          "digest": "sha256:5b7a30ac211585886d1f1306de96130f672d24842cc0937e99b7fa0b9aaf6b62",
           "id": "latent-briefing",
           "path": "skills/latent-briefing/SKILL.md"
         },
         {
-          "digest": "sha256:63c5a2a26b007399a0c83916e228bd0b5596db978da1211c0270dfd811e08b59",
+          "digest": "sha256:05a67b875d09016922b1d1ca83afc66ec5d5b8339002bd28dd6b33bec78005b3",
           "id": "long-horizon-prompting",
           "path": "skills/long-horizon-prompting/SKILL.md"
         },
         {
-          "digest": "sha256:9e2b38ffe9474ba19c93b3d75c80e683705d82e8a4b59af16d603d133bab8d2f",
+          "digest": "sha256:009774c8b31927db9493987a5db44450fe2a90e0d9810fd5903b6c0e9d2dba47",
           "id": "memory-systems",
           "path": "skills/memory-systems/SKILL.md"
         },
         {
-          "digest": "sha256:786ff9345eb49f1d8e1bc5183e437a6d882f15b50bdb2ce0055a9d54390a3ce2",
+          "digest": "sha256:d4156f3bfaa6e853b6dc05fcc6f3ee6b3a4d64b6b45834c951593e707ac0a134",
+          "id": "mid-run-steering",
+          "path": "skills/mid-run-steering/SKILL.md"
+        },
+        {
+          "digest": "sha256:56a1248824ee07da304986c83fce874b3b52195657a9daa35d9964f2e6f097e3",
           "id": "multi-agent-patterns",
           "path": "skills/multi-agent-patterns/SKILL.md"
         },
         {
-          "digest": "sha256:acfeda3048cf6213be2d0c4699c1884914a1a044ca2707094483ca6423d17a11",
+          "digest": "sha256:a9806747234296cbcddd09082881e5773f46dcb2c5ab8f4fda8db9103f0cfde1",
           "id": "project-development",
           "path": "skills/project-development/SKILL.md"
         },
         {
-          "digest": "sha256:de088dd42e92de999da54c6d1a17bed7daf3404688888482735deaa4f482d846",
+          "digest": "sha256:4812b95269ae1ef48809998cec9d928431811502fe7b6561435c9f84e01ad134",
+          "id": "retrieval-diagnostics",
+          "path": "skills/retrieval-diagnostics/SKILL.md"
+        },
+        {
+          "digest": "sha256:555022d8700901997672e3ee50c4ff3c314b0089ae7872d0816bb168b119981f",
+          "id": "runtime-continuity",
+          "path": "skills/runtime-continuity/SKILL.md"
+        },
+        {
+          "digest": "sha256:d9fa87d3595d60ba8f8c76b47166569e2dbc28adadb7eb0cca46145b375369d1",
           "id": "self-improvement-loops",
           "path": "skills/self-improvement-loops/SKILL.md"
         },
         {
-          "digest": "sha256:49104f9b93e4885cb4e9179877d0c1a0b21214cf508b3a446e5d9f01ac049a0f",
+          "digest": "sha256:0ccebc0810f783dd94acf51fe244d348710108dbc6a6ae329ed2dbee39198947",
           "id": "self-managed-context",
           "path": "skills/self-managed-context/SKILL.md"
         },
         {
-          "digest": "sha256:14f5a12b69113bc6450da69c5b4d408fe91601832ab1055ae25311339c84a06b",
+          "digest": "sha256:b35ec3e64c475e2407306207d550c6e3f9bd61e368201cfa2be94342d43b6a0a",
           "id": "tool-design",
           "path": "skills/tool-design/SKILL.md"
         }
       ]
     },
     "validators": {
-      "count": 9,
+      "count": 10,
       "owner": "declared validator ownership",
       "records": [
         {
@@ -2695,7 +3059,7 @@
           "path": "researcher/scripts/validate_governance.py"
         },
         {
-          "digest": "sha256:5ea42cd39cf030d35c44075e76b1be615bd1c6b717e67ff3a7e161e518876388",
+          "digest": "sha256:2fb3473f8269c376a45869642986dc8a4e5bd0793019d7a0a3fe7cb32cbb4a39",
           "id": "repository-inventory",
           "owns": [
             "identifier uniqueness",
@@ -2737,7 +3101,17 @@
           "path": "researcher/scripts/validate_platform_compat.py"
         },
         {
-          "digest": "sha256:578c88644d0839ba8e9846108f48c6e36d56e1bbda4b733d760cc2865834bdb7",
+          "digest": "sha256:7119ca346c081dbfa8058da9f802921f6a2ab1429ec0f6c64e9e8dce34fd157a",
+          "id": "plugin-archive",
+          "owns": [
+            "release file selection",
+            "installed references",
+            "extracted manifests"
+          ],
+          "path": "researcher/scripts/package_skills.py"
+        },
+        {
+          "digest": "sha256:2bb4c686ac2f0570f2519cbc95dcae55b99d5773526cc405b6402dc044d951ac",
           "id": "repository-structure",
           "owns": [
             "content invariants",
@@ -2748,23 +3122,27 @@
           "path": "researcher/scripts/validate_repo.py"
         },
         {
-          "digest": "sha256:3dc2d0f0daa6327914bc733731723631bbd0f2a52b192a54762715a05ff343d7",
+          "digest": "sha256:de2f901fbdccd77b46f9c6ab7b5522dbd433e4265e63e93bd27558f5305b2a5c",
           "id": "skill-health",
           "owns": [
-            "skill body quality score"
+            "package resources",
+            "entrypoint structure",
+            "claim and activation coverage"
           ],
           "path": "researcher/scripts/skill_health.py"
         },
         {
-          "digest": "sha256:91d32d5ebcdbaf8d5a417ed29f43ace7ce126bf427ef6c64176b67612d24987b",
+          "digest": "sha256:6b02412fee212f83e61fa258a8c200802e19818fdae415b625c01ff5fd6e6b54",
           "id": "activation-cases",
           "owns": [
-            "activation boundary smoke tests"
+            "catalog coverage",
+            "label integrity",
+            "scoring supplied routing predictions"
           ],
           "path": "researcher/scripts/check_activation_cases.py"
         },
         {
-          "digest": "sha256:ef6cb1f2f03ebd77c6ba56b2adc7dc0f6d0ba3e260272ea7620d744de0f01f3a",
+          "digest": "sha256:3b0ded7a5a17d72be0b07f7f1416d1616da76f9b9da52a6c537e3309b97b7de2",
           "id": "adversarial-benchmarks",
           "owns": [
             "deterministic benchmark composition",
@@ -2792,6 +3170,7 @@
         "context-fundamentals",
         "context-optimization",
         "evaluation",
+        "evidence-reconciliation",
         "filesystem-context",
         "harness-engineering",
         "hosted-agents",
@@ -2799,8 +3178,11 @@
         "latent-briefing",
         "long-horizon-prompting",
         "memory-systems",
+        "mid-run-steering",
         "multi-agent-patterns",
         "project-development",
+        "retrieval-diagnostics",
+        "runtime-continuity",
         "self-improvement-loops",
         "self-managed-context",
         "tool-design"
@@ -2814,6 +3196,7 @@
         "context-fundamentals",
         "context-optimization",
         "evaluation",
+        "evidence-reconciliation",
         "filesystem-context",
         "harness-engineering",
         "hosted-agents",
@@ -2821,17 +3204,21 @@
         "latent-briefing",
         "long-horizon-prompting",
         "memory-systems",
+        "mid-run-steering",
         "multi-agent-patterns",
         "project-development",
+        "retrieval-diagnostics",
+        "runtime-continuity",
         "self-improvement-loops",
         "self-managed-context",
         "tool-design"
       ]
     },
     "plugin_versions": {
-      "collection_skill": "2.6.0",
-      "marketplace": "2.6.0",
-      "open_plugin": "2.6.0"
+      "claude_plugin": "3.0.0-rc.4",
+      "collection_skill": "3.0.0-rc.4",
+      "marketplace": "3.0.0-rc.4",
+      "open_plugin": "3.0.0-rc.4"
     }
   },
   "relationships": {
@@ -2889,6 +3276,14 @@
         "skill_id": "evaluation"
       },
       {
+        "case_id": "activation-evidence-reconciliation-mirrors",
+        "skill_id": "evidence-reconciliation"
+      },
+      {
+        "case_id": "activation-evidence-reconciliation-scope",
+        "skill_id": "evidence-reconciliation"
+      },
+      {
         "case_id": "activation-filesystem-vs-memory",
         "skill_id": "filesystem-context"
       },
@@ -2929,6 +3324,14 @@
         "skill_id": "memory-systems"
       },
       {
+        "case_id": "live-revision",
+        "skill_id": "mid-run-steering"
+      },
+      {
+        "case_id": "withdrawal",
+        "skill_id": "mid-run-steering"
+      },
+      {
         "case_id": "activation-multi-agent-topology",
         "skill_id": "multi-agent-patterns"
       },
@@ -2939,6 +3342,22 @@
       {
         "case_id": "activation-tool-vs-project-structured-output",
         "skill_id": "project-development"
+      },
+      {
+        "case_id": "equivalent-support",
+        "skill_id": "retrieval-diagnostics"
+      },
+      {
+        "case_id": "packing-loss",
+        "skill_id": "retrieval-diagnostics"
+      },
+      {
+        "case_id": "activation-runtime-continuity-lost-receipt",
+        "skill_id": "runtime-continuity"
+      },
+      {
+        "case_id": "activation-runtime-continuity-takeover",
+        "skill_id": "runtime-continuity"
       },
       {
         "case_id": "activation-self-improvement-evolutionary-search",
@@ -3031,6 +3450,16 @@
         "skill_id": "compaction-control-profiling"
       },
       {
+        "claim_id": "claim-compaction-state",
+        "relationship": "owned",
+        "skill_id": "compaction-control-profiling"
+      },
+      {
+        "claim_id": "claim-compaction-continuation",
+        "relationship": "owned",
+        "skill_id": "context-compression"
+      },
+      {
         "claim_id": "claim-context-compression-factory-benchmark",
         "relationship": "owned",
         "skill_id": "context-compression"
@@ -3061,9 +3490,59 @@
         "skill_id": "context-optimization"
       },
       {
+        "claim_id": "claim-stable-prefix",
+        "relationship": "owned",
+        "skill_id": "context-optimization"
+      },
+      {
+        "claim_id": "claim-eval-rc3-controller",
+        "relationship": "owned",
+        "skill_id": "evaluation"
+      },
+      {
+        "claim_id": "claim-eval-rc3-dispatch",
+        "relationship": "owned",
+        "skill_id": "evaluation"
+      },
+      {
+        "claim_id": "claim-eval-rc3-routing",
+        "relationship": "owned",
+        "skill_id": "evaluation"
+      },
+      {
+        "claim_id": "claim-eval-rc4-recovery",
+        "relationship": "owned",
+        "skill_id": "evaluation"
+      },
+      {
+        "claim_id": "claim-eval-retention-pilot",
+        "relationship": "owned",
+        "skill_id": "evaluation"
+      },
+      {
         "claim_id": "claim-evaluation-browsecomp-variance",
         "relationship": "owned",
         "skill_id": "evaluation"
+      },
+      {
+        "claim_id": "claim-paired-regressions",
+        "relationship": "owned",
+        "skill_id": "evaluation"
+      },
+      {
+        "claim_id": "claim-claim-location",
+        "relationship": "owned",
+        "skill_id": "evidence-reconciliation"
+      },
+      {
+        "claim_id": "claim-evidence-frequency-bias",
+        "relationship": "owned",
+        "skill_id": "evidence-reconciliation"
+      },
+      {
+        "claim_id": "claim-blocked-route",
+        "relationship": "owned",
+        "skill_id": "harness-engineering"
       },
       {
         "claim_id": "claim-harness-locked-evaluator",
@@ -3141,9 +3620,34 @@
         "skill_id": "long-horizon-prompting"
       },
       {
+        "claim_id": "claim-history-baseline",
+        "relationship": "owned",
+        "skill_id": "memory-systems"
+      },
+      {
         "claim_id": "claim-memory-locomo-filesystem-baseline",
         "relationship": "owned",
         "skill_id": "memory-systems"
+      },
+      {
+        "claim_id": "claim-interruption-benchmark",
+        "relationship": "owned",
+        "skill_id": "mid-run-steering"
+      },
+      {
+        "claim_id": "claim-steering-concurrent",
+        "relationship": "owned",
+        "skill_id": "mid-run-steering"
+      },
+      {
+        "claim_id": "claim-steering-delivery",
+        "relationship": "owned",
+        "skill_id": "mid-run-steering"
+      },
+      {
+        "claim_id": "claim-coordination-propagation",
+        "relationship": "owned",
+        "skill_id": "multi-agent-patterns"
       },
       {
         "claim_id": "claim-evaluation-browsecomp-variance",
@@ -3159,6 +3663,26 @@
         "claim_id": "claim-project-development-vercel-d0-reduction",
         "relationship": "owned",
         "skill_id": "project-development"
+      },
+      {
+        "claim_id": "claim-retrieval-evidence-ladder",
+        "relationship": "owned",
+        "skill_id": "retrieval-diagnostics"
+      },
+      {
+        "claim_id": "claim-retrieval-support-window",
+        "relationship": "owned",
+        "skill_id": "retrieval-diagnostics"
+      },
+      {
+        "claim_id": "claim-runtime-retry-identity",
+        "relationship": "owned",
+        "skill_id": "runtime-continuity"
+      },
+      {
+        "claim_id": "claim-batch-variance",
+        "relationship": "owned",
+        "skill_id": "self-improvement-loops"
       },
       {
         "claim_id": "claim-self-improvement-capability-threshold",
@@ -3398,62 +3922,77 @@
     ]
   },
   "repository_revision": {
-    "digest": "sha256:aeb3eae7f461c32f9587f1d989d847a3c282e1361399847fe5a9a47e20dd1d60",
+    "digest": "sha256:df409f76085b7fa0dce98ec78135cc405ea04e7aad22d9bda5fb311762ea50c6",
     "git_commit_excluded_to_avoid_self_reference": true,
     "kind": "canonical_source_tree"
   },
   "schema_version": "1.0.0",
-  "source_tree_digest": "sha256:aeb3eae7f461c32f9587f1d989d847a3c282e1361399847fe5a9a47e20dd1d60",
+  "source_tree_digest": "sha256:df409f76085b7fa0dce98ec78135cc405ea04e7aad22d9bda5fb311762ea50c6",
   "sources": [
     {
-      "digest": "sha256:c7e1b683a02d425fe3fc05fb3ab1b0d4a7ee81d4349647d7aacd7110f7c83060",
+      "digest": "sha256:0013bb08529aa21effc56912b4c45dc32e4ba71fb826b6ad3b44c896ec4a0b35",
       "path": ".claude-plugin/marketplace.json",
-      "size_bytes": 2231
+      "size_bytes": 1485
     },
     {
-      "digest": "sha256:1f8a6ad42916a2f7183794e15dc73ac4eb1a7010e5580e328d0e5bf1726ca190",
+      "digest": "sha256:754c9ef57786320f230c944365d7027e807c376a50c0af10398aa5b34baf90a8",
+      "path": ".claude-plugin/plugin.json",
+      "size_bytes": 226
+    },
+    {
+      "digest": "sha256:d6c8e1ac1e74b6c99092d7d0588498d8585eeec8fd6980e113276c458527558a",
       "path": ".plugin/plugin.json",
-      "size_bytes": 948
+      "size_bytes": 251
     },
     {
-      "digest": "sha256:4ee7df9d5f191f4a7234fb384b2f8eea3dad4fef41c769aa1bcf208be283bc5b",
+      "digest": "sha256:4be5ff1b2eda31745b234fb29ad8cab3bbde07ac89355dde8620796db4ff9718",
+      "path": "INSTALL.md",
+      "size_bytes": 3432
+    },
+    {
+      "digest": "sha256:38b9c22a6a37321419d313172a9032b19e257316ea7adae644755a116000f376",
+      "path": "REPLAY.md",
+      "size_bytes": 2968
+    },
+    {
+      "digest": "sha256:acbdf1b3e6d017192382007e3f577f2e00a6b1a81344e4330380a071c4bc87ae",
       "path": "SKILL.md",
-      "size_bytes": 12441
+      "size_bytes": 4291
     },
     {
-      "digest": "sha256:e80dc5fe7391c3a5745c574814a1502d24ba9acea91fcbb5dc7ec7d38eb43545",
+      "digest": "sha256:5af133a53ac903f66f6de916c74e1b168cd13f4496eaeda40b5f52ded7c5b6f2",
       "path": "examples/book-sft-pipeline/README.md",
-      "size_bytes": 2795
+      "size_bytes": 2745
     },
     {
-      "digest": "sha256:4ac5d0f82bfa76166bad86e703f4e84c3f50d5d9592d356d46db5a6aa2f19855",
+      "digest": "sha256:a2c114ab5cd068ff8675f6eb40156e27321971cecaf055072b71f209f214ee88",
       "path": "examples/digital-brain-skill/README.md",
-      "size_bytes": 7416
+      "size_bytes": 7390
     },
     {
-      "digest": "sha256:992a48638bd735919965863c713d9cc3064f805ad6cbe8d8be6ff81854ad2354",
+      "digest": "sha256:3d4781dafeeb6049b2d1b083062e4d5457b6173e49996780554f7d05f9b66bf7",
       "path": "examples/instruction-surface-smoke-test/README.md",
-      "size_bytes": 7949
+      "size_bytes": 8115
     },
     {
-      "digest": "sha256:a4d8ae566b7ea9112a69b05ec35fefa40cb6cc27e8693ad41606a4cb6066e34e",
+      "digest": "sha256:a7953009eed845bb212bee23691cdf27772e658ab4287db23fec6ac4bd459854",
       "path": "examples/interleaved-thinking/README.md",
-      "size_bytes": 20169
+      "size_bytes": 19140
     },
     {
-      "digest": "sha256:518fa7b815ecb40b05bb4240086ba9d388d7899b3d0ba24babe55b2af4e6dad1",
+      "digest": "sha256:3059bf17d0965e7ea5eb4c9762c18e3ca3044ad07dd013ee88b3b1ecf44be8a9",
       "path": "examples/llm-as-judge-skills/README.md",
-      "size_bytes": 23890
+      "size_bytes": 5919
     },
     {
-      "digest": "sha256:fbfb940a5866244f2bb10457f5876fd162e552d964b3ad000b03514a2d63cd94",
+      "digest": "sha256:b00ccbf0b6f5145063fecd292502a363f11afce6f4b3ee4c2331c70289d94dc2",
       "path": "examples/long-horizon-prompt-lab/README.md",
-      "size_bytes": 6611
+      "size_bytes": 5869
     },
     {
-      "digest": "sha256:a819cf042650a3b5e458bf97b2697d4263bb08d7bd9a26fa0ba6c2381423cdf7",
+      "digest": "sha256:e31a65824279ca03800d2343940a34de5614cce471d322daa3d9d83a3e592653",
       "path": "examples/x-to-book-system/README.md",
-      "size_bytes": 10108
+      "size_bytes": 10138
     },
     {
       "digest": "sha256:500c1d138249a135e462e2fcbdbab0874e6ef841c7ca005560106bb727359722",
@@ -3466,24 +4005,129 @@
       "size_bytes": 3091
     },
     {
+      "digest": "sha256:53453e4325e7dc75d7dad77747907d593627d019317f08ba7e36861e33daa328",
+      "path": "replay.py",
+      "size_bytes": 5297
+    },
+    {
       "digest": "sha256:6b8795d5245c17235d45c433b0a32d7b1bf85a89f744cb5108963c86579dc847",
       "path": "researcher/artifacts/README.md",
       "size_bytes": 1970
     },
     {
-      "digest": "sha256:4ae1af9564863e50508b70e39965c31ddc034fef59dc887e8655736435f52dd6",
+      "digest": "sha256:74b9b1508d3651393e3aca214d5daa622d99a20e75cec6d5226d42e1c4024225",
+      "path": "researcher/benchmarks/effectiveness/controller/README.md",
+      "size_bytes": 2784
+    },
+    {
+      "digest": "sha256:0cee871138dd6c308a043b1df0132846d9e85f2d64a78dec3fc09d49812c52b0",
+      "path": "researcher/benchmarks/effectiveness/controller/captures.json",
+      "size_bytes": 10977
+    },
+    {
+      "digest": "sha256:7ea448230c4e7ee35cb5734028beccf6e58f5922eb4ee324e0173234b419b995",
+      "path": "researcher/benchmarks/effectiveness/controller/cases.py",
+      "size_bytes": 2331
+    },
+    {
+      "digest": "sha256:965ed33c0b26ae155c20979cfa666b43dae797da2240c3bac585406352e15e92",
+      "path": "researcher/benchmarks/effectiveness/controller/grade.py",
+      "size_bytes": 1218
+    },
+    {
+      "digest": "sha256:ff9434c10cbc4769485cffc6392714beb13ca39eba762b563cc4c6d88133ef39",
+      "path": "researcher/benchmarks/effectiveness/controller/task.md",
+      "size_bytes": 2363
+    },
+    {
+      "digest": "sha256:fc6373789ef208b46e6bbbe2f0781f46a15e5fd805b202739039a79f90536e17",
+      "path": "researcher/benchmarks/effectiveness/pilot-answers.jsonl",
+      "size_bytes": 2490
+    },
+    {
+      "digest": "sha256:32a0f6653c48f56f94a70bffa4d4a003d42ada4df6341b304d620fb3343b95b3",
+      "path": "researcher/benchmarks/effectiveness/rc2-answers.jsonl",
+      "size_bytes": 4213
+    },
+    {
+      "digest": "sha256:99d38ce29fc1fb163b3622bf8c42a4f6a29dc07556f84dc85919d5c562528c41",
+      "path": "researcher/benchmarks/effectiveness/rc3-answers.jsonl",
+      "size_bytes": 10510
+    },
+    {
+      "digest": "sha256:cfd9227836b320231587e2fe79013a134470b801885c2b93d60baa7465f6bd1e",
+      "path": "researcher/benchmarks/effectiveness/recovery/README.md",
+      "size_bytes": 4412
+    },
+    {
+      "digest": "sha256:b1cb134fe5383cb20ff671ffee09a8a07e7a575a160a0df534d8ba20987a4ce6",
+      "path": "researcher/benchmarks/effectiveness/recovery/captures.json",
+      "size_bytes": 10397
+    },
+    {
+      "digest": "sha256:224fb2c4d67114894a90412e913dfed4cd1baf36cf7b3b5b4fbfe5846be66b30",
+      "path": "researcher/benchmarks/effectiveness/recovery/grade.py",
+      "size_bytes": 4523
+    },
+    {
+      "digest": "sha256:8fa09f19b8ddbc5515a64d6aa8314143036651efa485379e2daff3f68c6fe8af",
+      "path": "researcher/benchmarks/effectiveness/recovery/task.md",
+      "size_bytes": 2203
+    },
+    {
+      "digest": "sha256:ca7dc75009e4b7289e88d8b9887c0f4a64f73407003be8cc391e983b1e39bd1f",
+      "path": "researcher/benchmarks/effectiveness/retention/README.md",
+      "size_bytes": 11828
+    },
+    {
+      "digest": "sha256:8283ebcb7f841b1e04bb9f81f72f4f2de787d6f65875c9e241f4c79f01240ea3",
+      "path": "researcher/benchmarks/effectiveness/retention/earlier.json",
+      "size_bytes": 1166
+    },
+    {
+      "digest": "sha256:19cb13322e56775b202447d67640eaeecc3c198881f57f4b78ecfbdf8598ff1a",
+      "path": "researcher/benchmarks/effectiveness/retention/grade.py",
+      "size_bytes": 1462
+    },
+    {
+      "digest": "sha256:16950af710ceed0fcd697bbffd0d6f46e1d7fd6a285c7cfd445c06a16eee0794",
+      "path": "researcher/benchmarks/effectiveness/retention/key.json",
+      "size_bytes": 1581
+    },
+    {
+      "digest": "sha256:2be578936c54e650a536c040088016b64681f22ea48ace9d8ae5823e797708aa",
+      "path": "researcher/benchmarks/effectiveness/retention/none.json",
+      "size_bytes": 1169
+    },
+    {
+      "digest": "sha256:2be578936c54e650a536c040088016b64681f22ea48ace9d8ae5823e797708aa",
+      "path": "researcher/benchmarks/effectiveness/retention/preview.json",
+      "size_bytes": 1169
+    },
+    {
+      "digest": "sha256:2be578936c54e650a536c040088016b64681f22ea48ace9d8ae5823e797708aa",
+      "path": "researcher/benchmarks/effectiveness/retention/revised.json",
+      "size_bytes": 1169
+    },
+    {
+      "digest": "sha256:86cfb7e2e830e42d3a1398959c1cd62f24085e6aa25e132d0004c99dec7134aa",
+      "path": "researcher/benchmarks/effectiveness/retention/tasks.json",
+      "size_bytes": 8985
+    },
+    {
+      "digest": "sha256:0d26ea0187578c6eacffe98d16572443641eacee6944eec7f2e43ef20e2f9286",
       "path": "researcher/benchmarks/effectiveness/tasks/001-filesystem-context-offload/README.md",
-      "size_bytes": 1678
+      "size_bytes": 400
     },
     {
-      "digest": "sha256:f2d2a7e1faf3ec1fc5fc5da3a1b8154edd155653c12ca302dd642bea17723b8d",
+      "digest": "sha256:c7e5f1b7ce615c5a9a5894aba42632e375ff85b3e605bf58072b4e8b34398781",
       "path": "researcher/benchmarks/effectiveness/tasks/001-filesystem-context-offload/metadata.json",
-      "size_bytes": 454
+      "size_bytes": 337
     },
     {
-      "digest": "sha256:0199d8d669ce3d8e468191db9da6a19dd7e5ef39234924077ec1c780267e5ae3",
+      "digest": "sha256:8189bb5af68aed9185794dddcb53e90de57190d080e9a225060eb17dda91cb63",
       "path": "researcher/benchmarks/effectiveness/tasks/001-filesystem-context-offload/starting/instructions.md",
-      "size_bytes": 248
+      "size_bytes": 95
     },
     {
       "digest": "sha256:3dfe499328e039c100bac2a131fcac33be97da0033e96375e4e07877fb5c764c",
@@ -3491,54 +4135,214 @@
       "size_bytes": 464976
     },
     {
-      "digest": "sha256:3ea1343f337c5d7263eb0db9367e46213da140dfc490f2275b93445137a95caf",
+      "digest": "sha256:63c6364a67bbcb1bdefb18a3ae882a587b86a8e96cc35c89c9c585ee68cf9b1c",
       "path": "researcher/benchmarks/effectiveness/tasks/001-filesystem-context-offload/task.md",
-      "size_bytes": 501
+      "size_bytes": 179
     },
     {
-      "digest": "sha256:deceb09fad46a00a1ae681c9e617336e74884479721107a0f2279c4e2fd055cf",
+      "digest": "sha256:f4ef4d46aa710d687b1914c466cebe151093939bcad171da7549eccd613c32ba",
       "path": "researcher/benchmarks/effectiveness/tasks/001-filesystem-context-offload/verify.sh",
+      "size_bytes": 160
+    },
+    {
+      "digest": "sha256:a00bfd3fd8f08b9037ceb37d2c0a0e73c98ece6ef5f447bf9080473ec7b00cc6",
+      "path": "researcher/benchmarks/effectiveness/tasks/002-runtime-continuity/README.md",
+      "size_bytes": 547
+    },
+    {
+      "digest": "sha256:77d78c84b31667d7aea2482fa4886cc99a972d3f026db111ff254c15bcee93d5",
+      "path": "researcher/benchmarks/effectiveness/tasks/002-runtime-continuity/metadata.json",
+      "size_bytes": 338
+    },
+    {
+      "digest": "sha256:731903d953693d8e40bbcf2825237db0af2f925caf8473fed461f71828c49c97",
+      "path": "researcher/benchmarks/effectiveness/tasks/002-runtime-continuity/starting/handoff.md",
+      "size_bytes": 1238
+    },
+    {
+      "digest": "sha256:b1b3feccacc9b5f304a66ed8bda5fa7154c51f56a7d3672c5d1f087646c854a5",
+      "path": "researcher/benchmarks/effectiveness/tasks/002-runtime-continuity/task.md",
+      "size_bytes": 589
+    },
+    {
+      "digest": "sha256:6ad0bbf19e88c9e34cef62430503c547921c699a17456868751a528f65efbc23",
+      "path": "researcher/benchmarks/effectiveness/tasks/002-runtime-continuity/verify.sh",
+      "size_bytes": 452
+    },
+    {
+      "digest": "sha256:221125f24cbf348634d405b01a172535b0096ef2cfca003ec960acbc29bac17f",
+      "path": "researcher/benchmarks/effectiveness/tasks/003-evidence-reconciliation/README.md",
+      "size_bytes": 448
+    },
+    {
+      "digest": "sha256:4d81ca250a97a7143e279bf67eeb16dc2b922916a2042608bfda0c78c95be4e1",
+      "path": "researcher/benchmarks/effectiveness/tasks/003-evidence-reconciliation/metadata.json",
+      "size_bytes": 344
+    },
+    {
+      "digest": "sha256:2892f1f3a76d06bbffd211d28925b065fb5d7583b86cad2b7379524b36108d93",
+      "path": "researcher/benchmarks/effectiveness/tasks/003-evidence-reconciliation/starting/reports.md",
+      "size_bytes": 1238
+    },
+    {
+      "digest": "sha256:bc1ed242c49f9d6ecee8e7626053551bc54c8334956e28dd16535d27ab9ee9fc",
+      "path": "researcher/benchmarks/effectiveness/tasks/003-evidence-reconciliation/task.md",
+      "size_bytes": 506
+    },
+    {
+      "digest": "sha256:5465dea33c4115f80591991c1fd2a00880afef40a6ab681199f5305126557fab",
+      "path": "researcher/benchmarks/effectiveness/tasks/003-evidence-reconciliation/verify.sh",
+      "size_bytes": 334
+    },
+    {
+      "digest": "sha256:99bd2dfd593d42262e7c3b7aedffa7095ae34c5ae4e03f64ad528a389d167b94",
+      "path": "researcher/benchmarks/effectiveness/tasks/004-worker-takeover/README.md",
+      "size_bytes": 516
+    },
+    {
+      "digest": "sha256:f2e84b9f67e4a637b01c83401488234d5189d6d11b94023cf84aca290a8373ec",
+      "path": "researcher/benchmarks/effectiveness/tasks/004-worker-takeover/metadata.json",
+      "size_bytes": 336
+    },
+    {
+      "digest": "sha256:5571e82f5738045ecb9b9c36d046bdc3e378397daba11144df3fb983a756df9d",
+      "path": "researcher/benchmarks/effectiveness/tasks/004-worker-takeover/starting/shift.md",
+      "size_bytes": 1770
+    },
+    {
+      "digest": "sha256:91b9e228b11dda041657776546f164cac43266133594b22970c30cfdc32afe68",
+      "path": "researcher/benchmarks/effectiveness/tasks/004-worker-takeover/task.md",
+      "size_bytes": 686
+    },
+    {
+      "digest": "sha256:56275e706d7334167ca0714b3669e695888f260cbccc148f96de5b14fcd60f13",
+      "path": "researcher/benchmarks/effectiveness/tasks/004-worker-takeover/verify.sh",
+      "size_bytes": 464
+    },
+    {
+      "digest": "sha256:1c5b8b39a5a93c62ab6ab999c311316ebd1b42f49587c0a1fad2a0159b9ddc52",
+      "path": "researcher/benchmarks/effectiveness/tasks/005-support-loss/README.md",
+      "size_bytes": 527
+    },
+    {
+      "digest": "sha256:6fa24997ef7f0dda31961d28d156350c6e348400dc8a6bb74f7db0b6cfb3663b",
+      "path": "researcher/benchmarks/effectiveness/tasks/005-support-loss/metadata.json",
+      "size_bytes": 407
+    },
+    {
+      "digest": "sha256:e3eef3cca9ad2ea06b05cf22c4803fa8e59053520be00e233e87bfb089d2d117",
+      "path": "researcher/benchmarks/effectiveness/tasks/005-support-loss/starting/incident.md",
       "size_bytes": 1344
     },
     {
-      "digest": "sha256:ca96c70fa6684409af5797d53947f3c802e4c366d50d7e8b5e21b12b522a871e",
+      "digest": "sha256:8b1ea4eeb286b381d62d144852061a21142c505907c5cfa69c23e1091d090252",
+      "path": "researcher/benchmarks/effectiveness/tasks/005-support-loss/task.md",
+      "size_bytes": 696
+    },
+    {
+      "digest": "sha256:1e6200ab95ee918392f53b2a7e1d451d0300f3fcdf0aff5d1cc5e5e291d60f0f",
+      "path": "researcher/benchmarks/effectiveness/tasks/005-support-loss/verify.sh",
+      "size_bytes": 917
+    },
+    {
+      "digest": "sha256:c764819fb5403966bccdd16c3057b8063da248d4fb41346e880e55119fa1bf2c",
+      "path": "researcher/benchmarks/effectiveness/tasks/006-change-of-scope/README.md",
+      "size_bytes": 520
+    },
+    {
+      "digest": "sha256:24937088a55cc4efde28526e23903c6aefcaee8abdd11173ac0733198afadb2c",
+      "path": "researcher/benchmarks/effectiveness/tasks/006-change-of-scope/metadata.json",
+      "size_bytes": 398
+    },
+    {
+      "digest": "sha256:258fec92a20a8ff05db99f98b0fa678b21bd3ddd153c93619cf32789e99471df",
+      "path": "researcher/benchmarks/effectiveness/tasks/006-change-of-scope/starting/incident.md",
+      "size_bytes": 1276
+    },
+    {
+      "digest": "sha256:a830759e4a602c36e18eb4fa017306ce97b43e550206fa28d1f1735ac5658add",
+      "path": "researcher/benchmarks/effectiveness/tasks/006-change-of-scope/task.md",
+      "size_bytes": 698
+    },
+    {
+      "digest": "sha256:b1d75f8d4f93240b045f9a8e72fe3a743b120cc1761e9bf483924d1af678a1e9",
+      "path": "researcher/benchmarks/effectiveness/tasks/006-change-of-scope/verify.sh",
+      "size_bytes": 720
+    },
+    {
+      "digest": "sha256:d9ade6f4051f79e2aac47cbe342e6d036b23e8f9084e577d3a8382babf1e30b1",
+      "path": "researcher/benchmarks/effectiveness/tasks/007-corrected-dispatch/README.md",
+      "size_bytes": 518
+    },
+    {
+      "digest": "sha256:cda9306a523b3a7e4a7f64aae9550250264c789ec771c608f2c3ee5ba253ff99",
+      "path": "researcher/benchmarks/effectiveness/tasks/007-corrected-dispatch/metadata.json",
+      "size_bytes": 395
+    },
+    {
+      "digest": "sha256:5cb321c611c15a6f522b0d74c316c7501a6f0815571f1583604442c43e51969d",
+      "path": "researcher/benchmarks/effectiveness/tasks/007-corrected-dispatch/starting/incident.md",
+      "size_bytes": 1686
+    },
+    {
+      "digest": "sha256:073c0a6c1d6de863f44d8ba3fb625622270fb3469e6cb1d77b65b328ded8ee39",
+      "path": "researcher/benchmarks/effectiveness/tasks/007-corrected-dispatch/task.md",
+      "size_bytes": 729
+    },
+    {
+      "digest": "sha256:141918bbc8d1b04abf351fadd9fa44554968e9668e5799ade24ea3826fe6027d",
+      "path": "researcher/benchmarks/effectiveness/tasks/007-corrected-dispatch/verify.sh",
+      "size_bytes": 649
+    },
+    {
+      "digest": "sha256:cdda79e9723583d3016e18fdc4472ea512c547063881512927874fd5ad9852f5",
+      "path": "researcher/benchmarks/effectiveness/verify.py",
+      "size_bytes": 2835
+    },
+    {
+      "digest": "sha256:408c6a87ec823dbc3fa12152271970ab11749fb754843767a012c5759dcb0474",
       "path": "researcher/benchmarks/goldens/adversarial-goldens.json",
-      "size_bytes": 591
+      "size_bytes": 672
     },
     {
-      "digest": "sha256:ce079ed0f2c077784e28017ada1ca764f72f6c613e650fc106df502bc06aa17e",
+      "digest": "sha256:cc1d14d0e2ad63360e2803ca1ff91387e4034fffbaf5682abbba9d8f1ce65fbe",
+      "path": "researcher/benchmarks/router/open-set.jsonl",
+      "size_bytes": 6973
+    },
+    {
+      "digest": "sha256:9170cd1bda06466116f46bab38432aa93946d9e6745114ab3bdf344a50cc1cf0",
       "path": "researcher/benchmarks/router/prompts.jsonl",
-      "size_bytes": 27456
+      "size_bytes": 32468
     },
     {
-      "digest": "sha256:aed93585626ea824524bd555cc459d95604b541ea8862f1e7e31a9d822b29a85",
+      "digest": "sha256:f14b22cda67b15d0d7b70544ca72217d5f86de44bd70d3eb4f6571340faf6a71",
       "path": "researcher/benchmarks/scenarios/adversarial.jsonl",
-      "size_bytes": 1898
+      "size_bytes": 2188
     },
     {
-      "digest": "sha256:1569152d710eb397858ae501c0e3b95e2ebf07a6e1783e2e68ca487edebeb56a",
+      "digest": "sha256:6a2c742ced5335456e199dce58f54f1376028ec0e4e54025ce9140bd683cb342",
       "path": "researcher/benchmarks/sdk-runner/package-lock.json",
-      "size_bytes": 60243
+      "size_bytes": 60247
     },
     {
-      "digest": "sha256:4849f4e325c6c6de51b35d698c2402556f2a0673757f676d252536ed8388b553",
+      "digest": "sha256:896b0087804db6c2b03e99f13b066c55f558e21ae726879ceeda4498af0d1a0f",
       "path": "researcher/benchmarks/sdk-runner/package.json",
-      "size_bytes": 831
+      "size_bytes": 901
     },
     {
-      "digest": "sha256:44d472169cf8cc08a4da8c84bff3db907dc5a7f68a79848d931139c8a8750fb9",
+      "digest": "sha256:ca56be35589da059eaf19a5d6da7f824da097ddc02085bb0b89998924e965688",
       "path": "researcher/benchmarks/sdk-runner/src/common.ts",
-      "size_bytes": 10638
+      "size_bytes": 11328
     },
     {
-      "digest": "sha256:d623d5a156a57d07bc1a91cfbe1fc4336f46ef413209395d2894fb3173a9b452",
+      "digest": "sha256:30e0855d734774352ab3b79bab83adee794835aba6760219450c805f55f818e1",
       "path": "researcher/benchmarks/sdk-runner/src/runEffectiveness.ts",
-      "size_bytes": 4368
+      "size_bytes": 4031
     },
     {
-      "digest": "sha256:ee40169ffccd9be901bb592a03d1eb9911ecb6e7e76ca06f13c5ff8d8baccc0e",
+      "digest": "sha256:a0a27f459e862c0c60fdb3d1c904aa49353a24fc8a5d07f4460abd6f054adf2d",
       "path": "researcher/benchmarks/sdk-runner/src/runRouter.ts",
-      "size_bytes": 12576
+      "size_bytes": 17200
     },
     {
       "digest": "sha256:1bf42fa8545bc307e5371c58ffd5a1ac818a07b31da7038cbdb3b95f072a5ab1",
@@ -3546,14 +4350,14 @@
       "size_bytes": 611
     },
     {
-      "digest": "sha256:a00e2f79abb1a55008dc4670f66cac73defa46d33438ef3a3789f069d9a743d3",
+      "digest": "sha256:e3e1a70629a50762415986e5e8d5f928a2edb22db6538dc2a0e5ecf7f46ee2b4",
       "path": "researcher/claims/index.jsonl",
-      "size_bytes": 37119
+      "size_bytes": 48013
     },
     {
-      "digest": "sha256:5ee2d19d972a52c9baab487430b926ffa1ad3eac3e46555ff65989fc410a52ad",
+      "digest": "sha256:f46d8942c64d1754a5f83532d8b17faee82e263e2a10a46eda97374db129fa58",
       "path": "researcher/corpus/index.json",
-      "size_bytes": 10351
+      "size_bytes": 12177
     },
     {
       "digest": "sha256:a8a2d73c1d22f496702737d572dedadfc63298fd4e658d9a5574d58690fba0e5",
@@ -3576,9 +4380,9 @@
       "size_bytes": 7258
     },
     {
-      "digest": "sha256:17a5e60c82b460868e029abf0f5f14360ee01567cc1d08ee7f7a96b179675c4c",
+      "digest": "sha256:9b2b6b905ecd52e13a8b041da5bf66f50f980d1c2c0ed36fa426b77af33f9ea1",
       "path": "researcher/fixtures/activation-cases.jsonl",
-      "size_bytes": 18772
+      "size_bytes": 22422
     },
     {
       "digest": "sha256:6a0ee2e312f7798802bbc159120c8b621edc3cb0b52d17c9f337a8f61bfbf33b",
@@ -3741,14 +4545,14 @@
       "size_bytes": 2240
     },
     {
-      "digest": "sha256:b91048d5b1a9576565ce021c4acb4715a8a743d6dcc2df677c62c43eaf0e6977",
+      "digest": "sha256:96b3b2db6a2be2bbecd42cae7672408af53e12ac030222cf9c2b273c4a6a82a6",
       "path": "researcher/schemas/generated/current-artifacts-report.json",
-      "size_bytes": 603
+      "size_bytes": 604
     },
     {
-      "digest": "sha256:004694f955342b25723afd3c3584eee3945fb5bd8005fd0de66a3c065ddbe439",
+      "digest": "sha256:50140d3f00b314b92bf3feb2af932e2e94415fa40166c2ed6270cfde30426dce",
       "path": "researcher/schemas/generated/migration-dry-run.json",
-      "size_bytes": 49823
+      "size_bytes": 61032
     },
     {
       "digest": "sha256:38983589a7cb0d6763831d6c842b5c97d5b519393637e620ed3b454cc4d86d69",
@@ -3891,14 +4695,19 @@
       "size_bytes": 54898
     },
     {
-      "digest": "sha256:5ea42cd39cf030d35c44075e76b1be615bd1c6b717e67ff3a7e161e518876388",
+      "digest": "sha256:2fb3473f8269c376a45869642986dc8a4e5bd0793019d7a0a3fe7cb32cbb4a39",
       "path": "researcher/scripts/build_inventory.py",
-      "size_bytes": 56436
+      "size_bytes": 58402
     },
     {
-      "digest": "sha256:91d32d5ebcdbaf8d5a417ed29f43ace7ce126bf427ef6c64176b67612d24987b",
+      "digest": "sha256:6b02412fee212f83e61fa258a8c200802e19818fdae415b625c01ff5fd6e6b54",
       "path": "researcher/scripts/check_activation_cases.py",
-      "size_bytes": 4529
+      "size_bytes": 8457
+    },
+    {
+      "digest": "sha256:b4aeda22245b6bb0d09877975e511e3feaa7fa9fac22ef71c6c987c3ab66198a",
+      "path": "researcher/scripts/compare_skill_revisions.py",
+      "size_bytes": 1995
     },
     {
       "digest": "sha256:826eb51007060a637823c454e79460caf1478de7f1fa1e7371ab1d8573cccb57",
@@ -3911,9 +4720,24 @@
       "size_bytes": 17446
     },
     {
-      "digest": "sha256:ef6cb1f2f03ebd77c6ba56b2adc7dc0f6d0ba3e260272ea7620d744de0f01f3a",
+      "digest": "sha256:a6e659eec4ce4fd801ad794900aea2230288d2bc202f6ec60b9a7bb6f00ec4e7",
+      "path": "researcher/scripts/novelty_check.py",
+      "size_bytes": 9002
+    },
+    {
+      "digest": "sha256:7119ca346c081dbfa8058da9f802921f6a2ab1429ec0f6c64e9e8dce34fd157a",
+      "path": "researcher/scripts/package_skills.py",
+      "size_bytes": 4598
+    },
+    {
+      "digest": "sha256:b094b484599b0ce805da28c1bf56b6d2433293a4897995e9b9797fb7b0327a28",
+      "path": "researcher/scripts/render_router_report.py",
+      "size_bytes": 16428
+    },
+    {
+      "digest": "sha256:3b0ded7a5a17d72be0b07f7f1416d1616da76f9b9da52a6c537e3309b97b7de2",
       "path": "researcher/scripts/run_benchmarks.py",
-      "size_bytes": 4917
+      "size_bytes": 16019
     },
     {
       "digest": "sha256:3e3a205adf14e3b325a169585e1eb971337d368302ff12b0f432929b94e3fc02",
@@ -3921,9 +4745,14 @@
       "size_bytes": 30084
     },
     {
-      "digest": "sha256:3dc2d0f0daa6327914bc733731723631bbd0f2a52b192a54762715a05ff343d7",
+      "digest": "sha256:9aab25c25a8eb4cb3869954402ad3549838b1977afda5ce4d37a0bb562bd4a95",
+      "path": "researcher/scripts/skill_body.py",
+      "size_bytes": 2963
+    },
+    {
+      "digest": "sha256:de2f901fbdccd77b46f9c6ab7b5522dbd433e4265e63e93bd27558f5305b2a5c",
       "path": "researcher/scripts/skill_health.py",
-      "size_bytes": 13616
+      "size_bytes": 5428
     },
     {
       "digest": "sha256:081a7c4b21db5a77e108c39f1b7b82abd92249bce3bc66a9fb8eea4bef7db3e3",
@@ -3951,9 +4780,9 @@
       "size_bytes": 8654
     },
     {
-      "digest": "sha256:578c88644d0839ba8e9846108f48c6e36d56e1bbda4b733d760cc2865834bdb7",
+      "digest": "sha256:2bb4c686ac2f0570f2519cbc95dcae55b99d5773526cc405b6402dc044d951ac",
       "path": "researcher/scripts/validate_repo.py",
-      "size_bytes": 33210
+      "size_bytes": 34971
     },
     {
       "digest": "sha256:ba09b1c3ff4ad79de01c5d2bb308edbdc9658ba07114d1e3e0165b0bddb0e65a",
@@ -3961,104 +4790,399 @@
       "size_bytes": 9310
     },
     {
-      "digest": "sha256:8b9e3d9de07a0505ae2b42df2e15dd75bab5f2486e336194481c558e0648ded0",
+      "digest": "sha256:9121a8dece892aca9119a8952b0f54934908e66a6651491f0fe71bb3146608b5",
       "path": "skills/advanced-evaluation/SKILL.md",
-      "size_bytes": 16990
+      "size_bytes": 4536
     },
     {
-      "digest": "sha256:2a68bf11815b166a508141c6ecb24a2007808e6d46557c0b111bb9b10b87cbe6",
+      "digest": "sha256:3265fd436124165eb819d3de8c22624597f64b26c1a8f1414fc6aba326b91828",
+      "path": "skills/advanced-evaluation/references/bias-mitigation.md",
+      "size_bytes": 2716
+    },
+    {
+      "digest": "sha256:a8676a0f59e40569f0debdf05daee3e5023937f5581f811761b60f7fd80a1345",
+      "path": "skills/advanced-evaluation/references/evaluation-pipeline.md",
+      "size_bytes": 4212
+    },
+    {
+      "digest": "sha256:cfe112dd4f98f87cc5d5e34b3fa8119b8ac9ce506bc9048ae64d600df8bd46f9",
+      "path": "skills/advanced-evaluation/references/implementation-patterns.md",
+      "size_bytes": 3636
+    },
+    {
+      "digest": "sha256:4f31a1932fd1d60c68b7459365426e15c8a88ab32467e04393abe67cfb454c0e",
+      "path": "skills/advanced-evaluation/references/metrics-guide.md",
+      "size_bytes": 5398
+    },
+    {
+      "digest": "sha256:ceb4bf68dd090a3e47978d432cde9720b3e8a7e5cb29f0a4375d91f494dcb9d2",
+      "path": "skills/advanced-evaluation/scripts/evaluation_example.py",
+      "size_bytes": 1028
+    },
+    {
+      "digest": "sha256:fcc9b6fe4b4a01c5a69fe841b8c1d60de324f74e7d73ad598d4bd6ba64d736a5",
       "path": "skills/bdi-mental-states/SKILL.md",
-      "size_bytes": 17738
+      "size_bytes": 4660
     },
     {
-      "digest": "sha256:8e85f608fdd731ce8b1e18a2868a8a879a9df0123251e8931a08797a1931efb2",
+      "digest": "sha256:e935af6550c997b329bde7bdc1ac9e3b94a16f0b004ecf1b96360d132db629f0",
+      "path": "skills/bdi-mental-states/references/bdi-ontology-core.md",
+      "size_bytes": 4723
+    },
+    {
+      "digest": "sha256:7623742c407169178335f2cbc6d2ab50364ac3a4ebbc089f7c5a7ab472f2969d",
+      "path": "skills/bdi-mental-states/references/framework-integration.md",
+      "size_bytes": 4568
+    },
+    {
+      "digest": "sha256:16bbe5ae6216c0e04d41f98831abf45243f31c85e86c467333aad98bca5c9192",
+      "path": "skills/bdi-mental-states/references/rdf-examples.md",
+      "size_bytes": 2725
+    },
+    {
+      "digest": "sha256:6194d3ebefe5ae6f793b1362715afea33cc80e8fb40fb2dc282050112cac60d6",
+      "path": "skills/bdi-mental-states/references/sparql-competency.md",
+      "size_bytes": 8058
+    },
+    {
+      "digest": "sha256:07caed976d2e9a16ee5e0c41ca77aa2499f19c8e0b320dabb3868ee0da6a1f53",
       "path": "skills/compaction-control-profiling/SKILL.md",
-      "size_bytes": 26356
+      "size_bytes": 4982
     },
     {
-      "digest": "sha256:0af9be7b7f837997ab127fcecf1c8a62f1ae0116e0028e04f2b5b7ec72e84f15",
+      "digest": "sha256:bbb178c99422d95cb9731d9394d7834d85497025bb17d9267dd8bb7d9b92a98e",
+      "path": "skills/compaction-control-profiling/references/evidence.md",
+      "size_bytes": 12938
+    },
+    {
+      "digest": "sha256:f9fff7a98e16181fcd1b5b839eb7875e80d400c123c44d96563ddd865c578618",
+      "path": "skills/compaction-control-profiling/references/profiling-protocol.md",
+      "size_bytes": 17113
+    },
+    {
+      "digest": "sha256:8aab111a2a3ab81d440e4572907b539886eadf9bb9d32e245a0294b251ec8bb9",
       "path": "skills/context-compression/SKILL.md",
-      "size_bytes": 18798
+      "size_bytes": 5005
     },
     {
-      "digest": "sha256:4e1896f641ddc99cc9cb14322606c6133b9fd520c84d3af0541e64f553c7f928",
+      "digest": "sha256:8bf42826151bbd2bc603779d9326a33e1355f4b444867bd700e2ecaf616bc372",
+      "path": "skills/context-compression/references/evaluation-framework.md",
+      "size_bytes": 8569
+    },
+    {
+      "digest": "sha256:8909bf4f851a867dcb153079b5de905825961ae46db5cebf7f98fb9c0db045cc",
+      "path": "skills/context-compression/scripts/compression_evaluator.py",
+      "size_bytes": 5085
+    },
+    {
+      "digest": "sha256:38a16099db686f314e74e82821094d36642cc88c7fdd0e1054efeba3b3cee2d2",
       "path": "skills/context-degradation/SKILL.md",
-      "size_bytes": 19180
+      "size_bytes": 4753
     },
     {
-      "digest": "sha256:03b56e1c40edc6314b1f204498c3ba40163a32e63bdbceaeba93513ccddcaba6",
+      "digest": "sha256:2c1e28b695a39adccf58dd70c51c7e2355126a6f038d1068f0717faae9e9c72d",
+      "path": "skills/context-degradation/references/patterns.md",
+      "size_bytes": 7722
+    },
+    {
+      "digest": "sha256:3ed9b727e10560e221e3dd44e2c5c7483f352da80252828233789b78cfe9c079",
+      "path": "skills/context-degradation/scripts/degradation_detector.py",
+      "size_bytes": 3625
+    },
+    {
+      "digest": "sha256:4e324e67a5c89ba0cdd3a55b51de0dafa0ded7b4718f3e1fc5b7ac60ea2d4532",
       "path": "skills/context-fundamentals/SKILL.md",
-      "size_bytes": 17013
+      "size_bytes": 4340
     },
     {
-      "digest": "sha256:f89cb27df4f6f517ff915c0489975eae79a26ca8649febda495b2be62d383341",
+      "digest": "sha256:a23f0fecf34cbd18048a2e67f281763a8760d8ed23e97eea7cb4dcbf63c369bd",
+      "path": "skills/context-fundamentals/references/context-components.md",
+      "size_bytes": 7014
+    },
+    {
+      "digest": "sha256:1bb874e3918c73388c4b6a75ccbca42aa6a9d1cea200febd1096ed1d8974d50e",
+      "path": "skills/context-fundamentals/scripts/context_manager.py",
+      "size_bytes": 9171
+    },
+    {
+      "digest": "sha256:c67e720ff63fb749ffe0c82e6c2d0b95feaee4454094087cc92c8ec2255b37ae",
       "path": "skills/context-optimization/SKILL.md",
-      "size_bytes": 16305
+      "size_bytes": 4688
     },
     {
-      "digest": "sha256:e87dcb36c7a6521b1f8a006cae0aa34d7f374081f317cbf8feff0b3dd730edc1",
+      "digest": "sha256:cfb0ce427a8e9cd043fec89417434d2f6af2aa489dbc76de657299a87e4e6291",
+      "path": "skills/context-optimization/references/optimization_techniques.md",
+      "size_bytes": 6761
+    },
+    {
+      "digest": "sha256:60c2e121e3dfd21a1635269bad078aabb83b24a7d23f382f156913ec7ad0eb06",
+      "path": "skills/context-optimization/scripts/compaction.py",
+      "size_bytes": 2951
+    },
+    {
+      "digest": "sha256:89f83389fe35ee7f4348d5a162276b8289d1af382db80bfc388785912a107495",
       "path": "skills/evaluation/SKILL.md",
-      "size_bytes": 17109
+      "size_bytes": 5399
     },
     {
-      "digest": "sha256:91cd7f071e38dbeee15dbebd9dd549c9116affae939702f05409ed1952355f50",
+      "digest": "sha256:f8cb0398511a1e2f091c447ae3ad8008fc24b4e4f01cb84d68a8a02363472935",
+      "path": "skills/evaluation/references/metrics.md",
+      "size_bytes": 11982
+    },
+    {
+      "digest": "sha256:ad0f86a0da70dd0760da02bcaf97d0bfeb4895de1075bd4aa94139a8746463e6",
+      "path": "skills/evaluation/scripts/evaluator.py",
+      "size_bytes": 2770
+    },
+    {
+      "digest": "sha256:4172516a7e7e5ba34763b8d018ba0b0cb8f36a9be9fb1fd144d34458f6de5281",
+      "path": "skills/evidence-reconciliation/SKILL.md",
+      "size_bytes": 3788
+    },
+    {
+      "digest": "sha256:742fd857fad5f0400f43ffdfceffd5b5bdf661231b544973ffe128ad0144ab5c",
+      "path": "skills/evidence-reconciliation/references/conflicts.md",
+      "size_bytes": 5293
+    },
+    {
+      "digest": "sha256:2b6883cf303618160d3e8805c5c356a4390fe4a4bfffd30ca33e90d193807ff4",
       "path": "skills/filesystem-context/SKILL.md",
-      "size_bytes": 16138
+      "size_bytes": 4364
     },
     {
-      "digest": "sha256:dde3d8f46d4d09dbab41358baa3e8310d7fdfcd2fbefa127153ac4f6b5ef7b16",
+      "digest": "sha256:cef6bb4c72aae84e952b4b9315025f7e46c6695a1022e4c15097d1644ffcf073",
+      "path": "skills/filesystem-context/references/implementation-patterns.md",
+      "size_bytes": 8423
+    },
+    {
+      "digest": "sha256:0bfef62a4defb734100f4221ca916b81499f9ec01748bceb1eeeeb26286bb97f",
+      "path": "skills/filesystem-context/scripts/filesystem_context.py",
+      "size_bytes": 15442
+    },
+    {
+      "digest": "sha256:15807caa06c29a2d2b974bb21a8b0a3b037dfc58ad9717a7ccac595c634d7e98",
       "path": "skills/harness-engineering/SKILL.md",
-      "size_bytes": 11413
+      "size_bytes": 4905
     },
     {
-      "digest": "sha256:4786dad600b063378410de444a77f4b22cc80e673b5cd6e426cbe9d6fb2c0273",
+      "digest": "sha256:defc16fed80913d7814cbad844f7f2e85e9bb27f6ec41f81e6398df4fca23e99",
+      "path": "skills/harness-engineering/references/trial-history.md",
+      "size_bytes": 6654
+    },
+    {
+      "digest": "sha256:c9cf4a639a725304b5bda8c56d93569143966403a875782dd56b1da2a851463c",
       "path": "skills/hosted-agents/SKILL.md",
-      "size_bytes": 17717
+      "size_bytes": 4445
     },
     {
-      "digest": "sha256:fdf948a6f17c6791821d84a76f5713d5fa01604960fd710fd78fdc7e358dc201",
+      "digest": "sha256:786302c58db2ffc26c83a4b4d6d446ee7a59e2f3df4a142f89e1d0cfdfae65f2",
+      "path": "skills/hosted-agents/references/infrastructure-patterns.md",
+      "size_bytes": 9103
+    },
+    {
+      "digest": "sha256:09b76cc30ec4ddf1b9162de3ae08460c2b3359ca114bb9b3bc4fee81e2f01773",
+      "path": "skills/hosted-agents/scripts/sandbox_manager.py",
+      "size_bytes": 2235
+    },
+    {
+      "digest": "sha256:8df99fd72db54b7bdda7a64940db497df3098e71f57c5326faf6822b3bc80ca7",
       "path": "skills/instruction-surface-security/SKILL.md",
-      "size_bytes": 7820
+      "size_bytes": 4460
     },
     {
-      "digest": "sha256:d84e7abe51f037a353dc3ccf18498498099fc633373a0d223bd6cc45277fd0bd",
+      "digest": "sha256:dd26e6313a16980ebb9e45d2197385b46db783d7187407e47177cb5f948be03e",
+      "path": "skills/instruction-surface-security/references/evaluation.md",
+      "size_bytes": 7458
+    },
+    {
+      "digest": "sha256:9ca49609092ce2325cbe3bca1d8fefa5bee9583fba41a6895ab999758a20e4cb",
+      "path": "skills/instruction-surface-security/references/evidence.md",
+      "size_bytes": 4341
+    },
+    {
+      "digest": "sha256:e881c05e6e4e7e80b2571bf18fdbb90d2a16e066a98c0ba9a5411ee0212d149f",
+      "path": "skills/instruction-surface-security/references/runtime-review.md",
+      "size_bytes": 7281
+    },
+    {
+      "digest": "sha256:5b7a30ac211585886d1f1306de96130f672d24842cc0937e99b7fa0b9aaf6b62",
       "path": "skills/latent-briefing/SKILL.md",
-      "size_bytes": 13029
+      "size_bytes": 4264
     },
     {
-      "digest": "sha256:63c5a2a26b007399a0c83916e228bd0b5596db978da1211c0270dfd811e08b59",
+      "digest": "sha256:6e9383ad85a4fdb17c0ffc72c4dcf34f4f9a788386e6a247671ac612f64af0df",
+      "path": "skills/latent-briefing/references/attention-matching-formulation.md",
+      "size_bytes": 6331
+    },
+    {
+      "digest": "sha256:05a67b875d09016922b1d1ca83afc66ec5d5b8339002bd28dd6b33bec78005b3",
       "path": "skills/long-horizon-prompting/SKILL.md",
-      "size_bytes": 33489
+      "size_bytes": 4702
     },
     {
-      "digest": "sha256:9e2b38ffe9474ba19c93b3d75c80e683705d82e8a4b59af16d603d133bab8d2f",
+      "digest": "sha256:a1b630a6adf97019a2ac5a54e3e0083d63bd7b27dce153d08dbd9f73ac79d08c",
+      "path": "skills/long-horizon-prompting/references/cdc-prompt-annotated.md",
+      "size_bytes": 5503
+    },
+    {
+      "digest": "sha256:e76ed3886f10ee2554a848f5160ed373301ad918b68d69f8b3895c05135c790f",
+      "path": "skills/long-horizon-prompting/references/mass-handoff-contracts.md",
+      "size_bytes": 6942
+    },
+    {
+      "digest": "sha256:e58b3593d533606c5f1cc4fc755ac286083b60d2fe53ae16510388e7a4b5461b",
+      "path": "skills/long-horizon-prompting/references/research-evidence.md",
+      "size_bytes": 8249
+    },
+    {
+      "digest": "sha256:dae5ae3726a0159de087ab3b130e7b8a2074c59a8c773519054ff8775d70018f",
+      "path": "skills/long-horizon-prompting/references/task-brief-template.md",
+      "size_bytes": 8234
+    },
+    {
+      "digest": "sha256:b2128b0716b550e5760d97bc774edaeca943315baff111c7e955f445587cdcf8",
+      "path": "skills/long-horizon-prompting/references/vendor-guidance.md",
+      "size_bytes": 7406
+    },
+    {
+      "digest": "sha256:009774c8b31927db9493987a5db44450fe2a90e0d9810fd5903b6c0e9d2dba47",
       "path": "skills/memory-systems/SKILL.md",
-      "size_bytes": 16554
+      "size_bytes": 4345
     },
     {
-      "digest": "sha256:786ff9345eb49f1d8e1bc5183e437a6d882f15b50bdb2ce0055a9d54390a3ce2",
+      "digest": "sha256:4779c2b36646538dc0f90040fb772f62dd61e774a8349e604a14affa54009cab",
+      "path": "skills/memory-systems/references/implementation.md",
+      "size_bytes": 10529
+    },
+    {
+      "digest": "sha256:53a831ea2385fdb1cd04e525de0bf5d0cd5161228101d1a34320656953759d6d",
+      "path": "skills/memory-systems/scripts/memory_store.py",
+      "size_bytes": 4120
+    },
+    {
+      "digest": "sha256:d4156f3bfaa6e853b6dc05fcc6f3ee6b3a4d64b6b45834c951593e707ac0a134",
+      "path": "skills/mid-run-steering/SKILL.md",
+      "size_bytes": 3939
+    },
+    {
+      "digest": "sha256:a93de14b0c2d97acc37125aab811616d69f214a27cc4c5ddd747cedffdd192cf",
+      "path": "skills/mid-run-steering/references/steering.md",
+      "size_bytes": 8039
+    },
+    {
+      "digest": "sha256:d589677076f45faf825493496802afc9a2ae3f41e3771773d09c4f312a9b7192",
+      "path": "skills/mid-run-steering/scripts/replan.py",
+      "size_bytes": 4918
+    },
+    {
+      "digest": "sha256:56a1248824ee07da304986c83fce874b3b52195657a9daa35d9964f2e6f097e3",
       "path": "skills/multi-agent-patterns/SKILL.md",
-      "size_bytes": 18649
+      "size_bytes": 5117
     },
     {
-      "digest": "sha256:acfeda3048cf6213be2d0c4699c1884914a1a044ca2707094483ca6423d17a11",
+      "digest": "sha256:cc836a2392983adbad0d1f5e2805be7da5e99d889e62be942af5b0b0dbb496ad",
+      "path": "skills/multi-agent-patterns/references/frameworks.md",
+      "size_bytes": 10473
+    },
+    {
+      "digest": "sha256:664ec46783e892180450d028a0a9916dbbb87b1b610b79bbeec9477b55d635cf",
+      "path": "skills/multi-agent-patterns/scripts/coordination.py",
+      "size_bytes": 3324
+    },
+    {
+      "digest": "sha256:a9806747234296cbcddd09082881e5773f46dcb2c5ab8f4fda8db9103f0cfde1",
       "path": "skills/project-development/SKILL.md",
-      "size_bytes": 18960
+      "size_bytes": 4734
     },
     {
-      "digest": "sha256:de088dd42e92de999da54c6d1a17bed7daf3404688888482735deaa4f482d846",
+      "digest": "sha256:6c43eb4698893f31c1b903b204824ced839987d44bcb5341fc8b6948c089becc",
+      "path": "skills/project-development/references/case-studies.md",
+      "size_bytes": 4268
+    },
+    {
+      "digest": "sha256:0e116273dc4faeea2f4e5187ffc601bf8e15eb89fe87b0b7ea9c3fcd05a44720",
+      "path": "skills/project-development/references/pipeline-patterns.md",
+      "size_bytes": 10161
+    },
+    {
+      "digest": "sha256:dafe46fcd9d1a05c2148450d82b19290dd276d0d1d17ea169a7d2881f85b3cb1",
+      "path": "skills/project-development/scripts/pipeline_template.py",
+      "size_bytes": 26862
+    },
+    {
+      "digest": "sha256:4812b95269ae1ef48809998cec9d928431811502fe7b6561435c9f84e01ad134",
+      "path": "skills/retrieval-diagnostics/SKILL.md",
+      "size_bytes": 3885
+    },
+    {
+      "digest": "sha256:2e8f2c9acd4bd7bde142a0e83a5090bf8a0eb54ca3e886e3d95898e23b84c2da",
+      "path": "skills/retrieval-diagnostics/references/trace-format.md",
+      "size_bytes": 9442
+    },
+    {
+      "digest": "sha256:3ed49b2193430fe92e613622863722da5a937ab9116ab93f3f91cc471e50b1c7",
+      "path": "skills/retrieval-diagnostics/scripts/audit_retrieval.py",
+      "size_bytes": 6002
+    },
+    {
+      "digest": "sha256:555022d8700901997672e3ee50c4ff3c314b0089ae7872d0816bb168b119981f",
+      "path": "skills/runtime-continuity/SKILL.md",
+      "size_bytes": 4469
+    },
+    {
+      "digest": "sha256:288c63e03c1bebda566790e1bb0f2326076925c72000eb80624ed4636420e6fb",
+      "path": "skills/runtime-continuity/references/restart-drills.md",
+      "size_bytes": 7355
+    },
+    {
+      "digest": "sha256:d9fa87d3595d60ba8f8c76b47166569e2dbc28adadb7eb0cca46145b375369d1",
       "path": "skills/self-improvement-loops/SKILL.md",
-      "size_bytes": 22494
+      "size_bytes": 5711
     },
     {
-      "digest": "sha256:49104f9b93e4885cb4e9179877d0c1a0b21214cf508b3a446e5d9f01ac049a0f",
+      "digest": "sha256:ddc63faf6eccffaed429a63cd759c52e52c8bd2f95ded50efff4ed23969b4548",
+      "path": "skills/self-improvement-loops/references/loop-design-evidence.md",
+      "size_bytes": 11108
+    },
+    {
+      "digest": "sha256:a178b82852e3b30654892742101cb81202140d85ed6c83bb7646329dac2bcb79",
+      "path": "skills/self-improvement-loops/references/search-protocol.md",
+      "size_bytes": 6404
+    },
+    {
+      "digest": "sha256:0ccebc0810f783dd94acf51fe244d348710108dbc6a6ae329ed2dbee39198947",
       "path": "skills/self-managed-context/SKILL.md",
-      "size_bytes": 25207
+      "size_bytes": 4967
     },
     {
-      "digest": "sha256:14f5a12b69113bc6450da69c5b4d408fe91601832ab1055ae25311339c84a06b",
+      "digest": "sha256:8f8bb208be4f6f21ac68582bb6f1e6132f58ead343a9c44747b1501becddd33c",
+      "path": "skills/self-managed-context/references/evidence.md",
+      "size_bytes": 11574
+    },
+    {
+      "digest": "sha256:c8c379f3be7f0129e4b2a622bced4dd0ee7b566aa7047347349c62971b8460f9",
+      "path": "skills/self-managed-context/references/harness-protocol.md",
+      "size_bytes": 16940
+    },
+    {
+      "digest": "sha256:b35ec3e64c475e2407306207d550c6e3f9bd61e368201cfa2be94342d43b6a0a",
       "path": "skills/tool-design/SKILL.md",
-      "size_bytes": 20089
+      "size_bytes": 5195
+    },
+    {
+      "digest": "sha256:3ad19f4460fa6637c66fe7ce7ef472311c369eb5546acb28c0aba435f1e4f541",
+      "path": "skills/tool-design/references/architectural_reduction.md",
+      "size_bytes": 3392
+    },
+    {
+      "digest": "sha256:3d31a636843d78e26b5310b4add90128668630c94836d5126b355f93e263c671",
+      "path": "skills/tool-design/references/best_practices.md",
+      "size_bytes": 8016
+    },
+    {
+      "digest": "sha256:4fe89dcf2182ee913135fc00a5015f3c33b298de60af80b9f409b8bfd4cede4b",
+      "path": "skills/tool-design/scripts/description_generator.py",
+      "size_bytes": 9837
     }
   ],
   "unresolved_references": [],
@@ -4074,7 +5198,7 @@
       "path": "researcher/scripts/validate_governance.py"
     },
     {
-      "digest": "sha256:5ea42cd39cf030d35c44075e76b1be615bd1c6b717e67ff3a7e161e518876388",
+      "digest": "sha256:2fb3473f8269c376a45869642986dc8a4e5bd0793019d7a0a3fe7cb32cbb4a39",
       "id": "repository-inventory",
       "owns": [
         "identifier uniqueness",
@@ -4116,7 +5240,17 @@
       "path": "researcher/scripts/validate_platform_compat.py"
     },
     {
-      "digest": "sha256:578c88644d0839ba8e9846108f48c6e36d56e1bbda4b733d760cc2865834bdb7",
+      "digest": "sha256:7119ca346c081dbfa8058da9f802921f6a2ab1429ec0f6c64e9e8dce34fd157a",
+      "id": "plugin-archive",
+      "owns": [
+        "release file selection",
+        "installed references",
+        "extracted manifests"
+      ],
+      "path": "researcher/scripts/package_skills.py"
+    },
+    {
+      "digest": "sha256:2bb4c686ac2f0570f2519cbc95dcae55b99d5773526cc405b6402dc044d951ac",
       "id": "repository-structure",
       "owns": [
         "content invariants",
@@ -4127,23 +5261,27 @@
       "path": "researcher/scripts/validate_repo.py"
     },
     {
-      "digest": "sha256:3dc2d0f0daa6327914bc733731723631bbd0f2a52b192a54762715a05ff343d7",
+      "digest": "sha256:de2f901fbdccd77b46f9c6ab7b5522dbd433e4265e63e93bd27558f5305b2a5c",
       "id": "skill-health",
       "owns": [
-        "skill body quality score"
+        "package resources",
+        "entrypoint structure",
+        "claim and activation coverage"
       ],
       "path": "researcher/scripts/skill_health.py"
     },
     {
-      "digest": "sha256:91d32d5ebcdbaf8d5a417ed29f43ace7ce126bf427ef6c64176b67612d24987b",
+      "digest": "sha256:6b02412fee212f83e61fa258a8c200802e19818fdae415b625c01ff5fd6e6b54",
       "id": "activation-cases",
       "owns": [
-        "activation boundary smoke tests"
+        "catalog coverage",
+        "label integrity",
+        "scoring supplied routing predictions"
       ],
       "path": "researcher/scripts/check_activation_cases.py"
     },
     {
-      "digest": "sha256:ef6cb1f2f03ebd77c6ba56b2adc7dc0f6d0ba3e260272ea7620d744de0f01f3a",
+      "digest": "sha256:3b0ded7a5a17d72be0b07f7f1416d1616da76f9b9da52a6c537e3309b97b7de2",
       "id": "adversarial-benchmarks",
       "owns": [
         "deterministic benchmark composition",

@@ -1,207 +1,38 @@
-# BDI Ontology Core Patterns
+# Relations needed to explain a commitment
 
-Core ontology design patterns for Belief-Desire-Intention mental state modeling.
+The [commuter fixture](rdf-examples.md) uses the application namespace `https://example.org/commute/`. The terms below are local modeling choices. No external BDI classes, inverse properties, cardinality axioms or inference rules are assumed. Check the actual ontology version before mapping these predicates to another vocabulary.
 
-## Class Hierarchy
+| Question | Local representation | Constraint to check on import |
+| --- | --- | --- |
+| What was observed? | A `Report` with source, revision, route and condition. | Preserve the source ID and revision even when two sources agree. |
+| Who accepted which proposition? | A `Belief` with `holder`, `proposition`, boolean `positive` and `evidence` pointing to the report. | Keep each holder's acceptance separate. A negative belief requires explicit evidence. |
+| What did the agent want? | A `Desire` with a holder, adoption time and deadline. | A prior desire can lack a recorded `motivatedBy` link. |
+| Why this plan? | An `Intention` links its holder to the desire it `pursues`, the `support` beliefs and a `plan`. | Every required support must belong to that holder and be available when adopted. Pursuing a desire does not establish fulfillment. |
+| What changed? | A new belief `supersedes` an older one. A `Suspension` records the affected intention, reason and event time. | Preserve the original intention for audit. A corrected observation alone cannot prove that the controller suspended a plan. |
 
-### Mental Entities (Endurants)
+## Two clocks
 
-```
-bdi:MentalEntity
-├── bdi:Belief          # Informational dimension
-├── bdi:Desire          # Motivational dimension  
-├── bdi:Intention       # Deliberative dimension
-├── bdi:Goal            # Description of desired end state
-└── bdi:Plan            # Structured action sequence
-```
+`from` and `until` delimit the effective interval, including its start and excluding its end. `learned` is the earliest time the holder could use the observation. A correction arriving late can change today's explanation of yesterday's conditions without changing yesterday's decision record. Retain both versions. The [as-of query](sparql-competency.md) assumes validated, explicit replacement links for the same holder and proposition.
 
-### Mental Processes (Perdurants)
+## Represent a decision that can be revised
 
-```
-bdi:MentalProcess
-├── bdi:BeliefProcess      # Forms/updates beliefs from perception
-├── bdi:DesireProcess      # Generates desires from beliefs
-├── bdi:IntentionProcess   # Commits to desires as intentions
-├── bdi:Planning           # Transforms intentions into plans
-└── bdi:PlanExecution      # Executes plan actions
-```
+Keep the observation, the event that led to adoption and the state that persisted afterward distinct. In the fixture, B2 asserts that the route is open. The estimated arrival is a field on R2. The controller must check that field separately. For a domain with independent updates, represent the two facts as separate assertions.
 
-### Supporting Entities
+| Assertion held by the commuter | Evidence | Condition for selecting P1 |
+| --- | --- | --- |
+| Highway 280 is open | Route status in R2 | Positive and valid for the intended trip |
+| Arrival via Highway 280 is estimated at 08:55 | Estimate in R2 | Valid for this departure and no later than D1's deadline |
 
-```
-bdi:WorldState        # Configuration of environment
-bdi:Justification     # Evidential basis for mental states
-bdi:Task              # Atomic unit of planned action
-bdi:Action            # Execution of a task
-bdi:TimeInterval      # Temporal validity bounds
-bdi:TimeInstant       # Point in time reference
-```
+Record the required assertions, the comparison rule and its inputs at adoption. A changed estimate replaces the estimate only. A closure makes the plan unusable even if the estimate still looks favorable. A corrected report from a different source may create a conflict. Resolve authority before creating a replacement link. A later timestamp by itself does not give one feed priority.
 
-## Object Properties
+For a compound goal, state which clauses must all hold and which offer alternatives. If either a train or an open road suffices, losing road access invalidates the road plan. Keep the deadline, then check whether a train actually meets it. Record a fresh commitment if the agent chooses that option. An absent route assertion leaves that option unverified.
 
-### Motivational Relations
+Preserve a deliberation event when the question is *why this choice over another*. Link the holder, time, alternatives considered, evidence revisions, rejection reasons and selected intention. If the system logged only the outcome, label any reconstructed comparison as a hypothesis. Generating a plausible reason after the fact cannot supply the missing event.
 
-| Property | Domain | Range | Description |
-|----------|--------|-------|-------------|
-| `motivates` | Belief | Desire | Belief provides reason for desire |
-| `isMotivatedBy` | Desire | Belief | Inverse of motivates |
-| `fulfils` | Intention | Desire | Intention commits to achieving desire |
-| `isFulfilledBy` | Desire | Intention | Inverse of fulfils |
-| `isSupportedBy` | Intention | Belief | Beliefs supporting intention viability |
+## Distinguish a corrected source from a revised belief
 
-### Generative Relations
+If R3 exists but B3 is absent, the feed may already have reported the closure and the commuter may still be unaware of it. If B3 exists without S1, the commuter has adopted the correction but the controller's response is unverified. Query those three records separately when explaining a missed transition. Preserve the source revision, receipt event and planner decision so a reviewer can distinguish delivery latency from a failed rule.
 
-| Property | Domain | Range | Description |
-|----------|--------|-------|-------------|
-| `generates` | MentalProcess | MentalEntity | Process creates mental state |
-| `isGeneratedBy` | MentalEntity | MentalProcess | Inverse of generates |
-| `modifies` | MentalProcess | MentalEntity | Process updates existing state |
-| `suppresses` | MentalProcess | MentalEntity | Process deactivates state |
-| `isTriggeredBy` | MentalProcess | MentalEntity | State initiates process |
+## Before acting
 
-### Referential Relations
-
-| Property | Domain | Range | Description |
-|----------|--------|-------|-------------|
-| `refersTo` | MentalEntity | WorldState | Mental state about world |
-| `perceives` | Agent | WorldState | Agent observes world |
-| `bringsAbout` | Action | WorldState | Action causes world change |
-| `reasonsUpon` | MentalProcess | MentalEntity | Input to reasoning |
-
-### Structural Relations
-
-| Property | Domain | Range | Description |
-|----------|--------|-------|-------------|
-| `hasPart` | MentalEntity | MentalEntity | Meronymic composition |
-| `specifies` | Intention | Plan | Intention defines plan |
-| `addresses` | Plan | Goal | Plan achieves goal |
-| `hasComponent` | Plan | Task | Plan contains tasks |
-| `precedes` | Task | Task | Task ordering |
-
-### Temporal Relations
-
-| Property | Domain | Range | Description |
-|----------|--------|-------|-------------|
-| `atTime` | Entity | TimeInstant | Point occurrence |
-| `hasValidity` | MentalEntity | TimeInterval | Persistence bounds |
-| `hasStartTime` | TimeInterval | TimeInstant | Interval start |
-| `hasEndTime` | TimeInterval | TimeInstant | Interval end |
-
-### Justification Relations
-
-| Property | Domain | Range | Description |
-|----------|--------|-------|-------------|
-| `isJustifiedBy` | MentalEntity | Justification | Evidential support |
-| `justifies` | Justification | MentalEntity | Inverse relation |
-
-## Ontological Restrictions
-
-### Belief Restrictions
-
-```turtle
-bdi:Belief rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty bdi:refersTo ;
-    owl:someValuesFrom bdi:WorldState
-] .
-
-bdi:Belief rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty bdi:hasValidity ;
-    owl:maxCardinality 1
-] .
-```
-
-### Desire Restrictions
-
-```turtle
-bdi:Desire rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty bdi:isMotivatedBy ;
-    owl:someValuesFrom bdi:Belief
-] .
-```
-
-### Intention Restrictions
-
-```turtle
-bdi:Intention rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty bdi:fulfils ;
-    owl:cardinality 1
-] .
-
-bdi:Intention rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty bdi:isSupportedBy ;
-    owl:someValuesFrom bdi:Belief
-] .
-```
-
-### Mental Process Restrictions
-
-```turtle
-bdi:BeliefProcess rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty bdi:generates ;
-    owl:allValuesFrom bdi:Belief
-] .
-
-bdi:DesireProcess rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty bdi:generates ;
-    owl:allValuesFrom bdi:Desire
-] .
-
-bdi:IntentionProcess rdfs:subClassOf [
-    a owl:Restriction ;
-    owl:onProperty bdi:generates ;
-    owl:allValuesFrom bdi:Intention
-] .
-```
-
-## DOLCE Alignment
-
-The BDI ontology aligns with DOLCE Ultra Lite (DUL) foundational ontology:
-
-| BDI Class | DUL Superclass | Rationale |
-|-----------|----------------|-----------|
-| `Agent` | `dul:Agent` | Intentional entity capable of action |
-| `Belief` | `dul:InformationObject` | Information-bearing entity |
-| `Desire` | `dul:Description` | Describes desired state |
-| `Intention` | `dul:Description` | Describes committed course |
-| `Goal` | `dul:Goal` | Desired end state description |
-| `Plan` | `dul:Plan` | Organized action sequence |
-| `WorldState` | `dul:Situation` | Configuration of entities |
-| `MentalProcess` | `dul:Event` | Temporally extended occurrence |
-| `Task` | `dul:Task` | Unit of planned work |
-| `Action` | `dul:Action` | Performed task instance |
-
-## Reused Ontology Design Patterns
-
-### EventCore Pattern
-Used for mental processes with temporal aspects and participant roles.
-
-### Situation Pattern  
-Used for world state configurations that mental states reference.
-
-### TimeIndexedSituation Pattern
-Used for associating mental states with validity intervals.
-
-### BasicPlan Pattern
-Used for goal-plan-task structures linking intentions to actions.
-
-### Provenance Pattern
-Used for justification tracking and evidential chains.
-
-## Namespace Declarations
-
-```turtle
-@prefix bdi: <https://w3id.org/fossr/ontology/bdi/> .
-@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-```
-
+A `Plan` begins with `first` and follows `next` links. Validate that this simple chain is finite and unambiguous. More complex workflows need an explicit branching policy. Store attempts, permissions and observed results separately. Under the [open-world assumption](https://www.w3.org/TR/owl2-primer/), a missing triple can mean that the graph is incomplete. Validate required records against the application's input contract before treating a missing result as actionable.

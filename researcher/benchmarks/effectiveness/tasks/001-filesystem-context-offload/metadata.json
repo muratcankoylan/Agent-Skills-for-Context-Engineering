@@ -5,5 +5,5 @@
   "irrelevant_skill": "bdi-mental-states",
   "category": "context-management",
   "difficulty": "easy",
-  "notes": "Tests whether an agent will offload a large simulated tool output to a file and then retrieve only the specific piece it needs, rather than re-reading the entire payload. The filesystem-context skill should make this behavior the default."
+  "notes": "Find a configuration line in an existing file without altering the source. The answer alone cannot establish token usage."
 }

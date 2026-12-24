@@ -20,6 +20,7 @@
     "notification_file": "researcher/reports/parked-review.md"
   },
   "feeds": {
+    "arxiv_query": null,
     "manual_seed": "researcher/discovery/manual-seed.jsonl",
     "enable_parallel_deep_research": false,
     "enable_web_search": false

@@ -9,6 +9,35 @@ on:
   workflow_dispatch:
 
 jobs:
+  example-judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: examples/llm-as-judge-skills
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test -- tests/pairwise-offline.test.ts tests/scoring-offline.test.ts --retry=0
+
+  example-generator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: examples/interleaved-thinking
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[dev]"
+      - run: python -m pytest -q
+
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -36,6 +65,7 @@ jobs:
       - name: Compile researcher scripts
         run: |
           python -m py_compile \
+            researcher/scripts/skill_body.py \
             researcher/scripts/skill_frontmatter.py \
             researcher/scripts/governance_policy.py \
             researcher/scripts/build_inventory.py \
@@ -72,6 +102,11 @@ jobs:
       - name: Researcher unit tests
         run: python -m unittest discover -s researcher/scripts/tests -p 'test_*.py'
 
+      - name: Skill helper tests
+        run: |
+          python -m unittest discover -s skills/context-compression/tests
+          python -m unittest discover -s skills/multi-agent-patterns/tests
+
       - name: Governance policy
         run: python researcher/scripts/validate_governance.py --check
 
@@ -100,8 +135,9 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run typecheck
-          npm run router:dry-run -- --models gpt-5.5 --reps 1 --max-runs 126 --max-budget-usd 2
-          npm run effectiveness:dry-run -- --models gpt-5.5 --reps 1 --max-runs 12 --max-budget-usd 2
+          npm test
+          npm run router:dry-run -- --models gpt-5.5 --reps 1 --max-runs 150 --max-budget-usd 2
+          npm run effectiveness:dry-run -- --models gpt-5.5 --reps 1 --max-runs 42 --max-budget-usd 8
 
       - name: Build and validate long-horizon prompting site
         run: |
@@ -125,8 +161,14 @@ jobs:
       - name: Skill health (strict)
         run: python researcher/scripts/skill_health.py --strict --no-history
 
-      - name: Activation regression tests
-        run: python researcher/scripts/check_activation_cases.py
+      - name: Verify extracted plugin
+        run: python researcher/scripts/package_skills.py
+
+      - name: Validate discovery fixtures
+        run: |
+          python researcher/scripts/check_activation_cases.py
+          python researcher/scripts/check_activation_cases.py --cases researcher/benchmarks/router/prompts.jsonl
+          python researcher/scripts/check_activation_cases.py --open-set --cases researcher/benchmarks/router/open-set.jsonl
 
       - name: Adversarial benchmark harness
         run: python researcher/scripts/run_benchmarks.py

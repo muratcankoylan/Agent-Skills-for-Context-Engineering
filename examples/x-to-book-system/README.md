@@ -1,19 +1,10 @@
-# Example: X-to-Book Multi-Agent System
+# Design a book from a stream of posts
 
-This example demonstrates how the Agent Skills for Context Engineering can be applied to design a production multi-agent system. The system monitors X (Twitter) accounts and generates daily synthesized books from their content.
+This [design document](PRD.md) follows a proposed system that collects posts, groups them into themes and writes chapters. It is a design exercise with no running ingestion service.
 
-## The Problem
+Try it on a handful of authorized posts. Include a correction and a quote of the earlier post. Ask a worker to draft a paragraph with source IDs and publication dates. Have a second worker trace each assertion to the original, check whether the quote supplies independent evidence and flag any sentence invalidated by the correction.
 
-A user requested a multi-agent system that:
-- Monitors target X accounts daily
-- Extracts insights and patterns from tweets
-- Produces structured book output
-
-This is a non-trivial agent system because:
-- High-volume data (hundreds of tweets per day)
-- Long-form output requiring coherence
-- Temporal awareness (tracking how narratives evolve)
-- Quality requirements (accurate attribution, no hallucination)
+The [skill mapping](SKILLS-MAPPING.md) explains the architecture. Compare it with a single worker on the same material before paying the coordination cost of a team.
 
 ## Skills Applied
 

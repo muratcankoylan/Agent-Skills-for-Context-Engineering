@@ -1,283 +1,86 @@
-# Context Components: Technical Reference
+# Trace the request that mattered
 
-This document provides detailed technical reference for each context component in agent systems.
+Start with a question whose answer changes if a particular piece of evidence is missing. For a schema review, ask whether switching the type of `order.id` breaks the released importer.
 
-## System Prompt Engineering
+## Map each source
 
-### Section Structure
+| Component | What to inspect | What can go wrong |
+| --- | --- | --- |
+| Instructions | Current request, applicable rules and later corrections | The summary repeats an earlier scope |
+| Tool definitions | Effective inputs, permissions, errors and result limits | A search tool returns names while the model expects contents |
+| Retrieved document | Revision, section, neighboring qualifications | The current schema replaces the released baseline |
+| History | Which decisions, questions and verified observations survive | A previous inference is presented as a source |
+| Tool result | Request ID, status, payload and omissions | A complete-looking excerpt was truncated |
 
-Organize system prompts into distinct sections with clear boundaries. A recommended structure:
+A useful identifier includes the source, version and local section. For example, `release-v1/schema.json#order.id` and `candidate/schema.json#order.id` make a comparison possible. A floating path can resolve to different bytes tomorrow.
 
-```
-<BACKGROUND_INFORMATION>
-Context about the domain, user preferences, or project-specific details
-</BACKGROUND_INFORMATION>
+## Account for a shared window
 
-<INSTRUCTIONS>
-Core behavioral guidelines and task instructions
-</INSTRUCTIONS>
+Suppose a request has an 8,000-token shared window, a 7,500-token input limit and a 1,200-token output allowance. The binding input limit is 6,800. If the serialized request already takes 6,100 tokens and the next result adds a 60-token wrapper, the payload has 640 tokens available. A cached instruction block still contributes to the 6,100. With separate input and output windows, the same input limit would leave 1,340 tokens for the payload.
 
-<TOOL_GUIDANCE>
-When and how to use available tools
-</TOOL_GUIDANCE>
+Measure the final serialization again after inserting the excerpt. Escaping, tool arguments and boundary tokens can change the count. Check the output cap separately. If the rule fits only without the exception, narrow the surrounding history or fetch the feed-specific rule intact before deciding.
 
-<OUTPUT_DESCRIPTION>
-Expected output format and quality standards
-</OUTPUT_DESCRIPTION>
-```
+## Decide what belongs in the initial request
 
-This structure allows agents to locate relevant information quickly and enables selective context loading in advanced implementations.
+Keep the goal, governing constraints and evidence needed on every path visible. For optional material, ask how a reader would recognize the need to open it, resolve a stable identifier and verify completeness. An index entry called `notes-17` gives little reason to read it. `Importer exceptions by input format, release v1` gives a reader a question it can answer.
 
-### Altitude Calibration
+For instructions, supply the invariant and a discriminating example. “Check compatibility” leaves the evidence standard open. “Search for the string `isinstance`” assumes one implementation. Try “Compare what the producer emits with what the released consumer accepts. Show one input that distinguishes them, or name the missing contract.” Test on an importer that validates elsewhere and a tolerant one that converts numbers.
 
-The "altitude" of instructions refers to the level of abstraction. Consider these examples:
+For tools, expose enough of the contract to choose a call before retrieving details. A catalog listing `read_schema` should distinguish the candidate from a named release and explain whether the response is a complete document or a page. A response covering only the first page cannot establish that a field is absent.
 
-**Too Low (Brittle):**
-```
-If the user asks about pricing, check the pricing table in docs/pricing.md.
-If the table shows USD, convert to EUR using the exchange rate in
-config/exchange_rates.json. If the user is in the EU, add VAT at the
-applicable rate from config/vat_rates.json. Format the response with
-the currency symbol, two decimal places, and a note about VAT.
-```
+## Preserve the scope of an excerpt
 
-**Too High (Vague):**
-```
-Help users with pricing questions. Be helpful and accurate.
+Imagine that the released importer has the following rule.
+
+```text
+JSON input
+  Reject non-string identifiers.
+  Exception for the partner feed
+    Convert integers to strings before validation.
+CSV input
+  Parse all identifiers as text.
 ```
 
-**Optimal (Heuristic-Driven):**
-```
-For pricing inquiries:
-1. Retrieve current rates from docs/pricing.md
-2. Apply user location adjustments (see config/location_defaults.json)
-3. Format with appropriate currency and tax considerations
+The fragment “Reject non-string identifiers” looks decisive for an integer. With only that line the reader cannot tell which feed it governs. Carry the ancestor heading and the exception with the rule, or return an explicit continuation for missing qualifiers. Ask which feed the changed producer uses. General JSON fails on an integer, partner JSON converts it and CSV exercises a different parser. A test of the partner feed cannot establish compatibility of the general one.
 
-Prefer exact figures over estimates. When rates are unavailable,
-say so explicitly rather than projecting.
-```
+When dividing a document, retain revision, section path, source range and any governing headings. For a table keep units and column names with the row. Split oversized sections into addressable ranges and check for gaps from the first to the last range. A reader seeing overlapping chunks should be able to identify repeated lines from the same source.
 
-The optimal altitude provides clear steps while allowing flexibility in execution.
+## Reveal information as the question narrows
 
-## Tool Definition Specification
+- **Discovery.** The repository index reveals that schema definitions and importer tests exist. It does not establish compatibility.
+- **Selection.** Reading both definitions reveals the changed type. Preserve any conditions, migration notes or version gates governing those fields. If splitting a long document, retain section identity and verify that no boundary or oversized paragraph disappears.
+- **Verification.** Read the importer or run a permitted fixture. Name the tested version, input and result. If only a subset was checked, state its scope.
+- **Continuation.** A short note can retain the finding, evidence pointers and untested clients. Keep its provenance as a generated note. Restore original instructions from the runtime and preserve valid tool-call pairs. Never represent a generated summary as a system instruction.
 
-### Schema Structure
+## Explain the trade-off
 
-Each tool should define:
+A small targeted request that lacks the old definition cannot answer the review question. Loading every importer log may add noise and still miss the same definition. A useful contrast is a request containing both schema excerpts and the relevant importer branch. Compare what each request can establish before predicting what a model will actually infer.
+
+If size matters, count the serialized input with the deployed tokenizer, including wrappers and tool schemas. Reserve the output allowance where the window is shared. Record estimates separately from provider measurements. Cached input can still occupy context.
+
+## Show what an omission changes
+
+Run this synthetic example from the skill directory. The first build fits the task, source and qualifier. The second still fits the task and source but omits the qualifier.
 
 ```python
-{
-    "name": "tool_function_name",
-    "description": "Clear description of what the tool does and when to use it",
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "param_name": {
-                "type": "string",
-                "description": "What this parameter controls",
-                "default": "reasonable_default_value"
-            }
-        },
-        "required": ["param_name"]
-    },
-    "returns": {
-        "type": "object",
-        "description": "What the tool returns and its structure"
-    }
-}
+from scripts.context_manager import ContextBuilder
+
+preview = ContextBuilder()
+preview.add_section("task", "Check partner ID.")
+preview.add_section("rule", "JSON needs text.", required=True)
+preview.add_section("exception", "Partner converts integers.")
+preview.build(max_tokens=20)
+assert preview.get_usage_report()["omitted"] == []
+preview.build(max_tokens=10)
+assert preview.get_usage_report()["omitted"] == ["exception"]
+
+preview.add_section("exception", "Partner converts integers.", required=True)
+try:
+    preview.build(max_tokens=10)
+except ValueError as error:
+    assert "exception" in str(error)
+else:
+    raise AssertionError("the builder lost a required qualifier")
 ```
 
-### Description Engineering
-
-Tool descriptions should answer: what the tool does, when to use it, and what it produces. Include usage context, examples, and edge cases.
-
-**Weak Description:**
-```
-Search the database for customer information.
-```
-
-**Strong Description:**
-```
-Retrieve customer information by ID or email.
-
-Use when:
-- User asks about a specific customer's details, history, or status
-- User provides a customer identifier and needs related information
-
-Returns customer object with:
-- Basic info (name, email, account status)
-- Order history summary
-- Support ticket count
-
-Returns null if customer not found. Returns error if database unreachable.
-```
-
-## Retrieved Document Management
-
-### Identifier Design
-
-Design identifiers that convey meaning and enable efficient retrieval:
-
-**Poor identifiers:**
-- `data/file1.json`
-- `ref/ref.md`
-- `2024/q3/report`
-
-**Strong identifiers:**
-- `customer_pricing_rates.json`
-- `engineering_onboarding_checklist.md`
-- `2024_q3_revenue_report.pdf`
-
-Strong identifiers allow agents to locate relevant files even without search tools.
-
-### Document Chunking Strategy
-
-For large documents, chunk strategically to preserve semantic coherence:
-
-```python
-# Pseudocode for semantic chunking
-def chunk_document(content):
-    """Split document at natural semantic boundaries."""
-    boundaries = find_section_headers(content)
-    boundaries += find_paragraph_breaks(content)
-    boundaries += find_logical_breaks(content)
-    
-    chunks = []
-    for i in range(len(boundaries) - 1):
-        chunk = content[boundaries[i]:boundaries[i+1]]
-        if len(chunk) > MIN_CHUNK_SIZE and len(chunk) < MAX_CHUNK_SIZE:
-            chunks.append(chunk)
-    
-    return chunks
-```
-
-Avoid arbitrary character limits that split mid-sentence or mid-concept.
-
-## Message History Management
-
-### Turn Representation
-
-Structure message history to preserve key information:
-
-```python
-{
-    "role": "user" | "assistant" | "tool",
-    "content": "message text",
-    "reasoning": "optional chain-of-thought",
-    "tool_calls": [list if role="assistant"],
-    "tool_output": "output if role="tool"",
-    "summary": "compact summary if conversation is long"
-}
-```
-
-### Summary Injection Pattern
-
-For long conversations, inject summaries at intervals:
-
-```python
-def inject_summaries(messages, summary_interval=20):
-    """Inject summaries at regular intervals to preserve context."""
-    summarized = []
-    for i, msg in enumerate(messages):
-        summarized.append(msg)
-        if i > 0 and i % summary_interval == 0:
-            summary = generate_summary(summarized[-summary_interval:])
-            summarized.append({
-                "role": "system",
-                "content": f"Conversation summary: {summary}",
-                "is_summary": True
-            })
-    return summarized
-```
-
-## Tool Output Optimization
-
-### Response Formats
-
-Provide response format options to control token usage:
-
-```python
-def get_customer_response_format():
-    return {
-        "format": "concise | detailed",
-        "fields": ["id", "name", "email", "status", "history_summary"]
-    }
-```
-
-The concise format returns essential fields only; detailed returns complete objects.
-
-### Observation Masking
-
-For verbose tool outputs, consider masking patterns:
-
-```python
-def mask_observation(output, max_length=500):
-    """Replace long observations with compact references."""
-    if len(output) <= max_length:
-        return output
-    
-    reference_id = store_observation(output)
-    return f"[Previous observation elided. Full content stored at reference {reference_id}]"
-```
-
-This preserves information access while reducing token usage.
-
-## Context Budget Estimation
-
-### Token Counting Approximation
-
-For planning purposes, estimate tokens at approximately 4 characters per token for English text:
-
-```
-1000 words ≈ 7500 characters ≈ 1800-2000 tokens
-```
-
-This is a rough approximation; actual tokenization varies by model and content type.
-
-### Context Budget Allocation
-
-Allocate context budget across components:
-
-| Component | Typical Range | Notes |
-|-----------|---------------|-------|
-| System prompt | 500-2000 tokens | Stable across session |
-| Tool definitions | 100-500 per tool | Grows with tool count |
-| Retrieved documents | Variable | Often largest consumer |
-| Message history | Variable | Grows with conversation |
-| Tool outputs | Variable | Can dominate context |
-
-Monitor actual usage during development to establish baseline allocations.
-
-## Progressive Disclosure Implementation
-
-### Skill Activation Pattern
-
-```python
-def activate_skill_context(skill_name, task_description):
-    """Load skill context when task matches skill description."""
-    skill_metadata = load_all_skill_metadata()
-    
-    relevant_skills = []
-    for skill in skill_metadata:
-        if skill_matches_task(skill, task_description):
-            relevant_skills.append(skill)
-    
-    # Load full content only for most relevant skills
-    for skill in relevant_skills[:MAX_CONCURRENT_SKILLS]:
-        skill_context = load_skill_content(skill)
-        inject_into_context(skill_context)
-```
-
-### Reference Loading Pattern
-
-```python
-def get_reference(file_reference):
-    """Load reference file only when explicitly needed."""
-    if not file_reference.is_loaded:
-        file_reference.content = read_file(file_reference.path)
-        file_reference.is_loaded = True
-    return file_reference.content
-```
-
-This pattern ensures files are loaded once and cached for the session.
-
+The shorter request loses the governing exception. Marking it required makes the same build fail visibly. In a real request, free space by dropping unrelated material or verify the feed separately. The example packs plain text by a character estimate. Its concatenated output has no message roles or tool-call structure and should stay a teaching aid.

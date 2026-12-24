@@ -45,8 +45,8 @@ async function main() {
     without the risks of actual infection.
   `;
 
-  // Step 1: Generate rubrics
-  console.log('Step 1: Generating rubrics...\n');
+  // The wrapper scores only after every criterion has a complete rubric.
+  console.log('Generating rubrics and scoring the response...\n');
 
   const criteria = [
     { name: 'Scientific Accuracy', description: 'Correctness of biological/medical information' },
@@ -54,53 +54,25 @@ async function main() {
     { name: 'Accessibility', description: 'Understandable by general audience' }
   ];
 
-  const rubrics = await Promise.all(
-    criteria.map(c => agent.generateRubric({
-      criterionName: c.name,
-      criterionDescription: c.description,
-      scale: '1-5',
-      domain: 'health education',
-      includeExamples: false,
-      strictness: 'balanced'
-    }))
-  );
-
-  console.log('Generated rubrics for:');
-  rubrics.forEach(r => {
-    if (r.success) {
-      console.log(`  - ${r.criterion.name} (${r.levels.length} levels)`);
-    }
-  });
-
-  // Step 2: Score the response
-  console.log('\nStep 2: Scoring the response...\n');
-
-  const scoreResult = await agent.score({
+  const scoreResult = await agent.evaluateWithGeneratedRubric(
     response,
     prompt,
-    criteria: criteria.map((c, i) => ({
-      name: c.name,
-      description: c.description,
-      weight: i === 0 ? 0.4 : 0.3 // Weight accuracy higher
-    })),
-    rubric: {
-      scale: '1-5',
-      levelDescriptions: rubrics[0].success 
-        ? Object.fromEntries(rubrics[0].levels.map(l => [String(l.score), l.label]))
-        : undefined
-    }
-  });
-
-  if (scoreResult.success) {
-    console.log('Scores:');
-    scoreResult.scores.forEach(s => {
-      console.log(`  ${s.criterion}: ${s.score}/${s.maxScore}`);
-    });
-    console.log(`\nOverall: ${scoreResult.overallScore} | Weighted: ${scoreResult.weightedScore}`);
+    criteria.map((c, i) => ({ ...c, weight: i === 0 ? 0.4 : 0.3 }))
+  );
+  if (!scoreResult.success) {
+    console.error(scoreResult.summary.assessment);
+    process.exitCode = 1;
+    return;
   }
 
+  console.log('Scores:');
+  scoreResult.scores.forEach(s => {
+    console.log(`  ${s.criterion}: ${s.score}/${s.maxScore}`);
+  });
+  console.log(`\nOverall: ${scoreResult.overallScore} | Weighted: ${scoreResult.weightedScore}`);
+
   // Step 3: Compare with an alternative
-  console.log('\nStep 3: Comparing with alternative response...\n');
+  console.log('\nComparing with an alternative response...\n');
 
   const alternativeResponse = `
     Vaccines prevent disease by helping your body build immunity. When you get
@@ -117,7 +89,7 @@ async function main() {
   });
 
   if (comparisonResult.success) {
-    console.log(`Comparison Result: Response ${comparisonResult.winner} is better`);
+    console.log('Comparison verdict', comparisonResult.winner);
     console.log(`Confidence: ${(comparisonResult.confidence * 100).toFixed(0)}%`);
     console.log('\nKey differences:');
     comparisonResult.differentiators.slice(0, 3).forEach(d => console.log(`  - ${d}`));
@@ -127,9 +99,8 @@ async function main() {
   const totalTime = Date.now() - startTime;
   console.log('\n=== Workflow Complete ===');
   console.log(`Total time: ${totalTime}ms`);
-  console.log(`Rubrics generated: ${rubrics.filter(r => r.success).length}`);
-  console.log(`Final score: ${scoreResult.success ? scoreResult.overallScore : 'N/A'}`);
-  console.log(`Better response: ${comparisonResult.success ? comparisonResult.winner : 'N/A'}`);
+  console.log(`Final score: ${scoreResult.overallScore}`);
+  console.log('Comparison', comparisonResult.success ? comparisonResult.winner : comparisonResult.status);
 }
 
 main().catch(console.error);

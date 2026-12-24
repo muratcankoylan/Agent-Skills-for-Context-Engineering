@@ -5,6 +5,8 @@ doc_type: blog
 source_url: https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools
 ---
 
+> Historical source material. See the [reading guide](README.md#historical-reading-files) for the scope of these notes and the current procedures.
+
 We removed 80% of our agent's tools
 
 Andrew Qu

@@ -1,91 +1,46 @@
-# Researcher Operating System
+# From a research finding to an agent skill
 
-Current corpus counts, source digests, compatibility status, and unresolved-reference status are generated in the [live corpus inventory](generated/corpus-summary.md). Historical reports retain the values measured at their dated snapshot.
+A researcher should be able to stop after reading a paper and let another agent resume without trusting a summary. This directory keeps the source, its assessment, the proposed change and the evidence for adopting or rejecting it. The workflow uses local files. The optional scheduler runs separately from the installed skills.
 
-The public/private boundary is defined by `governance/export-policy.yaml` and `scripts/validate_export.py`. Real private plans and receipts stay under ignored local paths; only validated projection trees are proposed for public review.
+## Follow one decision
 
-Cross-runtime records, typed IDs, private artifact references, and candidate freeze receipts use the SPEC-003 contracts in [`schemas/README.md`](schemas/README.md). Existing claims, mechanisms, run state, and queues remain in place behind validated legacy adapters.
+Suppose a paper reports that a new controller completes more tasks. Find out what the controller actually tracked. A record of completed retrievals and a list of unfinished work address different failures. The [long-horizon reference](../skills/long-horizon-prompting/references/research-evidence.md) distinguishes the two.
 
-This directory defines the repo-native workflow for turning external research into skill changes. It is intentionally file-based so agents can inspect, resume, and audit work without requiring a hosted scheduler.
+1. **Recover the evidence.** Record the source, revision, comparison, task and failure cases. A search result earns a place in the queue. Cite the passage only after successful retrieval. Use the [source registry](source-registry.md), [curation rubric](rubrics/content-curation.md) and [source record](templates/source-evaluation.json).
+2. **Check novelty.** Compare the proposed decision with the [registry](mechanisms/registry.jsonl) and prior [rejections](mechanisms/ledgers/rejected.jsonl). Would the current skill already give the same instruction under the same conditions? A useful new example can belong in a reference even when there is no new mechanism.
+3. **Write the test first.** Interrupt a batch after a side effect and before the checkpoint. Include an unaffected job. Decide how the verifier will detect both a duplicate effect and a worker that stops everything. Keep the verifier outside the candidate's editable files.
+4. **Draft and compare.** Use the [proposal](templates/skill-proposal.md) and the [skill](rubrics/skill-change.md), [harness](rubrics/harness-change.md) or [pairwise](rubrics/pairwise-skill-revision.md) rubric. Preserve the earlier behavior that still matters. Record a regression even when the average improves.
+5. **Review the result.** Link [claims](claims/index.jsonl) to their sources and the [corpus](corpus/index.json) to the owning skills. A human decides which techniques enter the [decision history](mechanisms/README.md). Keep rejected attempts so another researcher can see why they failed.
 
-## Mission
+## Run or resume an investigation
 
-Maintain this repository as the source of truth for context engineering and harness engineering by continuously:
+The [operating runbook](runbooks/autonomous-research-loop.md) covers the commands. From the repository root, use a real source URL and title for a new run.
 
-1. Discovering credible papers, engineering posts, benchmark reports, and lab notes.
-2. Evaluating sources against explicit rubrics.
-3. Extracting implementable mechanisms, not generic takeaways.
-4. Mapping mechanisms to new skills, existing skill updates, or reference-only notes.
-5. Preparing reviewable PRs after gates pass.
+```sh
+python3 researcher/scripts/research_loop.py init --title "$title" --url "$url"
+```
 
-Agents may prepare branches and PR content after passing gates, but humans decide what merges. No workflow in this directory authorizes auto-merge.
-
-## Lifecycle
+Resume from the run's `run-state.json`. Read its `THREAD.md` for prior reasoning, then check the files behind the last transition. Advance through `research_loop.py` subcommands. Never edit state by hand.
 
 ```text
-discover -> triage -> evaluate -> extract -> map -> draft -> validate -> prepare-pr -> human-merge
+initialized -> retrieved -> evaluated -> proposed -> novelty_checked -> validated -> pr_ready -> closed
 ```
 
-| Stage | Output |
+Review the [seed run](runs/README.md) for a worked example. It closed as reference material. A parked run needs a decision at its current step. The [continuous loop](runbooks/continuous-operation.md) handles queues, budgets, opt-in arXiv discovery and review handoffs. It does not run paid judges, merge proposals or publish releases.
+
+## Check the right artifact
+
+| Question | Evidence |
 | --- | --- |
-| Discover | Candidate source with URL, author, date, and why it matters |
-| Triage | Source class and exclusion check from `source-registry.md` |
-| Evaluate | JSON matching `templates/source-evaluation.json` |
-| Extract | Mechanisms, artifacts, evidence, and failure modes |
-| Map | Skill proposal using `templates/skill-proposal.md` |
-| Draft | Skill or reference changes in normal repo structure |
-| Validate | Rubric scores plus deterministic structure checks |
-| Prepare PR | PR-ready summary, test plan, and unresolved review notes |
+| Is a source strong enough to change a procedure? | Retrieved passage, competing explanation and [source assessment](templates/source-evaluation.json) |
+| Is the proposal distinct? | [Novelty check](scripts/novelty_check.py) plus a review of overlapping decisions |
+| Is a run ready? | `python3 researcher/scripts/validate_run.py --run-dir "$run"` and the [review checklist](runbooks/pr-readiness.md) |
+| Do the published files agree? | `python3 researcher/scripts/validate_repo.py --strict` and the [generated inventory](generated/corpus-summary.md) |
+| Is the installed copy usable? | [Package verification](scripts/package_skills.py) and [tests of the documented examples](scripts/tests/test_skill_examples.py) |
+| Did a worker perform better? | [Outcome trials](benchmarks/README.md) on a [frozen candidate](artifacts/README.md) with independent observations |
 
-## Directory Map
+## Boundaries
 
-- `source-registry.md` - source classes, priorities, and rejection rules.
-- `mechanisms/registry.jsonl` - accepted mechanisms used for novelty and skill-delta checks.
-- `mechanisms/ledgers/` - append-only accepted and rejected mechanism promotion events.
-- `claims/index.jsonl` - provenance for volatile, numeric, or benchmark claims.
-- `corpus/index.json` - machine-readable map of skills, mechanisms, claims, and activation scenarios.
-- `benchmarks/` - adversarial scenarios and goldens for the researcher harness.
-- `schemas/` - digest-pinned durable-record schemas and cross-language conformance evidence.
-- `artifacts/` - private CAS contract and ignored runtime root.
-- `rubrics/content-curation.md` - gates for accepting external content.
-- `rubrics/skill-change.md` - gates for changing skills.
-- `rubrics/harness-change.md` - gates for changing research or evaluation harnesses.
-- `rubrics/pairwise-skill-revision.md` - comparison rubric for competing skill drafts.
-- `templates/source-evaluation.json` - machine-readable evaluation shape.
-- `templates/skill-proposal.md` - source-to-skill delta proposal format.
-- `templates/mechanism-proposal.jsonl` - run-local mechanism promotion proposal format.
-- `templates/research-thread.md` - durable thread log for long-running agents.
-- `runbooks/autonomous-research-loop.md` - operating loop for autonomous researchers.
-- `runbooks/pr-readiness.md` - pre-PR checklist.
-- `scripts/validate_repo.py` - deterministic repository and harness validator.
-- `scripts/validate_run.py` - publish-readiness validator for a single research run.
-- `scripts/research_loop.py` - creates durable run directories and validation reports.
-- `scripts/novelty_check.py` - checks proposal overlap against existing skills and prior runs.
-- `scripts/compare_skill_revisions.py` - deterministic pre-check for pairwise skill revisions.
-- `scripts/check_activation_cases.py` - deterministic activation-boundary regression checks.
-- `scripts/run_benchmarks.py` - deterministic benchmark harness with optional history recording.
+The [schema contracts](schemas/README.md) cover typed IDs, artifact references and freeze receipts. Use the [export policy](../governance/export-policy.yaml) and [export validator](scripts/validate_export.py) for public material. Keep private plans, raw traces, runtime queues and receipts out of the release.
 
-## Governance Rules
-
-1. Keep rubrics harder to change than outputs. A source cannot relax the rubric used to admit it.
-2. Cite only retrieved sources. If a source failed to load, record the failure and do not cite it as evidence.
-3. Separate source quality from skill quality. A strong paper may still produce no actionable skill delta.
-4. Prefer updating existing skills over adding new ones unless the activation scenario, mechanism, and operating procedure are distinct.
-5. Require human review when evidence is anecdotal, source claims are volatile, or a skill change affects repo-wide guidance.
-6. Keep all generated skill changes aligned with `template/SKILL.md`, the 500-line cap, and manifest sync rules.
-
-## Local Commands
-
-```bash
-python researcher/scripts/validate_repo.py
-python researcher/scripts/validate_run.py --run-dir researcher/runs/<run-id>
-python researcher/scripts/research_loop.py init --title "Source title" --url "https://example.com/source"
-python researcher/scripts/novelty_check.py --file researcher/fixtures/skill-proposals/harness-engineering-proposal.md
-python researcher/scripts/compare_skill_revisions.py skills/evaluation/SKILL.md skills/advanced-evaluation/SKILL.md
-python researcher/scripts/check_activation_cases.py
-python researcher/scripts/run_benchmarks.py
-```
-
-## Current Published Research Skills
-
-The first published skill from this operating system is `harness-engineering`. Skill evolution remains internal to this directory until the process has enough examples and validation data to justify a standalone published skill.
+Read the [research review](../docs/skill-design-and-evaluation.md) for the studies behind the current procedures and the [engineering history](insights/how-we-built-this.md) for the failures that led to these checks. A passing run establishes readiness for review. Branches, commits, PRs, pushes and merges require explicit approval.

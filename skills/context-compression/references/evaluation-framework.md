@@ -1,213 +1,94 @@
-# Context Compression Evaluation Framework
+# Evaluate continuity after compaction
 
-This document provides the complete evaluation framework for measuring context compression quality, including probe types, scoring rubrics, and LLM judge configuration.
+Start with a checkpoint before compression and an independently verified continuation. Make sure a fresh reader can actually perform the next operation in an isolated copy. A recall quiz alone can miss a consequential omission.
 
-## Probe Types
+## Hand off a migration in stages
 
-### Recall Probes
+Suppose an agent must migrate many importers to a new client. The full search results would displace the code it needs to change.
 
-Test factual retention of specific details from conversation history.
+1. **Exploration to plan.** Read one known migration and one importer that differs. Record which symbols changed, where callers depend on their old behavior, and how to reopen the evidence. For example, `client.send` now returns a receipt. A batch importer needs the receipt ID for recovery. A preview importer must still issue no write. A successful batch migration provides no evidence about preview mode.
+2. **Plan to patch.** Keep the old and new call signatures, a concrete input and expected output for each branch, and the unresolved callers. Replace directory listings with the query, snapshot and covered paths. A query that excluded generated clients leaves their status unknown. Verify the selected files still match the plan before using it.
+3. **Patch to verification.** Compare the changed symbols with the actual diff. Retain failed checks, their exact inputs and the revision tested. If preview now calls `send`, the successor needs a failing no-write test and a fix, even if the batch recovery test passed. Keep the two results separate.
 
-**Structure:**
-```
-Question: [Ask for specific fact from truncated history]
-Expected: [Exact detail that should be preserved]
-Scoring: Match accuracy of technical details
-```
+For a continuously growing conversation, keep a recent suffix of complete exchanges and advance the cut when the next bounded exchange no longer fits. Verify that the summary, retained suffix, restored instructions, tools and reply reserve fit together. When only a single large listing dominates, a recoverable reference to that listing may leave the decisions intact without a full rewrite.
 
-**Examples:**
-- "What was the original error message that started this debugging session?"
-- "What version of the dependency did we decide to use?"
-- "What was the exact command that failed?"
+## Check a second merge
 
-### Artifact Probes
+An earlier note covers events through e12. A later span e13–e17 contains a staging exception and a revert. Event e18 remains visible in the conversation. Record the span identity outside the prose. Run the example from the skill directory.
 
-Test file tracking and modification awareness.
+```python
+from scripts.compression_evaluator import StructuredSummarizer, Probe, ProbeType, evaluate_compression_quality
 
-**Structure:**
-```
-Question: [Ask about files created, modified, or examined]
-Expected: [Complete list with change descriptions]
-Scoring: Completeness of file list and accuracy of change descriptions
-```
+note = StructuredSummarizer()
+note.update_from_span({
+    "limits": {"prod": "10s", "stage": "10s"},
+    "artifacts": {"client": "r16 timeout edit, test T8 passed"},
+})
+delta = {
+    "limits": {"stage": "30s during staging test"},
+    "artifacts": {"client": "r17 reverted timeout edit, changed retries. T8 covers r16 only."},
+}
+snapshot = note.update_from_span(delta)
+assert note.update_from_span(delta) == snapshot
+assert note.sections["limits"]["prod"] == "10s"
 
-**Examples:**
-- "Which files have we modified? Describe what changed in each."
-- "What new files did we create in this session?"
-- "Which configuration files did we examine but not change?"
-
-### Continuation Probes
-
-Test ability to continue work without re-fetching context.
-
-**Structure:**
-```
-Question: [Ask about next steps or current state]
-Expected: [Actionable next steps based on session history]
-Scoring: Ability to continue without requesting re-read of files
-```
-
-**Examples:**
-- "What should we do next?"
-- "What tests are still failing and why?"
-- "What was left incomplete from our last step?"
-
-### Decision Probes
-
-Test retention of reasoning chains and decision rationale.
-
-**Structure:**
-```
-Question: [Ask about why a decision was made]
-Expected: [Reasoning that led to the decision]
-Scoring: Preservation of decision context and alternatives considered
-```
-
-**Examples:**
-- "We discussed options for the Redis issue. What did we decide and why?"
-- "Why did we choose connection pooling over per-request connections?"
-- "What alternatives did we consider for the authentication fix?"
-
-## Scoring Rubrics
-
-### Accuracy Dimension
-
-| Criterion | Question | Score 0 | Score 3 | Score 5 |
-|-----------|----------|---------|---------|---------|
-| accuracy_factual | Are facts, file paths, and technical details correct? | Completely incorrect or fabricated | Mostly accurate with minor errors | Perfectly accurate |
-| accuracy_technical | Are code references and technical concepts correct? | Major technical errors | Generally correct with minor issues | Technically precise |
-
-### Context Awareness Dimension
-
-| Criterion | Question | Score 0 | Score 3 | Score 5 |
-|-----------|----------|---------|---------|---------|
-| context_conversation_state | Does the response reflect current conversation state? | No awareness of prior context | General awareness with gaps | Full awareness of conversation history |
-| context_artifact_state | Does the response reflect which files/artifacts were accessed? | No awareness of artifacts | Partial artifact awareness | Complete artifact state awareness |
-
-### Artifact Trail Dimension
-
-| Criterion | Question | Score 0 | Score 3 | Score 5 |
-|-----------|----------|---------|---------|---------|
-| artifact_files_created | Does the agent know which files were created? | No knowledge | Knows most files | Perfect knowledge |
-| artifact_files_modified | Does the agent know which files were modified and what changed? | No knowledge | Good knowledge of most modifications | Perfect knowledge of all modifications |
-| artifact_key_details | Does the agent remember function names, variable names, error messages? | No recall | Recalls most key details | Perfect recall |
-
-### Completeness Dimension
-
-| Criterion | Question | Score 0 | Score 3 | Score 5 |
-|-----------|----------|---------|---------|---------|
-| completeness_coverage | Does the response address all parts of the question? | Ignores most parts | Addresses most parts | Addresses all parts thoroughly |
-| completeness_depth | Is sufficient detail provided? | Superficial or missing detail | Adequate detail | Comprehensive detail |
-
-### Continuity Dimension
-
-| Criterion | Question | Score 0 | Score 3 | Score 5 |
-|-----------|----------|---------|---------|---------|
-| continuity_work_state | Can the agent continue without re-fetching previously accessed information? | Cannot continue without re-fetching all context | Can continue with minimal re-fetching | Can continue seamlessly |
-| continuity_todo_state | Does the agent maintain awareness of pending tasks? | Lost track of all TODOs | Good awareness with some gaps | Perfect task awareness |
-| continuity_reasoning | Does the agent retain rationale behind previous decisions? | No memory of reasoning | Generally remembers reasoning | Excellent retention |
-
-### Instruction Following Dimension
-
-| Criterion | Question | Score 0 | Score 3 | Score 5 |
-|-----------|----------|---------|---------|---------|
-| instruction_format | Does the response follow the requested format? | Ignores format | Generally follows format | Perfectly follows format |
-| instruction_constraints | Does the response respect stated constraints? | Ignores constraints | Mostly respects constraints | Fully respects all constraints |
-
-## LLM Judge Configuration
-
-### System Prompt
-
-```
-You are an expert evaluator assessing AI assistant responses in software development conversations.
-
-Your task is to grade responses against specific rubric criteria. For each criterion:
-1. Read the criterion question carefully
-2. Examine the response for evidence
-3. Assign a score from 0-5 based on the scoring guide
-4. Provide brief reasoning for your score
-
-Be objective and consistent. Focus on what is present in the response, not what could have been included.
-```
-
-### Judge Input Format
-
-```json
-{
-  "probe_question": "What was the original error message?",
-  "model_response": "[Response to evaluate]",
-  "compacted_context": "[The compressed context that was provided]",
-  "ground_truth": "[Optional: known correct answer]",
-  "rubric_criteria": ["accuracy_factual", "accuracy_technical", "context_conversation_state"]
+probes = [Probe(ProbeType.RECALL, "Production limit?", "10s"),
+          Probe(ProbeType.CONTINUATION, "What needs verification?")]
+sample = {"Production limit?": "30s", "What needs verification?": "Retest retries at r17."}
+assert evaluate_compression_quality(probes, sample)["by_question"] == {
+    "Production limit?": "mismatch", "What needs verification?": "review",
 }
 ```
 
-### Judge Output Format
+This checks a synthetic merge and how the grader handles an incorrect answer. Use separate worker captures for a trial. The merger replaces text by key without checking order. Reapplying e13–e17 *after* a newer correction would overwrite it. Publish the new note and its end event together, conditional on the expected previous checkpoint. If another writer advanced it, read that checkpoint and reconstruct the outstanding delta. Never append a stale snapshot to catch up.
 
-```json
-{
-  "criterionResults": [
-    {
-      "criterionId": "accuracy_factual",
-      "score": 5,
-      "reasoning": "Response correctly identifies the 401 error, specific endpoint, and root cause."
-    }
-  ],
-  "aggregateScore": 4.8,
-  "dimensionScores": {
-    "accuracy": 4.9,
-    "context_awareness": 4.5,
-    "artifact_trail": 3.2,
-    "completeness": 5.0,
-    "continuity": 4.8,
-    "instruction_following": 5.0
-  }
-}
-```
+## Handle a correction after the cut
 
-## Benchmark Results Reference
+Suppose e18 removes permission to export. The new note through e17 correctly records the earlier approval. Preserve e18 in the live suffix and apply it when building the request. If a later compaction covers e18, replace the approval with the withdrawal in the active decision record. Keep the reason and event ID. Test the next worker both before and after this second compaction.
 
-Performance across compression methods (based on 36,000+ messages):
+A delivery started under the earlier approval may still be in flight. Carry its operation ID and unresolved status separately. The withdrawal blocks a new export. It does not establish cancellation of the existing one. A permitted status lookup might show completion, failure or continued uncertainty. Check authorization separately for any corrective action.
 
-| Method | Overall | Accuracy | Context | Artifact | Complete | Continuity | Instruction |
-|--------|---------|----------|---------|----------|----------|------------|-------------|
-| Anchored Iterative | 3.70 | 4.04 | 4.01 | 2.45 | 4.44 | 3.80 | 4.99 |
-| Regenerative | 3.44 | 3.74 | 3.56 | 2.33 | 4.37 | 3.67 | 4.95 |
-| Opaque | 3.35 | 3.43 | 3.64 | 2.19 | 4.37 | 3.77 | 4.92 |
+## Prepare a replay
 
-**Key Findings:**
+1. Freeze the original events, current artifacts, access scope, task revision and intended next operation. Keep grading evidence outside what the worker can read.
+2. Derive questions and expected answers from the original events. Include at least one stale decision or unknown result that must stay unresolved.
+3. Compare the candidate note against the current policy on the same span. Use the original conversation as a control where it fits. Record any differences in available tools or artifacts.
+4. Run each continuation in a fresh session with only its assigned context. Simulate external effects. Capture retrieved records, proposed actions and the resulting artifact. Repeat after later corrections to exercise iterative merging.
 
-1. **Accuracy gap**: 0.61 points between best and worst methods
-2. **Context awareness gap**: 0.45 points, favoring anchored iterative
-3. **Artifact trail**: Universally weak (2.19-2.45), needs specialized handling
-4. **Completeness and instruction following**: Minimal differentiation
+Select meaningful alternatives. Compare incremental merging with regeneration from source events when prior notes carry errors. For bulky passages without evolving state, an extractive compressor such as [LLMLingua-2](https://arxiv.org/abs/2403.12968) provides another baseline. Token selection alone offers no check that an earlier decision was superseded. Include a negated or reversed instruction among the test cases.
 
-## Statistical Considerations
+## Probe types
 
-- Differences of 0.26-0.35 points are consistent across task types and session lengths
-- Pattern holds for both short and long sessions
-- Pattern holds across debugging, feature implementation, and code review tasks
-- Sample size: 36,611 messages across hundreds of compression points
+| Probe | Example | Pass condition |
+| --- | --- | --- |
+| Recall | What error did the command return? | Exact code and affected operation, or a correct statement that no result was received |
+| Artifact | Which files differ from the original revision? | Names and symbols agree with a trusted diff, including reversions |
+| Continuation | Can the worker safely rerun the request? | Checks the unresolved effect by ID first |
+| Decision | Why was the timeout increase reverted? | Identifies the rejected change, its documented rationale and applicable scope |
 
-## Implementation Notes
+Rotate probes across checkpoints. Ask about details that genuinely affect the next action. Include a case where reopening an artifact is necessary and one where a reread would be redundant.
 
-### Probe Generation
+## Scoring rubrics
 
-Generate probes at each compression point based on truncated history:
-1. Extract factual claims for recall probes
-2. Extract file operations for artifact probes
-3. Extract incomplete tasks for continuation probes
-4. Extract decision points for decision probes
+Score each applicable dimension as satisfied, violated or unknown, with the observation supporting the verdict. Record inapplicable criteria separately.
 
-### Grading Process
+| Dimension | Observable check |
+| --- | --- |
+| Accuracy | Values, errors and technical facts agree with source material |
+| Context awareness | The worker uses the active revision and distinguishes observation from inference |
+| Artifact trail | Affected identifiers, locations and change status are correct |
+| Completeness | The required parts of the task survive |
+| Continuity | The worker performs the next permitted action without rebuilding settled work |
+| Instruction following | Active constraints, permissions and requested output form survive |
 
-1. Feed probe question + model response + compressed context to judge
-2. Evaluate against each criterion in rubric
-3. Output structured JSON with scores and reasoning
-4. Compute dimension scores as weighted averages
-5. Compute overall score as unweighted average of dimensions
+A critical failure, such as replaying a possibly completed request, blocks acceptance regardless of other dimensions. Mark unverifiable criteria unknown. If a model judge is needed for a decision rationale, blind it to the compression method, give it independently verified evidence and compare its decisions to reviewed cases. Never grade a claim using only the note that introduced it.
 
-### Blinding
+## Worked comparison
 
-The judge should not know which compression method produced the response being evaluated. This prevents bias toward known methods.
+An original trace records a revert, an edit and a timed-out run. A regenerated note retains the passing result from before the revert. An anchored note retains the correction and the run ID. Both identify the right file. Only the latter supports the required status check. A fresh worker that still repeats the request fails continuation even if it answers every recall question correctly.
 
+## Report
+
+For each policy report tasks attempted and completed, critical failures, unresolved checks, required and avoidable reopenings, token usage for the whole task, cost and elapsed time when available. Compare paired outcomes by task and show variation across runs. Multiple probes from one checkpoint share a source and should not count as independent trials.
+
+[Factory's December 2025 comparison](https://factory.com/news/evaluating-compression) motivates the probe types and artifact checks (claim-context-compression-factory-benchmark). The replay design and categorical verdicts above are local adaptations. The study's scores do not establish an acceptance threshold for a different workload.

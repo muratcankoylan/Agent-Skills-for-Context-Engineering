@@ -1,610 +1,130 @@
-# Pipeline Patterns for LLM Projects
+# Design a resumable batch pipeline
 
-This reference provides detailed patterns for structuring LLM processing pipelines. These patterns apply to batch processing, data analysis, content generation, and similar workloads.
+Choose stage boundaries where a failure changes what must be retried. For example, an invoice importer can calculate amounts with code, ask a model to classify an ambiguous note, then validate the evidence and render a review queue. Keep the exact arithmetic outside the model call. For other workloads see [project cases](case-studies.md).
 
-## The Canonical Pipeline
+## Inspect a local run
 
-```
-acquire → prepare → process → parse → render
-```
+The [offline demo](../scripts/pipeline_template.py) writes the following artifacts under a private working directory. It uses synthetic data, fixed responses and illustrative prices. Use one writer and a fresh batch ID when inputs or settings change. Batch and item IDs allow ASCII letters, digits, underscores and hyphens.
 
-### Stage Characteristics
-
-| Stage | Deterministic | Expensive | Parallelizable | Idempotent |
-|-------|---------------|-----------|----------------|------------|
-| Acquire | Yes | Low | Yes | Yes |
-| Prepare | Yes | Low | Yes | Yes |
-| Process | No | High | Yes | Yes (with caching) |
-| Parse | Yes | Low | Yes | Yes |
-| Render | Yes | Low | Partially | Yes |
-
-The key insight: only the Process stage involves LLM calls. All other stages are deterministic transformations that can be debugged, tested, and iterated independently.
-
-## File System State Management
-
-### Directory Structure Pattern
-
-```
-project/
-├── data/
-│   └── {batch_id}/
-│       └── {item_id}/
-│           ├── raw.json         # Acquire output
-│           ├── prompt.md        # Prepare output
-│           ├── response.md      # Process output
-│           └── parsed.json      # Parse output
-├── output/
-│   └── {batch_id}/
-│       └── index.html           # Render output
-└── config/
-    └── prompts/
-        └── template.md          # Prompt templates
+```text
+data/<batch>/<item>/raw.json
+data/<batch>/<item>/prompt.md
+data/<batch>/<item>/response.md
+data/<batch>/<item>/parsed.json
+data/<batch>/all_results.json
+output/<batch>/index.html
 ```
 
-### State Checking Pattern
+Run through `process`, inspect the mock response, then run `parse` and `render` separately. Rerunning `process` skips existing responses. The demo's `clean` command removes selected intermediate files and the aggregate, leaving the rendered report in place. Treat that report as stale until rebuilt. Do not run cleanup against shared or untrusted storage.
+
+### Reproduce a partial batch and recover it
+
+Run the following with Python from the skill's `scripts/` directory. All outputs live in a disposable directory. The first pass hides one response to simulate interruption. The parser silently skips the missing item. The caller catches the incomplete batch by reconciling IDs before publishing.
 
 ```python
-def needs_processing(item_dir: Path, stage: str) -> bool:
-    """Check if an item needs processing for a given stage."""
-    stage_outputs = {
-        "acquire": ["raw.json"],
-        "prepare": ["prompt.md"],
-        "process": ["response.md"],
-        "parse": ["parsed.json"],
-    }
-    
-    for output_file in stage_outputs[stage]:
-        if not (item_dir / output_file).exists():
-            return True
-    return False
-```
-
-### Clean/Retry Pattern
-
-```python
-def clean_from_stage(item_dir: Path, stage: str):
-    """Remove outputs from stage and all downstream stages."""
-    stage_order = ["acquire", "prepare", "process", "parse", "render"]
-    stage_outputs = {
-        "acquire": ["raw.json"],
-        "prepare": ["prompt.md"],
-        "process": ["response.md"],
-        "parse": ["parsed.json"],
-    }
-    
-    start_idx = stage_order.index(stage)
-    for s in stage_order[start_idx:]:
-        for output_file in stage_outputs.get(s, []):
-            filepath = item_dir / output_file
-            if filepath.exists():
-                filepath.unlink()
-```
-
-## Parallel Execution Patterns
-
-### ThreadPoolExecutor for LLM Calls
-
-```python
-from concurrent.futures import ThreadPoolExecutor, as_completed
-
-def process_batch(items: list, max_workers: int = 10):
-    """Process items in parallel with progress tracking."""
-    results = []
-    
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = {executor.submit(process_item, item): item for item in items}
-        
-        for future in as_completed(futures):
-            item = futures[future]
-            try:
-                result = future.result()
-                results.append((item, result, None))
-            except Exception as e:
-                results.append((item, None, str(e)))
-    
-    return results
-```
-
-### Batch Size Considerations
-
-- **Small batches (1-10)**: Sequential processing is fine; overhead of parallelization not worth it
-- **Medium batches (10-100)**: Parallelize with 5-15 workers depending on API rate limits
-- **Large batches (100+)**: Consider chunking with checkpoints; implement resume capability
-
-### Rate Limiting
-
-```python
-import time
-from functools import wraps
-
-def rate_limited(calls_per_second: float):
-    """Decorator to rate limit function calls."""
-    min_interval = 1.0 / calls_per_second
-    last_call = [0.0]
-    
-    def decorator(func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            elapsed = time.time() - last_call[0]
-            if elapsed < min_interval:
-                time.sleep(min_interval - elapsed)
-            result = func(*args, **kwargs)
-            last_call[0] = time.time()
-            return result
-        return wrapper
-    return decorator
-```
-
-## Structured Output Patterns
-
-### Prompt Template Structure
-
-```markdown
-[INSTRUCTION BLOCK]
-Analyze the following content and provide your response in exactly this format.
-
-[FORMAT SPECIFICATION]
-## Section 1: Summary
-[Your summary here - 2-3 sentences]
-
-## Section 2: Analysis
-- Point 1
-- Point 2
-- Point 3
-
-## Section 3: Score
-Rating: [1-10]
-Confidence: [low/medium/high]
-
-[FORMAT ENFORCEMENT]
-Follow this format exactly because I will be parsing it programmatically.
-
----
-
-[CONTENT BLOCK]
-# Title: {title}
-
-## Content
-{content}
-
-## Additional Context
-{context}
-```
-
-### Parsing Patterns
-
-**Section Extraction**
-
-```python
-import re
-
-def extract_section(text: str, section_name: str) -> str | None:
-    """Extract content between section headers."""
-    # Match section header with optional markdown formatting
-    pattern = rf'(?:^|\n)(?:#+ *)?{re.escape(section_name)}[:\s]*\n(.*?)(?=\n(?:#+ |\Z))'
-    match = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
-    return match.group(1).strip() if match else None
-```
-
-**Structured Field Extraction**
-
-```python
-def extract_field(text: str, field_name: str) -> str | None:
-    """Extract value after field label."""
-    # Handle: "Field: value" or "Field - value" or "**Field**: value"
-    pattern = rf'(?:\*\*)?{re.escape(field_name)}(?:\*\*)?[\s:\-]+([^\n]+)'
-    match = re.search(pattern, text, re.IGNORECASE)
-    return match.group(1).strip() if match else None
-```
-
-**List Extraction**
-
-```python
-def extract_list_items(text: str, section_name: str) -> list[str]:
-    """Extract bullet points from a section."""
-    section = extract_section(text, section_name)
-    if not section:
-        return []
-    
-    # Match lines starting with -, *, or numbered
-    items = re.findall(r'^[\-\*\d\.]+\s*(.+)$', section, re.MULTILINE)
-    return [item.strip() for item in items]
-```
-
-**Score Extraction with Validation**
-
-```python
-def extract_score(text: str, field_name: str, min_val: int, max_val: int) -> int | None:
-    """Extract and validate numeric score."""
-    raw = extract_field(text, field_name)
-    if not raw:
-        return None
-    
-    # Extract first number from the value
-    match = re.search(r'\d+', raw)
-    if not match:
-        return None
-    
-    score = int(match.group())
-    return max(min_val, min(max_val, score))  # Clamp to valid range
-```
-
-### Graceful Degradation
-
-```python
-@dataclass
-class ParseResult:
-    summary: str = ""
-    score: int | None = None
-    items: list[str] = field(default_factory=list)
-    parse_errors: list[str] = field(default_factory=list)
-
-def parse_response(text: str) -> ParseResult:
-    """Parse LLM response with graceful error handling."""
-    result = ParseResult()
-    
-    # Try each field, log errors but continue
-    try:
-        result.summary = extract_section(text, "Summary") or ""
-    except Exception as e:
-        result.parse_errors.append(f"Summary extraction failed: {e}")
-    
-    try:
-        result.score = extract_score(text, "Rating", 1, 10)
-    except Exception as e:
-        result.parse_errors.append(f"Score extraction failed: {e}")
-    
-    try:
-        result.items = extract_list_items(text, "Analysis")
-    except Exception as e:
-        result.parse_errors.append(f"Items extraction failed: {e}")
-    
-    return result
-```
-
-## Error Handling Patterns
-
-### Retry with Exponential Backoff
-
-```python
-import time
-from functools import wraps
-
-def retry_with_backoff(max_retries: int = 3, base_delay: float = 1.0):
-    """Retry decorator with exponential backoff."""
-    def decorator(func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            last_exception = None
-            for attempt in range(max_retries):
-                try:
-                    return func(*args, **kwargs)
-                except Exception as e:
-                    last_exception = e
-                    if attempt < max_retries - 1:
-                        delay = base_delay * (2 ** attempt)
-                        time.sleep(delay)
-            raise last_exception
-        return wrapper
-    return decorator
-```
-
-### Error Logging Pattern
-
-```python
-import json
-from datetime import datetime
-
-def log_error(item_dir: Path, stage: str, error: str, context: dict = None):
-    """Log error to file for later analysis."""
-    error_file = item_dir / "errors.jsonl"
-    
-    error_record = {
-        "timestamp": datetime.now().isoformat(),
-        "stage": stage,
-        "error": error,
-        "context": context or {},
-    }
-    
-    with open(error_file, "a") as f:
-        f.write(json.dumps(error_record) + "\n")
-```
-
-### Partial Success Handling
-
-```python
-def process_batch_with_partial_success(items: list) -> tuple[list, list]:
-    """Process batch, separating successes from failures."""
-    successes = []
-    failures = []
-    
-    for item in items:
-        try:
-            result = process_item(item)
-            successes.append((item, result))
-        except Exception as e:
-            failures.append((item, str(e)))
-            log_error(item.directory, "process", str(e))
-    
-    # Report summary
-    print(f"Processed {len(items)} items: {len(successes)} succeeded, {len(failures)} failed")
-    
-    return successes, failures
-```
-
-## Cost Estimation Patterns
-
-### Token Counting
-
-```python
-import tiktoken
-
-def count_tokens(text: str, model: str = "gpt-4") -> int:
-    """Count tokens for cost estimation."""
-    try:
-        encoding = tiktoken.encoding_for_model(model)
-    except KeyError:
-        encoding = tiktoken.get_encoding("cl100k_base")
-    
-    return len(encoding.encode(text))
-
-def estimate_cost(
-    input_tokens: int,
-    output_tokens: int,
-    input_price_per_mtok: float,
-    output_price_per_mtok: float,
-) -> float:
-    """Estimate cost in dollars."""
-    input_cost = (input_tokens / 1_000_000) * input_price_per_mtok
-    output_cost = (output_tokens / 1_000_000) * output_price_per_mtok
-    return input_cost + output_cost
-```
-
-### Batch Cost Estimation
-
-```python
-def estimate_batch_cost(
-    items: list,
-    prompt_template: str,
-    avg_output_tokens: int = 1000,
-    model_pricing: dict = None,
-) -> dict:
-    """Estimate total cost for a batch."""
-    model_pricing = model_pricing or {
-        "input_price_per_mtok": 3.00,   # Example: GPT-4 Turbo input
-        "output_price_per_mtok": 15.00,  # Example: GPT-4 Turbo output
-    }
-    
-    total_input_tokens = 0
-    for item in items:
-        prompt = format_prompt(prompt_template, item)
-        total_input_tokens += count_tokens(prompt)
-    
-    total_output_tokens = len(items) * avg_output_tokens
-    
-    estimated_cost = estimate_cost(
-        total_input_tokens,
-        total_output_tokens,
-        **model_pricing,
-    )
-    
-    return {
-        "item_count": len(items),
-        "total_input_tokens": total_input_tokens,
-        "total_output_tokens": total_output_tokens,
-        "estimated_cost_usd": estimated_cost,
-        "avg_input_tokens_per_item": total_input_tokens / len(items),
-        "cost_per_item_usd": estimated_cost / len(items),
-    }
-```
-
-## CLI Pattern
-
-### Standard CLI Structure
-
-```python
-import argparse
-from datetime import date
-
-def main():
-    parser = argparse.ArgumentParser(description="LLM Processing Pipeline")
-    
-    parser.add_argument(
-        "stage",
-        choices=["acquire", "prepare", "process", "parse", "render", "all", "clean"],
-        help="Pipeline stage to run",
-    )
-    parser.add_argument(
-        "--batch-id",
-        default=None,
-        help="Batch identifier (default: today's date)",
-    )
-    parser.add_argument(
-        "--limit",
-        type=int,
-        default=None,
-        help="Limit number of items (for testing)",
-    )
-    parser.add_argument(
-        "--workers",
-        type=int,
-        default=10,
-        help="Number of parallel workers for processing",
-    )
-    parser.add_argument(
-        "--model",
-        default="gpt-4-turbo",
-        help="Model to use for processing",
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Estimate costs without processing",
-    )
-    parser.add_argument(
-        "--clean-stage",
-        choices=["acquire", "prepare", "process", "parse"],
-        help="For clean: only clean this stage and downstream",
-    )
-    
-    args = parser.parse_args()
-    
-    batch_id = args.batch_id or date.today().isoformat()
-    
-    if args.stage == "clean":
-        stage_clean(batch_id, args.clean_stage)
-    elif args.dry_run:
-        estimate_costs(batch_id, args.limit)
-    else:
-        run_pipeline(batch_id, args.stage, args.limit, args.workers, args.model)
-
-if __name__ == "__main__":
-    main()
-```
-
-## Rendering Patterns
-
-### Static HTML Output
-
-```python
-import html
-import json
-
-def render_html(data: list[dict], output_path: Path, template: str):
-    """Render data to static HTML file."""
-    # Escape data for JavaScript embedding
-    data_json = json.dumps([
-        {k: html.escape(str(v)) if isinstance(v, str) else v 
-         for k, v in item.items()}
-        for item in data
-    ])
-    
-    html_content = template.replace("{{DATA_JSON}}", data_json)
-    
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_path, "w") as f:
-        f.write(html_content)
-```
-
-### Incremental Output
-
-```python
-def render_incremental(items: list, output_dir: Path):
-    """Render each item as it completes, plus index."""
-    output_dir.mkdir(parents=True, exist_ok=True)
-    
-    # Render individual item pages
-    for item in items:
-        item_html = render_item(item)
-        item_path = output_dir / f"{item.id}.html"
-        with open(item_path, "w") as f:
-            f.write(item_html)
-    
-    # Render index linking to all items
-    index_html = render_index(items)
-    with open(output_dir / "index.html", "w") as f:
-        f.write(index_html)
-```
-
-## Checkpoint and Resume Pattern
-
-For long-running pipelines:
-
-```python
-import json
+import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
+import pipeline_template as pipeline
 
-class PipelineCheckpoint:
-    def __init__(self, checkpoint_file: Path):
-        self.checkpoint_file = checkpoint_file
-        self.state = self._load()
-    
-    def _load(self) -> dict:
-        if self.checkpoint_file.exists():
-            with open(self.checkpoint_file) as f:
-                return json.load(f)
-        return {"completed": [], "failed": [], "last_item": None}
-    
-    def save(self):
-        with open(self.checkpoint_file, "w") as f:
-            json.dump(self.state, f, indent=2)
-    
-    def mark_complete(self, item_id: str):
-        self.state["completed"].append(item_id)
-        self.state["last_item"] = item_id
-        self.save()
-    
-    def mark_failed(self, item_id: str, error: str):
-        self.state["failed"].append({"id": item_id, "error": error})
-        self.save()
-    
-    def get_remaining(self, all_items: list[str]) -> list[str]:
-        completed = set(self.state["completed"])
-        return [item for item in all_items if item not in completed]
-```
-
-## Testing Patterns
-
-### Stage Unit Tests
-
-```python
-def test_prepare_stage():
-    """Test prompt generation independently."""
-    test_item = {"id": "test", "content": "Sample content"}
-    prompt = prepare_prompt(test_item)
-    
-    assert "Sample content" in prompt
-    assert "## Section 1" in prompt  # Format markers present
-
-def test_parse_stage():
-    """Test parsing with known good output."""
-    test_response = """
-    ## Summary
-    This is a test summary.
-    
-    ## Score
-    Rating: 7
-    """
-    
-    result = parse_response(test_response)
-    assert result.summary == "This is a test summary."
-    assert result.score == 7
-
-def test_parse_stage_malformed():
-    """Test parsing handles malformed output."""
-    test_response = "Some random text without sections"
-    
-    result = parse_response(test_response)
-    assert result.summary == ""
-    assert result.score is None
-    assert len(result.parse_errors) > 0
-```
-
-### Integration Test Pattern
-
-```python
-def test_pipeline_end_to_end():
-    """Test full pipeline with single item."""
-    test_dir = Path("test_data")
-    test_item = create_test_item()
-    
+original = Path.cwd()
+with TemporaryDirectory() as workspace:
+    os.chdir(workspace)
     try:
-        # Run each stage
-        acquire_result = stage_acquire(test_dir, [test_item])
-        assert (test_dir / test_item.id / "raw.json").exists()
-        
-        prepare_result = stage_prepare(test_dir)
-        assert (test_dir / test_item.id / "prompt.md").exists()
-        
-        # Skip process stage in unit tests (costs money)
-        # Create mock response instead
-        mock_response(test_dir / test_item.id)
-        
-        parse_result = stage_parse(test_dir)
-        assert (test_dir / test_item.id / "parsed.json").exists()
-        
+        batch = "resume"
+        items = pipeline.stage_acquire(batch, limit=2)
+        expected = {item.name for item in items}
+        assert len(expected) == 2
+        pipeline.stage_prepare(batch)
+        pipeline.stage_process(batch, max_workers=1)
+        lost = items[0] / "response.md"
+        lost.rename(lost.with_suffix(".unavailable"))
+        partial = pipeline.stage_parse(batch)
+        assert [row["id"] for row in partial] == [items[1].name]
+        assert expected - {row["id"] for row in partial} == {items[0].name}
+
+        retried = pipeline.stage_process(batch, max_workers=1)
+        assert [(item, error) for item, _, error in retried] == [(items[0].name, None)]
+        complete = pipeline.stage_parse(batch)
+        assert sorted(row["id"] for row in complete) == sorted(expected)
+        assert all(not row["parse_errors"] for row in complete)
+        assert all((row["score"], row["confidence"]) == (7, "medium") for row in complete)
+        report = pipeline.stage_render(batch)
+        assert report.is_file()
+        again = pipeline.stage_process(batch)
+        assert again == []
     finally:
-        # Cleanup
-        shutil.rmtree(test_dir, ignore_errors=True)
+        os.chdir(original)
 ```
 
+The hidden response stands in for a missing **local, deterministic** artifact. The demo can regenerate it safely. If a billable remote operation may have completed, check the original operation first. The report above verifies file production only. The parser and renderer have no independent knowledge of whether the generated claims are true.
+
+## Decide which artifacts are reusable
+
+File presence alone is a shortcut in the demo. For a real pipeline, record an item ID, stage, input revision, relevant configuration, completion status and validated artifact identity. Write to temporary storage, validate the result, then publish atomically. Give each item one owner or enforce a conditional write when workers can overlap. Recheck access before reuse.
+
+| Change | First stage to revisit | Reason |
+| --- | --- | --- |
+| Source corrected or permission revoked | Acquire | Refresh evidence or block access to prior material |
+| Evidence selection or prompt changed | Prepare | The request may differ even with the same source |
+| Model, tool access or sampling configuration changed | Process | A prior response cannot represent this configuration |
+| Parser or acceptance rule changed | Parse | Replay the stored response if it contains the required evidence |
+| Report layout changed | Render | Reuse validated records if their meaning is unchanged |
+
+Keep authorization and source scope in the reuse decision. A provider serving a cached prefix can still produce a new completion. Application-level reuse requires a matching, complete result.
+
+## Isolate a model migration
+
+Save the existing consumer checks and a sample of versioned inputs before replacing the model. Keep tasks, tool access, total cost ceiling and expected decisions fixed. First replay the saved responses through the new adapter to detect format regressions. Then compare fresh calls from the two models. An adapter replay cannot reveal a new model's decision errors.
+
+Separate stricter checks from optional hints. Remove one routing hint or formatting instruction per trial and inspect the same difficult examples. Keep the constraints that protect permissions, data integrity and required outputs. If an optional hint sends a withdrawn complaint to the refund queue, remove or revise it before scaling. Repeat the comparison on unseen cases.
+
+## Validate an item before aggregation
+
+For the invoice example, require an allowed label, a source revision and a locator into the original note, or an explicit request for review. A synthetic accepted candidate might contain these fields.
+
+```json
+{"item_id":"inv_07","revision":"r4","label":"duplicate_charge","evidence":{"line":3,"text":"Charged twice for delivery"}}
+```
+
+Verify that the locator and text match the authorized revision and that the evidence supports the label. Reject duplicate keys, wrong types and invalid values. Keep missing evidence visible.
+
+The offline demo uses a separate Markdown format with a summary, a bullet list of key points, a score section and reasoning. Only the score section supplies the rating and confidence. Replace `Rating: 7` with `Rating: 97` in a disposable response and rerun `parse`. The command exits unsuccessfully. The diagnostic row in `all_results.json` keeps the item ID, records `parse_errors` and has no usable score. Repeating a rating is also an error, even when both values match. A missing response has no row, so check both the ID set and the errors. Restore the valid response, parse and render again before reading the report.
+
+Reconcile all acquired IDs against accepted, rejected, pending and failed records. Flag overlap, missing IDs and unexpected rows. For example, if the input manifest has A, B and C, an output of A, B and B passes a count check. Even A, B, B and C passes a set check. Compare multiplicity for each input ID and revision before aggregating. When a report permits partial results, show the coverage and omitted cases. Treat source and model text as untrusted when rendering.
+
+## Recover by failure class
+
+| Failure | Recovery |
+| --- | --- |
+| Source missing or permission denied | Stop the affected item and record the unmet prerequisite |
+| Temporary read failure | Respect retry guidance within the remaining attempts, time and spend |
+| Invalid output | Retain the original response for authorized inspection. Repair the parser or route the item to review |
+| Timeout after a write | Consult the original operation status. Stop if the outcome remains unknown |
+| Crash after a persisted response | Check the artifact identity and resume parsing when valid |
+
+Keep completion state per item. A single last-completed index loses work when concurrent calls finish out of order. Log stage, opaque item ID, attempt, latency, usage, safe failure category and a protected trace reference. Avoid copying private payloads into progress logs.
+
+## Bound the first live run
+
+Use current billing units and measured usage from a representative pilot. Include long inputs, output limits, retries, cache writes and reads where billed, tool charges and reviewer time. Count each billed quantity once.
+
+```text
+attempt cost = sum(billed quantity × matching unit price) + tool charges
+batch cost = sum(all attempt costs) + review cost + other fixed costs
+cost per accepted item = batch cost / accepted item count
+```
+
+If nothing is accepted, report the spend and leave cost per accepted item undefined. If rates or usage are unknown, show the formula and missing inputs. The demo's estimate is unsuitable as a live budget.
+
+Limit in-flight requests and total attempts separately. Reserve enough budget for outstanding calls before admitting new work. Stop admission when the next attempt could exceed the cap. Surface stalled calls and partial results. Compare throughput, tail latency and accepted outcomes under the same resource limits before increasing concurrency.
+
+### Check the next admission
+
+Track request rate, token rate, concurrent calls and spend independently. Long prompts can exhaust a token allowance even when the worker queue has empty slots. For a shared service, charge all workers and retries to the same limits.
+
+1. Before dispatch, bound the request size including tool definitions, allowed output, follow-up calls and applicable charges. If the bound is unknown, reduce the operation to a bounded one or stop for a budget decision.
+2. Atomically check available rate allowances, a free slot and unreserved funds. Reserve before sending. A process-local sleep in each worker cannot enforce a shared limit.
+3. On completion, record actual usage and reconcile the reservation. Keep disputed charges visible. On throttling, respect the service's retry guidance, spread retries in time and recheck the deadline and shared limits. If retrying cannot finish in time, persist the item as unresolved.
+
+For an illustrative cap of 20 cost units, 11 already spent and 6 reserved for calls still running, only 3 remain. A new call bounded at 4 must wait even if a worker is free. When an existing reservation of 3 settles at 2, the balance becomes 20 minus 13 spent minus 3 reserved, leaving 4. This permits one such call if the other limits also allow it.

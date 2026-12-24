@@ -1,210 +1,29 @@
-# Architectural Reduction: Production Evidence
+# Test whether fewer tools improve an agent
 
-This document provides detailed evidence and implementation patterns for the architectural reduction approach to agent tool design.
+Use this when a trace shows the agent hopping between overlapping search, planning and schema tools. For individual argument errors or response design, see [tool examples](best_practices.md).
 
-## Case Study: Text-to-SQL Agent
+## What changed in d0
 
-A production text-to-SQL agent was rebuilt using architectural reduction principles. The original architecture used specialized tools with heavy prompt engineering and careful context management. The reduced architecture used a single bash command execution tool.
+[Vercel's account of d0](https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools) describes an internal service that translates Slack questions into analytics queries. Its original catalog included separate tools for schema search, join discovery, planning, validation and reporting. The redesign let Claude Opus 4.5 inspect a sandboxed copy of a Cube semantic layer. That directory already described dimensions, measures and permitted joins.
 
-### Original Architecture (Many Specialized Tools)
+The article describes a single exploration tool. Its code sample also exposes SQL execution separately. Keep this distinction when interpreting the result. The team reported better completion and lower average latency, token use and step count on a small internal query set (claim-tool-design-vercel-d0-reduction). A difficult query that previously exhausted its steps succeeded in the redesign. The comparison changed retrieval and orchestration along with the catalog. It cannot isolate the effect of tool count or establish a safe default for other data systems.
 
-The original system included:
-- GetEntityJoins: Find relationships between entities
-- LoadCatalog: Load data catalog information
-- RecallContext: Retrieve previous context
-- LoadEntityDetails: Get entity specifications
-- SearchCatalog: Search data catalog
-- ClarifyIntent: Clarify user intent
-- SearchSchema: Search database schema
-- GenerateAnalysisPlan: Create query plan
-- FinalizeQueryPlan: Complete query plan
-- FinalizeNoData: Handle no-data cases
-- JoinPathFinder: Find join paths
-- SyntaxValidator: Validate SQL syntax
-- FinalizeBuild: Complete query build
-- ExecuteSQL: Run SQL queries
-- FormatResults: Format query results
-- VisualizeData: Create visualizations
-- ExplainResults: Explain query results
+## Run a narrower comparison
 
-Each tool solved a specific problem the team anticipated the model would face. The assumption was that the model would get lost in complex schemas, make bad joins, or hallucinate table names.
+For a failing question such as “Which regions had the largest increase in active customers?”, inspect how the agent found the metric definition, time window, entity grain and join path. An undocumented definition is a data problem. An agent repeatedly choosing between equivalent lookup tools suggests an interface problem.
 
-### Reduced Architecture (Two Primitive Tools)
+| Variant | Change | What the result can tell you |
+| --- | --- | --- |
+| Baseline | Replay the existing catalog with a fixed data snapshot | Where the first incorrect decision occurs |
+| Documentation | Keep the catalog and repair definitions or examples | Whether better source material alone fixes the failure |
+| Interface | Give the agent bounded search and read access to the same repaired catalog | Whether the remaining specialist lookups add value |
 
-The reduced system included:
-- ExecuteCommand: Run arbitrary bash commands in a sandbox
-- ExecuteSQL: Run SQL queries against the database
+Keep the model, task set, allowed records, query limits and total budget matched. Preserve server-side query controls, scope checks, audit records and result limits in every variant. A scoped search and read interface can test the discovery hypothesis without granting general command execution.
 
-The agent explores the semantic layer using standard Unix tools:
+For the regional comparison, give the fixture one customer with two qualifying orders in a region. Counting joined rows inflates the number of customers. Keep the expected customer IDs as well as the aggregate so a duplicate cannot cancel an omission. If the specialist lookup enforces the correct grain, show how the proposed interface recovers that rule and where it will be checked.
 
-```python
-from vercel_sandbox import Sandbox
+## Decide what to keep
 
-sandbox = Sandbox.create()
-await sandbox.write_files(semantic_layer_files)
+Check expected values and row counts against a trusted fixture, including a join that would double-count customers. Include an ambiguous definition, an inaccessible table and a question with no matching rows. A valid clarification, a denied request and a verified empty result are distinct outcomes.
 
-def execute_command(command: str):
-    """Execute arbitrary bash command in sandbox."""
-    result = sandbox.exec(command)
-    return {
-        "stdout": result.stdout,
-        "stderr": result.stderr,
-        "exit_code": result.exit_code
-    }
-```
-
-The agent now uses `grep`, `cat`, `find`, and `ls` to navigate YAML, Markdown, and JSON files containing dimension definitions, measure calculations, and join relationships.
-
-### Comparative Results
-
-| Metric | Original (17 tools) | Reduced (2 tools) | Change |
-|--------|---------------------|-------------------|--------|
-| Average execution time | 274.8s | 77.4s | 3.5x faster |
-| Success rate | 80% (4/5) | 100% (5/5) | +20% |
-| Average token usage | ~102k tokens | ~61k tokens | 37% fewer |
-| Average steps | ~12 steps | ~7 steps | 42% fewer |
-
-The worst case in the original architecture: 724 seconds, 100 steps, 145,463 tokens, and a failure. The reduced architecture completed the same query in 141 seconds with 19 steps and 67,483 tokens, successfully.
-
-## Why Reduction Works
-
-### File Systems Are Powerful Abstractions
-
-File systems have 50+ years of refinement. Standard Unix tools like `grep` are well-documented, predictable, and understood by models. Building custom tools for what Unix already solves adds complexity without value.
-
-### Tools Were Constraining Reasoning
-
-The specialized tools were solving problems the model could handle on its own:
-- Pre-filtering context the model could navigate
-- Constraining options the model could evaluate
-- Wrapping interactions in validation logic the model didn't need
-
-Each guardrail became a maintenance burden. Each model update required recalibrating constraints. The team spent more time maintaining scaffolding than improving the agent.
-
-### Good Documentation Replaces Tool Sophistication
-
-The semantic layer was already well-documented:
-- Dimension definitions in structured YAML
-- Measure calculations with clear naming
-- Join relationships in navigable files
-
-The custom tools were summarizing what was already legible. The model needed access to read the documentation directly, not abstractions on top of it.
-
-## Implementation Pattern
-
-### The File System Agent
-
-```python
-from ai import ToolLoopAgent, tool
-from sandbox import Sandbox
-
-# Create sandboxed environment with your data layer
-sandbox = Sandbox.create()
-await sandbox.write_files(data_layer_files)
-
-# Single primitive tool
-def create_execute_tool(sandbox):
-    return tool(
-        name="execute_command",
-        description="""
-        Execute a bash command in the sandbox environment.
-        
-        Use standard Unix tools to explore and understand the data layer:
-        - ls: List directory contents
-        - cat: Read file contents
-        - grep: Search for patterns
-        - find: Locate files
-        
-        The sandbox contains the semantic layer documentation:
-        - /data/entities/*.yaml: Entity definitions
-        - /data/measures/*.yaml: Measure calculations  
-        - /data/joins/*.yaml: Join relationships
-        - /docs/*.md: Additional documentation
-        """,
-        execute=lambda command: sandbox.exec(command)
-    )
-
-# Minimal agent
-agent = ToolLoopAgent(
-    model="claude-opus-4.5",
-    tools={
-        "execute_command": create_execute_tool(sandbox),
-        "execute_sql": sql_tool,
-    }
-)
-```
-
-### Prerequisites for Success
-
-This pattern works when:
-
-1. **Documentation quality is high**: Files are well-structured, consistently named, and contain clear definitions.
-
-2. **Model capability is sufficient**: The model can reason through complexity without hand-holding.
-
-3. **Safety constraints permit**: The sandbox limits what the agent can access and modify.
-
-4. **Domain is navigable**: The problem space can be explored through file inspection.
-
-### When Not to Use
-
-Reduction fails when:
-
-1. **Data layer is messy**: Legacy naming conventions, undocumented joins, inconsistent structure. The model will produce faster bad queries.
-
-2. **Specialized knowledge is required**: Domain expertise that can't be documented in files.
-
-3. **Safety requires restrictions**: Operations that must be constrained for security or compliance.
-
-4. **Workflows are genuinely complex**: Multi-step processes that benefit from structured orchestration.
-
-## Design Principles
-
-### Addition by Subtraction
-
-The best agents may be the ones with the fewest tools. Every tool is a choice made for the model. Sometimes the model makes better choices when given primitive capabilities rather than constrained workflows.
-
-### Trust Model Reasoning
-
-Modern models can handle complexity. Constraining reasoning because you don't trust the model to reason is often counterproductive. Test what the model can actually do before building guardrails.
-
-### Invest in Context, Not Tooling
-
-The foundation matters more than clever tooling:
-- Clear file naming conventions
-- Well-structured documentation
-- Consistent data organization
-- Legible relationship definitions
-
-### Build for Future Models
-
-Models improve faster than tooling can keep up. An architecture optimized for today's model limitations may be over-constrained for tomorrow's model capabilities. Build minimal architectures that benefit from model improvements.
-
-## Evaluation Framework
-
-When considering architectural reduction, evaluate:
-
-1. **Maintenance overhead**: How much time is spent maintaining tools vs. improving outcomes?
-
-2. **Failure analysis**: Are failures caused by model limitations or tool constraints?
-
-3. **Documentation quality**: Could the model navigate your data layer directly if given access?
-
-4. **Constraint necessity**: Are guardrails protecting against real risks or hypothetical concerns?
-
-5. **Model capability**: Has the model improved since tools were designed?
-
-## Conclusion
-
-Architectural reduction is not universally applicable, but the principle challenges a common assumption: that more sophisticated tooling leads to better outcomes. Sometimes the opposite is true. Start with the simplest possible architecture, add complexity only when proven necessary, and continuously question whether tools are enabling or constraining model capabilities.
-
-## References
-
-- Vercel Engineering: "We removed 80% of our agent's tools" (December 2025)
-- AI SDK ToolLoopAgent documentation
-- Vercel Sandbox documentation
-
-
-
-
-
+Compare errors by task, calls, total bytes, elapsed time and maintenance effort. Keep a specialized tool if it enforces an invariant the simpler design lost or resolves a recurring ambiguity more reliably. Retest the boundary when the model, data definitions or permissions change.

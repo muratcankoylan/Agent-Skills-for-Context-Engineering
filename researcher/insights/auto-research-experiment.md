@@ -1,3 +1,5 @@
+> Historical findings from versions 2.2 and 2.3. For the current checks, see the [authoring guide](../../CONTRIBUTING.md) and [evaluation plan](../benchmarks/PLAN.md). The present checker validates the routing inputs. An independent worker supplies predictions.
+
 # Auto-Research Experiment: Lessons From Building The Researcher OS
 
 This document records what was actually learned across the multi-session experiment that built the v2.2.0 researcher operating system. It is meant to be read alongside `researcher/README.md` and `runbooks/continuous-operation.md`, not in place of them.

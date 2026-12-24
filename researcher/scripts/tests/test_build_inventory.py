@@ -26,9 +26,23 @@ def copy_fixture(source: Path, target: Path) -> None:
 
     target.mkdir(parents=True, exist_ok=True)
     for relative in [
+        ".claude-plugin/plugin.json",
+        "researcher/scripts/skill_body.py",
+        "researcher/scripts/package_skills.py",
+        "researcher/scripts/novelty_check.py",
+        "researcher/scripts/compare_skill_revisions.py",
+        "researcher/scripts/render_router_report.py",
+        "researcher/benchmarks/effectiveness/pilot-answers.jsonl",
+        "researcher/benchmarks/effectiveness/rc2-answers.jsonl",
+        "researcher/benchmarks/effectiveness/rc3-answers.jsonl",
+        "researcher/benchmarks/router/open-set.jsonl",
+        "researcher/benchmarks/effectiveness/verify.py",
         ".claude-plugin/marketplace.json",
         ".plugin/plugin.json",
         "SKILL.md",
+        "replay.py",
+        "REPLAY.md",
+        "INSTALL.md",
         "README.md",
         "AGENTS.md",
         "CLAUDE.md",
@@ -86,7 +100,9 @@ def copy_fixture(source: Path, target: Path) -> None:
         target_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(schema_file, target_path)
 
-    for skill_file in sorted((source / "skills").glob("*/SKILL.md")):
+    for skill_file in sorted((source / "skills").rglob("*")):
+        if skill_file.suffix not in {".md", ".py"}:
+            continue
         target_path = target / skill_file.relative_to(source)
         target_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(skill_file, target_path)
@@ -99,6 +115,8 @@ def copy_fixture(source: Path, target: Path) -> None:
     source_tasks = source / "researcher" / "benchmarks" / "effectiveness" / "tasks"
     target_tasks = target / "researcher" / "benchmarks" / "effectiveness" / "tasks"
     shutil.copytree(source_tasks, target_tasks)
+    for suite in ("controller", "retention", "recovery"):
+        shutil.copytree(source_tasks.parent / suite, target_tasks.parent / suite)
 
 
 def finding_codes(root: Path) -> set[str]:
@@ -259,6 +277,15 @@ class RepositoryInventoryTests(unittest.TestCase):
         value["plugins"][0]["skills"].pop()
         path.write_text(json.dumps(value), encoding="utf-8")
         self.assertIn("MANIFEST_SKILL_MISMATCH", finding_codes(root))
+
+    def test_claude_plugin_version_is_part_of_inventory(self) -> None:
+        temporary, root = self.fixture()
+        self.addCleanup(temporary.cleanup)
+        path = root / ".claude-plugin/plugin.json"
+        value = json.loads(path.read_text(encoding="utf-8"))
+        value["version"] = "0.0.1"
+        path.write_text(json.dumps(value), encoding="utf-8")
+        self.assertIn("PLUGIN_VERSION_MISMATCH", finding_codes(root))
 
     def test_plugin_version_mismatch_is_reported(self) -> None:
         temporary, root = self.fixture()

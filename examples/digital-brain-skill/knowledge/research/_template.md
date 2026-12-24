@@ -57,8 +57,8 @@ Confidence: high|medium|low
 ## Related Resources
 <!-- Links to bookmarks.jsonl entries or external sources -->
 
-- [PLACEHOLDER: Resource title](url)
-- [PLACEHOLDER: Resource title](url)
+- `[PLACEHOLDER: Resource title](url)`
+- `[PLACEHOLDER: Resource title](url)`
 
 ---
 

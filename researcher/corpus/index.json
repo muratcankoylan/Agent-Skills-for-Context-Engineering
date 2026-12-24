@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
   "generated_by": "manual-breakthrough-roadmap-seed",
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-12-24",
   "purpose": "Canonical machine-readable map for skills, mechanisms, claims, and activation scenarios.",
   "skills": [
     {
@@ -23,14 +23,14 @@
       "path": "skills/compaction-control-profiling/SKILL.md",
       "activation_scenarios": ["per-model compaction control assignment", "cross-policy context-budget sweep", "compaction behavior profiling", "context anxiety and timing-instruction calibration", "reversible collapse-and-archive interface telemetry", "re-qualification after model or prompt change"],
       "mechanism_ids": ["cross-policy-context-budget-sweep", "compaction-behavior-profile", "bidirectional-timing-instruction-calibration", "reversible-collapse-archive-interface"],
-      "claim_ids": ["claim-compaction-control-study-setup", "claim-compaction-control-tight-budget-gain", "claim-compaction-control-low-demand-benchmark", "claim-compaction-control-uptake-variance", "claim-compaction-control-compression-reopen", "claim-compaction-control-warning-response", "claim-compaction-control-context-anxiety", "claim-compaction-control-rollout-penalty", "claim-compaction-control-token-savings", "claim-compaction-control-suffix-kv-reuse", "claim-compaction-control-reference-interface"]
+      "claim_ids": ["claim-compaction-control-study-setup", "claim-compaction-control-tight-budget-gain", "claim-compaction-control-low-demand-benchmark", "claim-compaction-control-uptake-variance", "claim-compaction-control-compression-reopen", "claim-compaction-control-warning-response", "claim-compaction-control-context-anxiety", "claim-compaction-control-rollout-penalty", "claim-compaction-control-token-savings", "claim-compaction-control-suffix-kv-reuse", "claim-compaction-control-reference-interface", "claim-compaction-state"]
     },
     {
       "name": "context-compression",
       "path": "skills/context-compression/SKILL.md",
-      "activation_scenarios": ["conversation summarization", "handoff compression", "tokens-per-task reduction"],
+      "activation_scenarios": ["conversation summarization", "handoff compression", "preserving corrections across repeated summaries"],
       "mechanism_ids": ["anchored-iterative-summary"],
-      "claim_ids": ["claim-context-compression-factory-benchmark"]
+      "claim_ids": ["claim-context-compression-factory-benchmark", "claim-compaction-continuation"]
     },
     {
       "name": "context-degradation",
@@ -42,7 +42,7 @@
     {
       "name": "context-fundamentals",
       "path": "skills/context-fundamentals/SKILL.md",
-      "activation_scenarios": ["context-window mental models", "agent architecture foundations", "context budgeting"],
+      "activation_scenarios": ["context-window mental models", "request visibility", "on-demand retrieval trade-offs"],
       "mechanism_ids": ["progressive-disclosure-loading"],
       "claim_ids": ["claim-context-degradation-lost-middle-ruler", "claim-context-optimization-tool-output-dominance"]
     },
@@ -51,14 +51,21 @@
       "path": "skills/context-optimization/SKILL.md",
       "activation_scenarios": ["observation masking", "prefix cache strategy", "context partitioning", "token-budget optimization"],
       "mechanism_ids": ["retrievable-observation-masking"],
-      "claim_ids": ["claim-context-optimization-tool-output-dominance"]
+      "claim_ids": ["claim-context-optimization-tool-output-dominance", "claim-stable-prefix"]
     },
     {
       "name": "evaluation",
       "path": "skills/evaluation/SKILL.md",
-      "activation_scenarios": ["deterministic checks", "regression suites", "quality gates", "production monitoring"],
+      "activation_scenarios": ["deterministic checks", "weighted rubrics", "regression suites", "quality gates", "production monitoring"],
       "mechanism_ids": ["deterministic-first-validation"],
-      "claim_ids": ["claim-evaluation-browsecomp-variance"]
+      "claim_ids": ["claim-evaluation-browsecomp-variance", "claim-paired-regressions", "claim-eval-rc3-dispatch", "claim-eval-rc3-routing", "claim-eval-rc3-controller", "claim-eval-retention-pilot", "claim-eval-rc4-recovery"]
+    },
+    {
+      "name": "evidence-reconciliation",
+      "path": "skills/evidence-reconciliation/SKILL.md",
+      "activation_scenarios": ["trace conflicting agent reports", "group duplicate sources", "reconcile incompatible revisions"],
+      "mechanism_ids": [],
+      "claim_ids": ["claim-evidence-frequency-bias", "claim-claim-location"]
     },
     {
       "name": "filesystem-context",
@@ -72,7 +79,7 @@
       "path": "skills/harness-engineering/SKILL.md",
       "activation_scenarios": ["autonomous research loops", "locked evaluators", "editable surfaces", "novelty gates", "human approval boundaries"],
       "mechanism_ids": ["locked-editable-surfaces", "structured-novelty-gate"],
-      "claim_ids": ["claim-harness-locked-evaluator"]
+      "claim_ids": ["claim-harness-locked-evaluator", "claim-blocked-route"]
     },
     {
       "name": "hosted-agents",
@@ -107,28 +114,49 @@
       "path": "skills/memory-systems/SKILL.md",
       "activation_scenarios": ["cross-session memory", "entity tracking", "temporal knowledge graphs", "memory benchmark selection"],
       "mechanism_ids": ["shallowest-viable-memory-layer"],
-      "claim_ids": ["claim-memory-locomo-filesystem-baseline"]
+      "claim_ids": ["claim-memory-locomo-filesystem-baseline", "claim-history-baseline"]
+    },
+    {
+      "name": "mid-run-steering",
+      "path": "skills/mid-run-steering/SKILL.md",
+      "activation_scenarios": ["live user correction", "withdrawal with work in flight", "dependency invalidation"],
+      "mechanism_ids": [],
+      "claim_ids": ["claim-interruption-benchmark", "claim-steering-delivery", "claim-steering-concurrent"]
     },
     {
       "name": "multi-agent-patterns",
       "path": "skills/multi-agent-patterns/SKILL.md",
       "activation_scenarios": ["context isolation across agents", "supervisor coordination", "swarm handoffs", "parallel exploration"],
       "mechanism_ids": ["context-isolation-agent-partitioning"],
-      "claim_ids": ["claim-multi-agent-token-multiplier", "claim-evaluation-browsecomp-variance"]
+      "claim_ids": ["claim-multi-agent-token-multiplier", "claim-evaluation-browsecomp-variance", "claim-coordination-propagation"]
     },
     {
       "name": "project-development",
       "path": "skills/project-development/SKILL.md",
-      "activation_scenarios": ["task-model fit analysis", "batch pipeline design", "cost estimation", "staged artifact flows"],
+      "activation_scenarios": ["task-model fit analysis", "batch pipeline design", "structured outputs for downstream consumers", "cost estimation", "staged artifact flows"],
       "mechanism_ids": ["filesystem-state-machine-pipeline"],
       "claim_ids": ["claim-project-development-vercel-d0-reduction"]
+    },
+    {
+      "name": "retrieval-diagnostics",
+      "path": "skills/retrieval-diagnostics/SKILL.md",
+      "activation_scenarios": ["lost multi-hop support", "access-filtered evidence audit", "retrieval versus final assembly"],
+      "mechanism_ids": [],
+      "claim_ids": ["claim-retrieval-evidence-ladder", "claim-retrieval-support-window"]
+    },
+    {
+      "name": "runtime-continuity",
+      "path": "skills/runtime-continuity/SKILL.md",
+      "activation_scenarios": ["prepare a handover", "verify an interrupted run", "reconcile uncertain writes", "transfer ownership from a stale worker"],
+      "mechanism_ids": [],
+      "claim_ids": ["claim-runtime-retry-identity"]
     },
     {
       "name": "self-improvement-loops",
       "path": "skills/self-improvement-loops/SKILL.md",
       "activation_scenarios": ["recursive self-improvement loops", "meta-harness search", "failure-driven harness self-edits", "evolutionary scaffold search", "acceptance gates for self-modification", "context mechanism evolution"],
       "mechanism_ids": ["two-split-no-regression-acceptance", "filesystem-experience-archive", "runtime-enforced-loop-constraints"],
-      "claim_ids": ["claim-self-improvement-two-split-acceptance", "claim-self-improvement-capability-threshold", "claim-self-improvement-raw-trace-ablation", "claim-self-improvement-visible-evaluator-hacking", "claim-self-improvement-scorer-visibility", "claim-self-improvement-context-collapse"]
+      "claim_ids": ["claim-self-improvement-two-split-acceptance", "claim-self-improvement-capability-threshold", "claim-self-improvement-raw-trace-ablation", "claim-self-improvement-visible-evaluator-hacking", "claim-self-improvement-scorer-visibility", "claim-self-improvement-context-collapse", "claim-batch-variance"]
     },
     {
       "name": "self-managed-context",

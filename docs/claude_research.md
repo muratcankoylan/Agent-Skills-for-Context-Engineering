@@ -5,6 +5,8 @@ doc_type: research
 source_url: No
 ---
 
+> Historical source material. See the [reading guide](README.md#historical-reading-files) for the scope of these notes and the current procedures.
+
 Engineering Production-Grade LLM Agents: A Technical Deep Dive
 The shift from prompt engineering to context engineering represents the most significant paradigm change in building LLM agents. As Anthropic's research articulates, the challenge isn't writing better prompts—it's curating "the smallest possible set of high-signal tokens that maximize the likelihood of desired outcomes." Inkeepanthropic This report synthesizes technical findings from major AI labs and framework developers on multi-agent architectures, context management, attention degradation, and agent reliability patterns.
 Multi-agent architectures: From orchestrators to swarms

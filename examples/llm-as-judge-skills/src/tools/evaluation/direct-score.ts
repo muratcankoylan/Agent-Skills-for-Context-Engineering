@@ -5,8 +5,8 @@ import { generateText } from 'ai';
 import { config } from '../../config/index.js';
 
 const CriterionSchema = z.object({
-  name: z.string().describe('Name of the criterion'),
-  description: z.string().describe('What this criterion measures'),
+  name: z.string().trim().min(1).describe('Name of the criterion'),
+  description: z.string().trim().min(1).describe('What this criterion measures'),
   weight: z.number().min(0).max(1).default(1).describe('Relative importance')
 });
 
@@ -16,22 +16,25 @@ const RubricSchema = z.object({
 });
 
 export const DirectScoreInputSchema = z.object({
-  response: z.string().describe('The LLM response to evaluate'),
-  prompt: z.string().describe('The original prompt that generated the response'),
+  response: z.string().refine(value => value.trim().length > 0).describe('The LLM response to evaluate'),
+  prompt: z.string().refine(value => value.trim().length > 0).describe('The original prompt that generated the response'),
   context: z.string().optional().describe('Additional context'),
-  criteria: z.array(CriterionSchema).min(1).describe('Evaluation criteria'),
+  criteria: z.array(CriterionSchema).min(1)
+    .refine(rows => new Set(rows.map(row => row.name)).size === rows.length, 'Duplicate criteria')
+    .refine(rows => rows.some(row => row.weight > 0), 'No positive weight')
+    .describe('Evaluation criteria'),
   rubric: RubricSchema.optional()
 });
 
-export type DirectScoreInput = z.infer<typeof DirectScoreInputSchema>;
+export type DirectScoreInput = z.input<typeof DirectScoreInputSchema>;
 
 export const DirectScoreOutputSchema = z.object({
   success: z.boolean(),
   scores: z.array(z.object({
     criterion: z.string(),
-    score: z.number(),
+    score: z.number().int().positive(),
     maxScore: z.number(),
-    justification: z.string(),
+    justification: z.string().trim().min(1),
     evidence: z.array(z.string()),
     improvement: z.string()
   })),
@@ -52,8 +55,26 @@ export const DirectScoreOutputSchema = z.object({
 
 export type DirectScoreOutput = z.infer<typeof DirectScoreOutputSchema>;
 
-export async function executeDirectScore(input: DirectScoreInput): Promise<DirectScoreOutput> {
+const judgment = z.object({
+  scores: z.array(DirectScoreOutputSchema.shape.scores.element.omit({ maxScore: true })),
+  summary: DirectScoreOutputSchema.shape.summary,
+});
+
+export function scoreFailure(startTime: number, criteriaCount: number, reason: string): DirectScoreOutput {
+  return {
+    success: false, scores: [], overallScore: 0, weightedScore: 0,
+    summary: { assessment: `Evaluation failed: ${reason}`, strengths: [], weaknesses: [], priorities: [] },
+    metadata: { evaluationTimeMs: Date.now() - startTime, model: config.openai.model, criteriaCount }
+  };
+}
+
+export async function executeDirectScore(request: DirectScoreInput): Promise<DirectScoreOutput> {
   const startTime = Date.now();
+  const checked = DirectScoreInputSchema.safeParse(request);
+  if (!checked.success) {
+    return scoreFailure(startTime, Array.isArray(request?.criteria) ? request.criteria.length : 0, 'Invalid request');
+  }
+  const input = checked.data;
   const scale = input.rubric?.scale || '1-5';
   const maxScore = parseInt(scale.split('-')[1]);
 
@@ -78,12 +99,13 @@ ${input.criteria.map((c, i) => `${i + 1}. **${c.name}** (weight: ${c.weight}): $
 
 ${input.rubric?.levelDescriptions ? `## Rubric\n${Object.entries(input.rubric.levelDescriptions).map(([k, v]) => `- ${k}: ${v}`).join('\n')}` : ''}
 
+Return exactly one score per criterion. Copy each name exactly and use an integer from 1 to ${maxScore}.
 Respond with valid JSON matching this structure:
 {
   "scores": [
     {
       "criterion": "criterion name",
-      "score": number,
+      "score": 1,
       "evidence": ["quote or observation 1", "quote 2"],
       "justification": "why this score",
       "improvement": "specific suggestion"
@@ -105,25 +127,25 @@ Respond with valid JSON matching this structure:
       temperature: 0.3
     });
 
-    const parsed = JSON.parse(result.text);
-    
-    // Calculate scores
+    const parsed = judgment.parse(JSON.parse(result.text));
+    const byName = new Map(parsed.scores.map(row => [row.criterion, row]));
+    if (parsed.scores.length !== input.criteria.length) throw new Error('Wrong score count');
+
+    // Unique input names and an exact row count make duplicate and extra rows detectable.
+    let weightedSum = 0;
+    const scores = input.criteria.map(({ name, weight }) => {
+      const row = byName.get(name);
+      if (!row || row.score > maxScore) throw new Error('Missing or invalid score');
+      weightedSum += row.score * weight;
+      return { ...row, maxScore };
+    });
     const totalWeight = input.criteria.reduce((sum, c) => sum + c.weight, 0);
-    const weightedSum = parsed.scores.reduce((sum: number, s: { criterion: string; score: number }) => {
-      const criterion = input.criteria.find(c => c.name === s.criterion);
-      return sum + (s.score * (criterion?.weight || 1));
-    }, 0);
-    
-    const overallScore = parsed.scores.reduce((sum: number, s: { score: number }) => sum + s.score, 0) / parsed.scores.length;
+    const overallScore = scores.reduce((sum, row) => sum + row.score, 0) / scores.length;
     const weightedScore = weightedSum / totalWeight;
 
     return {
       success: true,
-      scores: parsed.scores.map((s: { criterion: string; score: number; evidence?: string[]; justification: string; improvement: string }) => ({
-        ...s,
-        maxScore,
-        evidence: s.evidence || []
-      })),
+      scores,
       overallScore: Math.round(overallScore * 100) / 100,
       weightedScore: Math.round(weightedScore * 100) / 100,
       summary: parsed.summary,
@@ -133,24 +155,8 @@ Respond with valid JSON matching this structure:
         criteriaCount: input.criteria.length
       }
     };
-  } catch (error) {
-    return {
-      success: false,
-      scores: [],
-      overallScore: 0,
-      weightedScore: 0,
-      summary: {
-        assessment: `Evaluation failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        strengths: [],
-        weaknesses: [],
-        priorities: []
-      },
-      metadata: {
-        evaluationTimeMs: Date.now() - startTime,
-        model: config.openai.model,
-        criteriaCount: input.criteria.length
-      }
-    };
+  } catch {
+    return scoreFailure(startTime, input.criteria.length, 'Provider error or invalid judgment');
   }
 }
 

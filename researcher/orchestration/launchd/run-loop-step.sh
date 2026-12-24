@@ -5,9 +5,15 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 LOG_DIR="${REPO_ROOT}/researcher/reports/logs"
 mkdir -p "${LOG_DIR}"
 cd "${REPO_ROOT}"
-# --allow-fetch enables stdlib HTTP retrieval (no paid APIs). Remove it to make
-# the daemon do bookkeeping only and require humans to retrieve sources.
-# loop_step exits 78 when there is no work; that is normal and must not stop
-# the status refresh that follows.
-python3 researcher/scripts/loop_step.py --allow-fetch --json >> "${LOG_DIR}/loop_step.log" 2>&1 || true
-python3 researcher/scripts/loop_status.py --json >> "${LOG_DIR}/loop_status.log" 2>&1
+# launchd does not inherit the shell's activated development environment.
+PYTHON=python3
+if [[ -x "${REPO_ROOT}/.venv/bin/python3" ]]; then
+    PYTHON="${REPO_ROOT}/.venv/bin/python3"
+fi
+# Only exit 78 means the inbox was idle. Surface genuine failures after refreshing status.
+result=0
+"${PYTHON}" researcher/scripts/loop_step.py --allow-fetch --json >> "${LOG_DIR}/loop_step.log" 2>&1 || result=$?
+"${PYTHON}" researcher/scripts/loop_status.py --json >> "${LOG_DIR}/loop_status.log" 2>&1
+if [[ "$result" != 0 && "$result" != 78 ]]; then
+    exit "$result"
+fi

@@ -2,7 +2,88 @@
 
 All notable changes to this project are documented here. Versions follow semantic versioning where practical, with skill content treated as data.
 
-## [Unreleased]
+## [3.0.0-rc.4] - 2026-12-24
+
+### What changes for an agent
+
+- Reworked every procedure and its supporting material. The [decision review](researcher/benchmarks/effectiveness/retention/README.md) tracks which details survived from earlier versions. The discovery names and descriptions match the third preview.
+- [Harness engineering](skills/harness-engineering/references/trial-history.md) now works through an interrupted trial. [Self-improvement](skills/self-improvement-loops/references/search-protocol.md) separates improving a single answer from improving the method that produces it.
+- The [handoff example](skills/multi-agent-patterns/references/frameworks.md) now supplies a usable integer attempt, sender, revision and attempt limit. Tests check that a late reply cannot take the current worker's place.
+- The [recovery comparison](researcher/benchmarks/effectiveness/recovery/README.md) replays calls against a destination where storing a record and delivering a notice are separate effects. All planned outcomes tied. A subsequent timeout probe exposed a difference worth investigating on fresh tasks.
+
+### Upgrade from the third preview
+
+Replace the whole plugin or skill folder. Check the [installation](INSTALL.md) with a missing receipt and a confirmed one. The same guide now ships in the ZIP.
+
+The [project pipeline example](skills/project-development/references/pipeline-patterns.md) rejects invalid ratings and confidence values. Check each row's `parse_errors` and allow missing scores. A parse command with rejected rows now exits unsuccessfully. Compare the returned IDs with your batch manifest to detect missing responses. Preserve the previous installation and cached responses until you can replay a known batch.
+
+The [TypeScript judge](examples/llm-as-judge-skills/README.md#migrating-an-existing-scorer) now preserves zero weights, rejects incomplete or out-of-range scores and applies the right rubric to each criterion. Check `success` and regrade both candidates under the same rules.
+
+The prompt lab keeps its original scoring criteria and historical scores. The revised pre-launch review asks for a counterexample before awarding full credit. See [the scoring history](examples/long-horizon-prompt-lab/report/PROVENANCE.md).
+
+## [3.0.0-rc.3] - 2026-12-24
+
+### Try the new procedures
+
+- Run [the offline replay](REPLAY.md) with `python3 replay.py`. Change which passages reached the reader and inspect which worker results are still usable.
+- [Retrieval diagnostics](skills/retrieval-diagnostics/SKILL.md) follows alternative proofs through access checks, indexing, retrieval, packing and rendering. It also flags unauthorized material discarded before the final answer.
+- [Mid-run steering](skills/mid-run-steering/SKILL.md) traces a changed instruction through a work graph, preserving independent results and distinguishing a stopped attempt from a possibly committed operation.
+- Updated procedures for offloading files, memory construction, compaction, cache reuse, worker verification, blocked tool calls, evidence and evaluation. The [research review](docs/skill-design-and-evaluation.md) connects each change to a counterexample.
+
+### Upgrade and verify
+
+- The new procedures are additive. Keep both skill directories with the top-level replay files for the combined demonstration. Each still works independently.
+- The [mixed routing exercise](researcher/benchmarks/router/README.md#let-the-reviewer-abstain) accepts JSON null. Existing forced-choice packets retain their original scoring rule. The [pilot](researcher/benchmarks/router/results-published/rc3.md) includes an initial routing regression, a grader error and unchanged control outcomes.
+- The order-swapped judge example now reports `review` for conflicting passes and `invalid` for invalid judgments. Check `success` before reading the nullable winner, confidence and analysis. See [migration details](examples/llm-as-judge-skills/README.md).
+- The [research queue](researcher/runbooks/continuous-operation.md) can opt into arXiv discovery. Incomplete downloads park for review. Missing proposal fields, skipped states and changed novelty inputs can block readiness. Confirm existing local runs still validate before resuming them.
+- [Mechanism promotion](researcher/mechanisms/README.md) checks the reviewed, committed source. Keep unreviewed candidates local. No live mechanism promotions or publication are included.
+
+## [3.0.0-rc.2] - Previous local candidate
+
+Based on [9f062ca](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/commit/9f062cad10b9d2d46c0aa4206b025be6bb5a85b1). The major version reflects incompatible changes to example APIs, benchmark records and deterministic health reports. The prior skill names are preserved.
+
+### Changes since the first candidate
+
+- Rewrote all 22 descriptions and procedures. The description owns discovery. The installed body starts with the task and uses headings specific to the work. Examples, the generator and the [authoring guide](CONTRIBUTING.md) follow the same convention.
+- Replaced the routing check that read the selected skill with input validation and optional grading of independently supplied predictions. The [catalog review](researcher/benchmarks/router/results-published/rc2.md) includes the first regression and both subsequent comparisons.
+- Added a release builder that verifies the extracted plugin. Run `python3 researcher/scripts/package_skills.py --output-dir /path/to/new-directory`. Keep the archive and SHA-256 sidecar together.
+- Migrating scripts should read `body_issues` from the revision comparator. The discovery report distinguishes `inputs_valid` from `exact_match`. A scored mismatch returns exit status 1. Earlier lexical rankings are retired.
+
+### Skills and research
+
+- Added [runtime-continuity](skills/runtime-continuity/SKILL.md) for takeover, ambiguous writes and safe retries, and [evidence-reconciliation](skills/evidence-reconciliation/SKILL.md) for dependent reports and conflicting observations.
+- Revised every existing entrypoint around a concrete decision, a worked example, failure recovery and a handoff. The [research study](docs/skill-design-and-evaluation.md) separates 2024 findings, subsequent evidence and local hypotheses.
+- Added a Claude plugin identity, a local walkthrough and complete resource checks. Related community work by [hamadhk7 on the namespace](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/pull/148) and [the authoring audit](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/pull/149) should be reconciled before merging.
+- Updated the authoring template, claim locations, corpus index, discovery seeds, activation cases and router fixtures. New mechanism proposals remain pending human review. No registry promotions are included.
+
+### Evaluation changes
+
+- The package report now lists errors and coverage. It no longer assigns a composite quality score. Do not compare historical word-overlap counts to observed selection rates.
+- Router resumes bind saved results to the sweep inputs and recheck recorded grades. Reports require complete tagged records and account for failed trials. Keep earlier reports as dated snapshots. The live cost-cap bypass was removed.
+- The [effectiveness suite](researcher/benchmarks/effectiveness/README.md) checks exact answers and unchanged inputs. Separate regression tests include known wrong outputs. The Stage 3 SDK command only plans experiments. The [pilot](docs/skill-design-and-evaluation.md#pilot-results) found no difference on the attempted tasks. A fresh paid routing sweep and a controlled effectiveness study remain outstanding.
+
+### Migration and rollback
+
+Install the complete plugin or copy a fresh skill directory. Keep the previous installation outside discovery paths until verification succeeds. Avoid overlaying an existing directory because removed files can survive. The Claude identity is now `context-engineering`. Update any references tied to a commit-based namespace. Use `.agents/skills/` for project-local Codex installs.
+
+If importing demonstration code, migrate and test these changes before switching.
+
+| Previous use | Candidate interface or behavior |
+| --- | --- |
+| Synthetic evaluation and judge scores | Supply separate JSONL references and captures to `evaluator.py`. Pass independent AB and BA slot choices to `evaluation_example.py`. |
+| Inferred summaries, similarity scores or attention simulations | Supply reviewed section updates and captured probe answers to `compression_evaluator.py`. Use paired, graded observations with `degradation_detector.py`. |
+| Automatic rewriting of prompts or eviction of tool results | Use `payload_room` with serialized counts and `preview_mask` with a versioned reader. The context builder reports omitted inputs and fails when required content cannot fit. |
+| Vector and graph memory stubs | Use `FactStore` with explicit scope, effective and observation times and supersession. This example lives in memory. |
+| Simulated worker success, voting and remote provisioning | Use `Handoff` with a trusted verifier and the offline `decide` function for worker admission. Neither deploys infrastructure. |
+| Tool description scores | Use `validate_contract` with structured calls and results, keyed parameter and error definitions, and an explicitly declared return. |
+| Pipeline or scratchpad cleanup | Use private working directories, simple batch IDs and a single writer. File operations now reject unsafe or conflicting paths. |
+| Maintainer tooling | Reinstall `requirements-dev.txt` in a virtual environment. Update health consumers to format 2. Use Node 22 with type stripping for runner commands. Rebuild schema evidence before the corpus inventory. |
+
+To roll back, restore the previous plugin and helper versions together, then rerun a known task in a clean session. Do not merge health histories or raw results across incompatible scoring protocols.
+
+## Earlier changes on main since 2.6.0
+
+The following notes describe the state before the candidate rewrite.
 
 ### Added
 

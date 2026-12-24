@@ -5,6 +5,8 @@ doc_type: blog
 source_url: https://karpathy.bearblog.dev/auto-grade-hn/
 ---
 
+> Historical source material. See the [reading guide](README.md#historical-reading-files) for the scope of these notes and the current procedures.
+
 https://karpathy.bearblog.dev/auto-grade-hn/
 - A lot more detail in my blog post https://karpathy.bearblog.dev/auto-grade-hn/
 - GitHub repo of the project if you'd like to play https://github.com/karpathy/hn-time-capsule

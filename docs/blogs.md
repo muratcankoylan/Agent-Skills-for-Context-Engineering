@@ -5,6 +5,8 @@ doc_type: blog
 source_url: No
 ---
 
+> Historical source material. See the [reading guide](README.md#historical-reading-files) for the scope of these notes and the current procedures.
+
 Some technical blogs that I recently read and find valuable:
 
 (Context Engineering

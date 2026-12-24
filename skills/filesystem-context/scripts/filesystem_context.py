@@ -7,7 +7,7 @@ Provides three core patterns for managing agent context through the filesystem:
 3. ToolOutputHandler -- automatic offload-or-inline decision for tool outputs
 
 Use when:
-    - Tool outputs exceed ~2000 tokens and would bloat the context window
+    - Tool outputs would crowd out active work in the context window
     - Agents need plan persistence across long-horizon, multi-turn tasks
     - Building agent systems that offload intermediate results to files
 
@@ -26,11 +26,10 @@ Example (CLI demo)::
 from __future__ import annotations
 
 import json
-import os
-import shutil
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import Any, Dict, List, Optional
 
 __all__: list[str] = [
@@ -58,6 +57,7 @@ class ScratchPadManager:
         self.base_path: Path = Path(base_path)
         self.base_path.mkdir(parents=True, exist_ok=True)
         self.token_threshold: int = token_threshold
+        self._owned: dict[Path, tuple[int, int]] = {}
 
     def estimate_tokens(self, content: str) -> int:
         """Return a rough token estimate (~4 characters per token).
@@ -75,18 +75,21 @@ class ScratchPadManager:
         return self.estimate_tokens(content) > self.token_threshold
 
     def offload(self, content: str, source: str) -> Dict[str, Any]:
-        """Write *content* to a timestamped scratch file and return a reference dict.
+        """Write *content* to a private scratch file and return a reference dict.
 
         Use when: a tool output has been determined to exceed the threshold
         and should be persisted to disk.
 
         Returns a dict with keys: path, source, tokens_saved, summary.
         """
-        timestamp: str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        filename: str = f"{source}_{timestamp}.txt"
-        file_path: Path = self.base_path / filename
-
-        file_path.write_text(content)
+        # A tool name is display metadata. The runtime chooses the path.
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=self.base_path, suffix=".txt", delete=False
+        ) as output:
+            output.write(content)
+            file_path = Path(output.name)
+        info = file_path.stat()
+        self._owned[file_path] = (info.st_dev, info.st_ino)
 
         # Extract summary from first meaningful lines
         lines: list[str] = content.strip().split("\n")[:5]
@@ -114,7 +117,7 @@ class ScratchPadManager:
         )
 
     def cleanup(self, max_age_seconds: int = 3600) -> int:
-        """Remove scratch files older than *max_age_seconds*.
+        """Remove this instance's scratch files older than *max_age_seconds*.
 
         Use when: ending a session or when the scratch directory has grown
         large enough to slow directory listings.
@@ -123,9 +126,18 @@ class ScratchPadManager:
         """
         removed: int = 0
         now: float = datetime.now().timestamp()
-        for f in self.base_path.iterdir():
-            if f.is_file() and (now - f.stat().st_mtime) > max_age_seconds:
+        for f, identity in list(self._owned.items()):
+            try:
+                info = f.lstat()
+            except FileNotFoundError:
+                del self._owned[f]
+                continue
+            if (info.st_dev, info.st_ino) != identity:
+                del self._owned[f]
+                continue
+            if now - info.st_mtime > max_age_seconds:
                 f.unlink()
+                del self._owned[f]
                 removed += 1
         return removed
 
@@ -289,13 +301,13 @@ class ToolOutputHandler:
 # =============================================================================
 
 
-def _demo_scratch_pad() -> None:
+def _demo_scratch_pad(directory: str) -> None:
     """Demonstrate the scratch pad offloading pattern."""
     print("=" * 60)
     print("DEMO: Scratch Pad for Tool Output Offloading")
     print("=" * 60)
 
-    scratch = ScratchPadManager(base_path="demo_scratch", token_threshold=100)
+    scratch = ScratchPadManager(base_path=directory, token_threshold=100)
 
     # Small output stays in context
     small_output: str = "API returned: {'status': 'ok', 'data': [1, 2, 3]}"
@@ -334,11 +346,11 @@ Search Results for "context engineering":
     if scratch.should_offload(large_output):
         ref = scratch.offload(large_output, source="web_search")
         print(f"\nOffloaded to: {ref['path']}")
-        print(f"Tokens saved: {ref['tokens_saved']}")
+        print(f"Estimated original tokens: {ref['tokens_saved']}")
         print(f"\nReference for context:\n{scratch.format_reference(ref)}")
 
 
-def _demo_plan_persistence() -> None:
+def _demo_plan_persistence(directory: str) -> None:
     """Demonstrate the plan persistence pattern."""
     print("\n" + "=" * 60)
     print("DEMO: Plan Persistence for Long-Horizon Tasks")
@@ -356,7 +368,8 @@ def _demo_plan_persistence() -> None:
     print("\nInitial plan:")
     print(plan.progress_summary())
 
-    plan.save("demo_scratch/current_plan.json")
+    path = str(Path(directory) / "current_plan.json")
+    plan.save(path)
 
     # Simulate completing first step
     plan.complete_step(1, notes="Found 12 endpoints, 3 need updates")
@@ -365,23 +378,23 @@ def _demo_plan_persistence() -> None:
     print("\nAfter completing step 1:")
     print(plan.progress_summary())
 
-    plan.save("demo_scratch/current_plan.json")
+    plan.save(path)
 
     # Simulate loading from file (as if in new context)
     print("\n--- Simulating context refresh ---")
-    loaded_plan = AgentPlan.load("demo_scratch/current_plan.json")
+    loaded_plan = AgentPlan.load(path)
     print("\nPlan loaded from file:")
     print(loaded_plan.progress_summary())
 
 
-def _demo_tool_handler() -> None:
+def _demo_tool_handler(directory: str) -> None:
     """Demonstrate the integrated tool output handler."""
     print("\n" + "=" * 60)
     print("DEMO: Integrated Tool Output Handler")
     print("=" * 60)
 
     handler = ToolOutputHandler(
-        scratch_pad=ScratchPadManager(base_path="demo_scratch", token_threshold=50)
+        scratch_pad=ScratchPadManager(base_path=directory, token_threshold=50)
     )
 
     outputs: list[tuple[str, str]] = [
@@ -407,19 +420,8 @@ def _demo_tool_handler() -> None:
         print(f"  Processed: {processed[:100]}...")
 
 
-def _cleanup_demo() -> None:
-    """Remove demo files created during the demonstration."""
-    demo_path = Path("demo_scratch")
-    if demo_path.exists():
-        shutil.rmtree(demo_path)
-        print("\nDemo files cleaned up.")
-
-
 if __name__ == "__main__":
-    _demo_scratch_pad()
-    _demo_plan_persistence()
-    _demo_tool_handler()
-
-    print("\n" + "=" * 60)
-    print("Cleaning up demo files...")
-    _cleanup_demo()
+    with TemporaryDirectory(prefix="context-demo-") as directory:
+        _demo_scratch_pad(directory)
+        _demo_plan_persistence(directory)
+        _demo_tool_handler(directory)

@@ -136,47 +136,9 @@ Format your response as structured JSON:
 | response_b | Second response | Yes |
 | criteria | List of comparison criteria | Yes |
 
-## Position Bias Mitigation
+## Compare both orders
 
-When using this prompt in production, implement position swapping:
-
-```typescript
-async function compareWithPositionSwap(a: string, b: string, criteria: string[]) {
-  // First evaluation: A first, B second
-  const eval1 = await evaluate({
-    response_a: a,
-    response_b: b,
-    criteria
-  });
-  
-  // Second evaluation: B first, A second
-  const eval2 = await evaluate({
-    response_a: b,
-    response_b: a,
-    criteria
-  });
-  
-  // Map eval2 result back (swap winner)
-  const eval2Winner = eval2.winner === "A" ? "B" : eval2.winner === "B" ? "A" : "TIE";
-  
-  // Check consistency
-  if (eval1.winner === eval2Winner) {
-    return { 
-      winner: eval1.winner, 
-      confidence: (eval1.confidence + eval2.confidence) / 2,
-      consistent: true
-    };
-  } else {
-    // Inconsistent - likely close, return TIE or lower confidence
-    return {
-      winner: "TIE",
-      confidence: 0.5,
-      consistent: false,
-      note: "Evaluation inconsistent across positions"
-    };
-  }
-}
-```
+Use the [pairwise tool](../../tools/evaluation/pairwise-compare.md) to map both passes to the original response IDs. Supply one row per requested criterion with the exact criterion name. When the overall choices or any criterion winners disagree, retain both judgments for review. Reserve a tie for explicit judgments of equivalence.
 
 ## Example Usage
 

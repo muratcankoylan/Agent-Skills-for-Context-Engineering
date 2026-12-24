@@ -1,272 +1,79 @@
-# Context Optimization Reference
+# Compare context policies
 
-This document provides detailed technical reference for context optimization techniques and strategies.
+## Bound the next request
 
-## Compaction Strategies
+Use one consistent unit and the actual serialized form. For a shared window, let `B` be the smaller of the input cap and the shared limit minus the completion reserve. For separate limits use the input cap and check the completion against its own cap.
 
-### Summary-Based Compaction
-
-Summary-based compaction replaces verbose content with concise summaries while preserving key information. The approach works by identifying sections that can be compressed, generating summaries that capture essential points, and replacing full content with summaries.
-
-The effectiveness of compaction depends on what information is preserved. Critical decisions, user preferences, and current task state should never be compacted. Intermediate results and supporting evidence can be summarized more aggressively. Boilerplate, repeated information, and exploratory reasoning can often be removed entirely.
-
-### Token Budget Allocation
-
-Effective context budgeting requires understanding how different context components consume tokens and allocating budget strategically:
-
-| Component | Typical Range | Notes |
-|-----------|---------------|-------|
-| System prompt | 500-2000 tokens | Stable across session |
-| Tool definitions | 100-500 per tool | Grows with tool count |
-| Retrieved documents | Variable | Often largest consumer |
-| Message history | Variable | Grows with conversation |
-| Tool outputs | Variable | Can dominate context |
-
-### Compaction Thresholds
-
-Trigger compaction at appropriate thresholds to maintain performance:
-
-- Warning threshold at 70% of effective context limit
-- Compaction trigger at 80% of effective context limit
-- Aggressive compaction at 90% of effective context limit
-
-The exact thresholds depend on model behavior and task characteristics. Some models show graceful degradation while others exhibit sharp performance cliffs.
-
-## Observation Masking Patterns
-
-### Selective Masking
-
-Not all observations should be masked equally. Consider masking observations that have served their purpose and are no longer needed for active reasoning. Keep observations that are central to the current task. Keep observations from the most recent turn. Keep observations that may be referenced again.
-
-### Masking Implementation
-
-```python
-def selective_mask(observations: List[Dict], current_task: Dict) -> List[Dict]:
-    """
-    Selectively mask observations based on relevance.
-    
-    Returns observations with mask field indicating masked content.
-    """
-    masked = []
-    
-    for obs in observations:
-        relevance = calculate_relevance(obs, current_task)
-        
-        if relevance < 0.3 and obs["age"] > 3:
-            # Low relevance and old - mask
-            masked.append({
-                **obs,
-                "masked": True,
-                "reference": store_for_reference(obs["content"]),
-                "summary": summarize_content(obs["content"])
-            })
-        else:
-            masked.append({
-                **obs,
-                "masked": False
-            })
-    
-    return masked
+```text
+room_for_payload = B - input_before_result - result_wrapper - uncertainty_reserve
 ```
 
-## KV-Cache Optimization
+If the result already appears in the counted input, account only for the additional material. If the request is too large even with an empty result, shrink earlier eligible state or stop. A summary operation can itself overflow. Measure the summarizer's input separately.
 
-### Prefix Stability
+For a hypothetical request with a shared limit of 12,000, an output reserve of 2,000 and 9,400 already occupied by serialized input, wrappers and uncertainty, only 600 remain. A 900-unit result needs a smaller page, a reference or an earlier reduction. Prefix reuse cannot change this arithmetic.
 
-KV-cache hit rates depend on prefix stability. Stable prefixes enable cache reuse across requests. Dynamic prefixes invalidate cache and force recomputation.
+## Test reversible masking
 
-Elements that should remain stable include system prompts, tool definitions, and frequently used templates. Elements that may vary include timestamps, session identifiers, and query-specific content.
+Use a resolved tool call with an independent check on the stored content. The local example in `scripts/compaction.py` reads a listing containing `module A=3.1` and `module B=4.0`. It retains the first finding and returns these fields.
 
-### Cache-Friendly Design
-
-Design prompts to maximize cache hit rates:
-
-1. Place stable content at the beginning
-2. Use consistent formatting across requests
-3. Avoid dynamic content in prompts when possible
-4. Use placeholders for dynamic content
-
-```python
-# Cache-unfriendly: Dynamic timestamp in prompt
-system_prompt = f"""
-Current time: {datetime.now().isoformat()}
-You are a helpful assistant.
-"""
-
-# Cache-friendly: Stable prompt with dynamic time as variable
-system_prompt = """
-You are a helpful assistant.
-Current time is provided separately when relevant.
-"""
+```json
+{
+  "call_id": "build-27",
+  "status": "ok",
+  "finding": "module A=3.1",
+  "source": "build-27/deps@r7",
+  "omitted": "full tool payload"
+}
 ```
 
-## Context Partitioning Strategies
+Keep any transport-level tool result envelope intact. Store the full payload first, read it back as the intended consumer, verify its version, and publish the replacement only if both storage and retrieval succeed. On a stale, expired or unauthorized reference, preserve the active copy if permitted. Otherwise report the evidence gap. Never route around the access check.
 
-### Sub-Agent Isolation
+Also test a repeated read, a changed source and a worker with no access. The first should recover the original material. The second must resolve to the recorded version or report it as unavailable. The last should reveal no protected payload.
 
-Partition work across sub-agents to prevent any single context from growing too large. Each sub-agent operates with a clean context focused on its subtask.
+## Account for the first changed token
 
-### Partition Planning
+Consider a hypothetical runtime that reuses the exact common prefix, with no rounding, eviction or additional reuse. The entire prior 9,200-token input is warm. The next request appends 200 tokens including wrappers. Both options fit. Replacing a 1,200-token observation with a 200-token reference changes the first token after a 2,000-token prefix.
 
-```python
-def plan_partitioning(task: Dict, context_limit: int) -> Dict:
-    """
-    Plan how to partition a task based on context limits.
-    
-    Returns partitioning strategy and subtask definitions.
-    """
-    estimated_context = estimate_task_context(task)
-    
-    if estimated_context <= context_limit:
-        return {
-            "strategy": "single_agent",
-            "subtasks": [task]
-        }
-    
-    # Plan multi-agent approach
-    subtasks = decompose_task(task)
-    
-    return {
-        "strategy": "multi_agent",
-        "subtasks": subtasks,
-        "coordination": "hierarchical"
-    }
+| Next request | Total input | Reused input | Input to process anew |
+| --- | ---: | ---: | ---: |
+| Append only | 9,400 | 9,200 | 200 |
+| Replace and append | 8,400 | 2,000 | 6,400 |
+| Same replacement with a cold cache | 8,400 | 0 | 8,400 |
+
+The edit frees 1,000 tokens but adds 6,200 tokens of fresh work on that warm turn. With a cold cache in both arms, it saves 1,000 tokens of fresh work. If a hard cap rules out the unedited request, compare against another feasible strategy such as a narrower next result. Include any prefix rebuilt by that alternative.
+
+To check the estimate, record the first changed serialized token, measured cache reads and writes, and fresh input by request. Compare the same workload with the edit deferred until a phase boundary. If several edits are inevitable, try one rewrite against separate rewrites that repeatedly invalidate the same suffix. Never freeze user corrections, permissions or time-sensitive facts to protect a prefix.
+
+### Put a price on the warm turn
+
+Let `u` be the unit price of fresh input and `c` the unit price of a cache read. Assume these are the only costs that change. Using the two warm rows above, the replacement changes input spend by
+
+```text
+(6,400 - 200) × u + (2,000 - 9,200) × c = 6,200u - 7,200c
 ```
 
-## Optimization Decision Framework
+For an illustrative tariff of five units per fresh token and one per cached token, the warm append costs 10,200 units. Replacing costs 34,000. If subsequent requests fully reuse either prefix and append the same material, the shorter prefix then saves 1,000 units per request. It takes 24 such requests to recover the initial difference. A cache eviction, archive read or different continuation changes this calculation. Check the observed remaining run length before accepting that trade.
 
-### When to Optimize
+## Price a split before dispatch
 
-Consider context optimization when context utilization exceeds 70%, when response quality degrades as conversations extend, when costs increase due to long contexts, or when latency increases with conversation length.
+Suppose two source trees each need a compatibility review against one contract. Compare a sequential review with two workers on the same snapshot.
 
-### What Optimization to Apply
+1. Count the contract and tools in **each** worker request. For each step include the expected file reads, history, report and reply reserve. A worker that still cannot fit its own task needs smaller reads or a different split.
+2. Define the handoff before starting. Each worker returns the contract revision, affected callers, evidence ranges, failing inputs and unknowns. Reserve enough room in the coordinator for both reports, conflicting evidence and the final response.
+3. Include a change in which a producer on one side emits a value the consumer on the other rejects. Individually passing tests can hide the incompatibility. Assign the cross-tree check to the coordinator and verify both revisions before accepting a clean result.
+4. Withhold one worker report. Mark the corresponding coverage missing, account for any retry and report the remaining conclusions at their actual scope. If verification requires replaying both entire investigations, try partitioning by end-to-end feature instead.
 
-Choose optimization strategies based on context composition:
+## Separate savings from redistribution
 
-If tool outputs dominate context, apply observation masking. If retrieved documents dominate context, apply summarization or partitioning. If message history dominates context, apply compaction with summarization. If multiple components contribute, combine strategies.
+| Question | Record per task and condition |
+| --- | --- |
+| Did it fit? | Largest rendered request, overflow and fallback counts |
+| Did it work? | End state, required artifacts and critical failures |
+| Did it cost less? | Input, cached reads, cache writes, generated output, retrieval, retries, workers and tool fees |
+| Was it faster? | End-to-end elapsed time and critical-path dependencies |
 
-### Evaluation of Optimization
+If cached reads are included in total input, subtract them before pricing uncached input. Follow the billing categories of the actual provider. Where cost is unavailable, report token volumes by category and leave monetary savings unknown. For parallel workers sum consumption across workers, measure the elapsed task time directly and include coordinator work.
 
-After applying optimization, evaluate effectiveness:
+Compare matched tasks with a fixed model, prompt policy, tools and grader. For a cache experiment, vary only the dynamic fields under study and log reuse when cold and warm. For retrieval scope, include a question requiring an exception outside the obvious section. For partitioning, include one case requiring evidence from more than one worker.
 
-- Measure token reduction achieved
-- Measure quality preservation (output quality should not degrade)
-- Measure latency improvement
-- Measure cost reduction
-
-Iterate on optimization strategies based on evaluation results.
-
-## Common Pitfalls
-
-### Over-Aggressive Compaction
-
-Compacting too aggressively can remove critical information. Always preserve task goals, user preferences, and recent conversation context. Test compaction at increasing aggressiveness levels to find the optimal balance.
-
-### Masking Critical Observations
-
-Masking observations that are still needed can cause errors. Track observation usage and only mask content that is no longer referenced. Consider keeping references to masked content that could be retrieved if needed.
-
-### Ignoring Attention Distribution
-
-The lost-in-middle phenomenon means that information placement matters. Place critical information at attention-favored positions (beginning and end of context). Use explicit markers to highlight important content.
-
-### Premature Optimization
-
-Not all contexts require optimization. Adding optimization machinery has overhead. Optimize only when context limits actually constrain agent performance.
-
-## Monitoring and Alerting
-
-### Key Metrics
-
-Track these metrics to understand optimization needs:
-
-- Context token count over time
-- Cache hit rates for repeated patterns
-- Response quality metrics by context size
-- Cost per conversation by context length
-- Latency by context size
-
-### Alert Thresholds
-
-Set alerts for:
-
-- Context utilization above 80%
-- Cache hit rate below 50%
-- Quality score drop of more than 10%
-- Cost increase above baseline
-
-## Integration Patterns
-
-### Integration with Agent Framework
-
-Integrate optimization into agent workflow:
-
-```python
-class OptimizingAgent:
-    def __init__(self, context_limit: int = 80000):
-        self.context_limit = context_limit
-        self.optimizer = ContextOptimizer()
-    
-    def process(self, user_input: str, context: Dict) -> Dict:
-        # Check if optimization needed
-        if self.optimizer.should_compact(context):
-            context = self.optimizer.compact(context)
-        
-        # Process with optimized context
-        response = self._call_model(user_input, context)
-        
-        # Track metrics
-        self.optimizer.record_metrics(context, response)
-        
-        return response
-```
-
-### Integration with Memory Systems
-
-Connect optimization with memory systems:
-
-```python
-class MemoryAwareOptimizer:
-    def __init__(self, memory_system, context_limit: int):
-        self.memory = memory_system
-        self.limit = context_limit
-    
-    def optimize_context(self, current_context: Dict, task: str) -> Dict:
-        # Check if information is in memory
-        relevant_memories = self.memory.retrieve(task)
-        
-        # Move information to memory if not needed in context
-        for mem in relevant_memories:
-            if mem["importance"] < threshold:
-                current_context = remove_from_context(current_context, mem)
-                # Keep reference that memory can be retrieved
-        
-        return current_context
-```
-
-## Performance Benchmarks
-
-### Compaction Performance
-
-Compaction should reduce token count while preserving quality. Target:
-
-- 50-70% token reduction for aggressive compaction
-- Less than 5% quality degradation from compaction
-- Less than 10% latency increase from compaction overhead
-
-### Masking Performance
-
-Observation masking should reduce token count significantly:
-
-- 60-80% reduction in masked observations
-- Less than 2% quality impact from masking
-- Near-zero latency overhead
-
-### Cache Performance
-
-KV-cache optimization should improve cost and latency:
-
-- 70%+ cache hit rate for stable workloads
-- 50%+ cost reduction from cache hits
-- 40%+ latency reduction from cache hits
-
+Report completed and failed tasks separately, plus total spend across all attempts divided by successful completions. With no successes this ratio is undefined. Keep the original policy available until the candidate passes the required quality checks.

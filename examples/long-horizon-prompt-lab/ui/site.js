@@ -1,14 +1,16 @@
 (function () {
-  const INSTALL_REF = "47902b0bbffdb229992c543038aa57578eedfb5f";
+  const INSTALL_REF = "8a523cb4747688115a8a128c80271fb1fa8b0074";
   const REPOSITORY = "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering.git";
   const INSTALL_COMMAND = [
+    'dest=".cursor/skills/long-horizon-prompting"',
+    'test ! -e "$dest" && test ! -L "$dest"',
     'tmp="$(mktemp -d)"',
     `git init -q "$tmp"`,
     `git -C "$tmp" fetch -q --depth 1 ${REPOSITORY} ${INSTALL_REF}`,
     'git -C "$tmp" checkout -q --detach FETCH_HEAD',
     "mkdir -p .cursor/skills",
-    "rm -rf .cursor/skills/long-horizon-prompting",
-    'cp -R "$tmp/skills/long-horizon-prompting" .cursor/skills/',
+    'mkdir "$dest"',
+    'cp -R "$tmp/skills/long-horizon-prompting/." "$dest/"',
     'rm -rf "$tmp"',
   ].join(" && ");
 

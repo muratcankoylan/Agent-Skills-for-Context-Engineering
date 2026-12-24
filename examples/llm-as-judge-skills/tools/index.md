@@ -1,141 +1,17 @@
-# Tools Index
+# Evaluation tools
 
-Tools provide specific capabilities that agents can use to accomplish tasks.
+Use the [exported functions](../src/tools/evaluation/index.ts) for direct calls. The tool objects are available for an SDK integration. The live operations contact a model provider. A host must control access, data scope and cost.
 
-## Tool Categories
+| Operation | Direct function | Tool object |
+| --- | --- | --- |
+| [Score one answer](evaluation/direct-score.md) | `executeDirectScore` | `directScoreTool` |
+| [Compare answers](evaluation/pairwise-compare.md) | `executePairwiseCompare` | `pairwiseCompareTool` |
+| [Draft scoring levels](evaluation/generate-rubric.md) | `executeGenerateRubric` | `generateRubricTool` |
 
-### Evaluation Tools
-**Path**: `tools/evaluation/`
+The pairwise function parses the input, validates each judgment and checks that criterion names agree. The scorer checks criterion coverage and range. The rubric generator checks that each level is present exactly once. Every function validates inputs before making a provider call. A successful result still needs review against the underlying evidence.
 
-Tools for assessing LLM output quality.
+## Proposed extensions
 
-| Tool | Purpose | Approval |
-|------|---------|----------|
-| `directScore` | Score response against criteria | No |
-| `pairwiseCompare` | Compare two responses | No |
-| `generateRubric` | Generate scoring rubric | No |
-| `extractCriteria` | Extract criteria from task | No |
+[Web search](research/web-search.md), [URL reading](research/read-url.md) and [delegation](orchestration/delegate-to-agent.md) are design sketches. A host implementing them must decide which requests are permitted, what a timeout means and what evidence survives interruption.
 
----
-
-### Research Tools
-**Path**: `tools/research/`
-
-Tools for gathering and processing information.
-
-| Tool | Purpose | Approval |
-|------|---------|----------|
-| `webSearch` | Search the web | No |
-| `readUrl` | Extract content from URL | No |
-| `extractClaims` | Identify claims in text | No |
-| `verifyClaim` | Cross-reference a claim | No |
-| `synthesize` | Combine findings | No |
-
----
-
-### Orchestration Tools
-**Path**: `tools/orchestration/`
-
-Tools for managing multi-agent workflows.
-
-| Tool | Purpose | Approval |
-|------|---------|----------|
-| `delegateToAgent` | Route task to agent | No |
-| `parallelExecution` | Run tasks concurrently | No |
-| `waitForCompletion` | Wait for async tasks | No |
-| `synthesizeResults` | Combine agent outputs | No |
-| `handleError` | Manage failures | No |
-
-## Tool Design Patterns
-
-### Standard Tool Structure
-
-```typescript
-export const toolName = tool({
-  description: "Clear description of what tool does",
-  
-  parameters: z.object({
-    // Required parameters first
-    requiredParam: z.string().describe("What this parameter is for"),
-    
-    // Optional parameters with defaults
-    optionalParam: z.number().default(10)
-      .describe("What this parameter controls")
-  }),
-  
-  // Approval for dangerous operations
-  needsApproval: false, // or true, or function
-  
-  // Strict mode for guaranteed schema compliance
-  strict: true,
-  
-  execute: async (input) => {
-    try {
-      const result = await performOperation(input);
-      return { success: true, data: result };
-    } catch (error) {
-      return {
-        success: false,
-        error: {
-          code: error.code ?? "UNKNOWN",
-          message: error.message,
-          retryable: isRetryable(error)
-        }
-      };
-    }
-  },
-  
-  // Optional: control what model sees
-  toModelOutput: (result) => ({
-    summary: result.data.summary,
-    truncated: result.data.full.length > 5000
-  })
-});
-```
-
-### Error Response Pattern
-
-```typescript
-interface ToolError {
-  code: string;       // Machine-readable error code
-  message: string;    // Human-readable message
-  retryable: boolean; // Whether retry might help
-  details?: object;   // Additional context
-}
-
-interface ToolResult<T> {
-  success: boolean;
-  data?: T;
-  error?: ToolError;
-  metadata: {
-    executionTimeMs: number;
-    [key: string]: any;
-  };
-}
-```
-
-## Adding New Tools
-
-1. Determine category or create new: `tools/<category>/`
-2. Create tool file: `tools/<category>/<tool-name>.md`
-3. Define:
-   - Purpose and description
-   - Input parameters with Zod schema
-   - Output schema
-   - Error codes
-   - Usage examples
-4. Update this index
-5. Assign to relevant agents
-
-## Tool Selection Guidelines
-
-### When Agent Needs To...
-
-| Action | Tool Category | Suggested Tools |
-|--------|---------------|-----------------|
-| Assess quality | Evaluation | directScore, pairwiseCompare |
-| Find information | Research | webSearch, readUrl |
-| Verify facts | Research | verifyClaim, extractClaims |
-| Coordinate work | Orchestration | delegateToAgent |
-| Wait for results | Orchestration | waitForCompletion |
-
+For a new tool, document the exported name and the exact request, including defaults applied by a wrapper. Show how a caller distinguishes a missing result from a genuine negative result. Add a malformed input and a partial failure to an offline test before using it in a live workflow.
