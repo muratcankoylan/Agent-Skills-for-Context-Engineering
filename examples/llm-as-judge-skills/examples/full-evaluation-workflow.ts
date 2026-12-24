@@ -117,7 +117,7 @@ async function main() {
   });
 
   if (comparisonResult.success) {
-    console.log(`Comparison Result: Response ${comparisonResult.winner} is better`);
+    console.log('Comparison verdict', comparisonResult.winner);
     console.log(`Confidence: ${(comparisonResult.confidence * 100).toFixed(0)}%`);
     console.log('\nKey differences:');
     comparisonResult.differentiators.slice(0, 3).forEach(d => console.log(`  - ${d}`));
@@ -129,7 +129,7 @@ async function main() {
   console.log(`Total time: ${totalTime}ms`);
   console.log(`Rubrics generated: ${rubrics.filter(r => r.success).length}`);
   console.log(`Final score: ${scoreResult.success ? scoreResult.overallScore : 'N/A'}`);
-  console.log(`Better response: ${comparisonResult.success ? comparisonResult.winner : 'N/A'}`);
+  console.log('Comparison', comparisonResult.success ? comparisonResult.winner : comparisonResult.status);
 }
 
 main().catch(console.error);

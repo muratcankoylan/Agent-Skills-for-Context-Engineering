@@ -1,11 +1,11 @@
 # The Cycle Double Cover Prompt, Annotated
 
-Status and provenance, as of 2026-07-11:
+## Status and provenance
 
 - On 2026-07-10 OpenAI published a candidate proof of the Cycle Double Cover Conjecture attributed to GPT-5.6 Sol Ultra, together with the full prompt used. Prompt PDF: `https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_prompt.pdf`. Proof PDF: `https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_proof.pdf`.
-- The run used the "multiagent v2" feature with up to 64 concurrent agents and reportedly completed in under one hour, well below the prompt's stated eight-hour effort floor.
+- OpenAI's Cycle Double Cover prompt for GPT-5.6 Sol Ultra allowed up to 64 concurrent agents and specified an eight-hour effort instruction. These are prompt settings. The PDFs alone do not establish elapsed time, actual concurrency or independent verification.
 - The proof's statement of AI use says the proof "is entirely due to GPT 5.6 Sol Ultra and the writeup with Codex (with GPT 5.6 Sol)".
-- The proof had no independent peer review, no formalization in Lean or Coq, and no arXiv posting at publication time. The validated artifact of interest in this skill is the prompt structure, not the theorem. Treat the mathematical claim as unverified until the community check completes.
+- This annotation examines the structure of the task. It offers no judgment on the mathematical claim.
 - No public ablation isolates which prompt elements contributed to the result. The per-element evidence in `research-evidence.md` comes from independent academic work, not from this run.
 
 The full prompt text follows, in blocks, each followed by annotation.
@@ -60,7 +60,7 @@ The auditor gets a seven-item, domain-specific hunt list rather than "check the 
 >
 > Spend at least 8 hours on this before even thinking of returning or giving up.
 
-The return condition is a predicate over the artifact ("survives adversarial audit"), not over confidence or effort. The non-counting list is restated at the return boundary, where the temptation to return a near miss is strongest. The effort floor is a permission revocation ("before even thinking of returning"), not a schedule; the run finished in under an hour because the return predicate was satisfied early. Note one internal tension: Block 6 first allows a fallback report ("otherwise report only the strongest rigorously proved derivation and its exact remaining gap") and then forbids returning partial results. The final instruction wins in practice, but a cleaner brief would scope the fallback to a hard external stop (budget exhaustion) rather than leaving the contradiction.
+The return condition requires the artifact to survive an adversarial audit. The prompt repeats its exclusion criteria at the point where an agent might return a near miss. The effort instruction supplies no execution telemetry. Block 6 allows a fallback report and later forbids partial results. Remove that conflict by specifying what the harness should retain at an external stop, such as budget exhaustion.
 
 ## Block 7: Contamination guard
 

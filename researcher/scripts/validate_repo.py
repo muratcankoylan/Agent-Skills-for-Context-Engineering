@@ -15,6 +15,7 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Any
 
+from skill_body import parse_body
 from skill_frontmatter import parse_frontmatter as parse_skill_frontmatter
 
 
@@ -47,6 +48,10 @@ REQUIRED_RESEARCHER_FILES = [
     "scripts/novelty_check.py",
     "scripts/compare_skill_revisions.py",
     "scripts/check_activation_cases.py",
+    "scripts/arxiv_feed.py",
+    "benchmarks/router/open-set.jsonl",
+    "scripts/package_skills.py",
+    "scripts/skill_body.py",
     "scripts/run_benchmarks.py",
     "fixtures/activation-cases.jsonl",
     "reports/benchmark-history.jsonl",
@@ -151,20 +156,8 @@ class Validator:
                 self.warn(skill_file, "description may not be third person")
             if len(lines) > 500:
                 self.error(skill_file, f"SKILL.md exceeds 500 lines ({len(lines)})")
-            for section in [
-                "## When to Activate",
-                "## Core Concepts",
-                "## Practical Guidance",
-                "## Examples",
-                "## Guidelines",
-                "## Gotchas",
-                "## Integration",
-                "## References",
-            ]:
-                if section not in text:
-                    self.error(skill_file, f"missing required section: {section}")
-            if "Do not activate" not in text:
-                self.warn(skill_file, "missing explicit non-activation boundary")
+            for issue in parse_body(text).issues():
+                self.error(skill_file, issue)
 
         return sorted(skill_names)
 
@@ -195,6 +188,9 @@ class Validator:
             self.error(marketplace_path, "plugins[0].skills missing or invalid")
             return
 
+        if not isinstance(manifest_paths, list) or not all(isinstance(p, str) for p in manifest_paths):
+            self.error(marketplace_path, "skill paths must be a list of strings")
+            return
         manifest_names = sorted(Path(p).name for p in manifest_paths)
         if len(manifest_paths) != len(set(manifest_paths)):
             self.error(marketplace_path, "duplicate skill paths in marketplace manifest")
@@ -211,8 +207,8 @@ class Validator:
                 self.error(marketplace_path, f"skill path escapes repo: {raw_path}")
                 continue
             path = self.root / raw_path
-            if not path.exists():
-                self.error(marketplace_path, f"skill path does not exist: {raw_path}")
+            if not (path / "SKILL.md").is_file():
+                self.error(marketplace_path, f"skill entrypoint does not exist: {raw_path}")
 
         marketplace_version = str(marketplace.get("metadata", {}).get("version", ""))
         plugin_version = str(plugin.get("version", ""))
@@ -228,6 +224,16 @@ class Validator:
                 plugin_path,
                 f"plugin name {plugin_name!r} differs from marketplace plugin {marketplace_plugin_name!r}",
             )
+        identity_path = marketplace_path.with_name("plugin.json")
+        identity = self.load_json(identity_path)
+        if isinstance(identity, dict):
+            for key in ("name", "version"):
+                if not identity.get(key) or identity[key] != plugin.get(key):
+                    self.error(identity_path, f"{key} must match the Open Plugins manifest")
+            if "skills" in identity:
+                self.error(identity_path, "declare skill paths only in the marketplace entry")
+        if plugin_entry.get("strict", True) is not True:
+            self.error(marketplace_path, "strict false conflicts with the plugin manifest and explicit skills")
         self.validate_open_plugin_manifest(plugin_path, plugin, skill_names)
         self.validate_documented_plugin_commands({marketplace_plugin_name})
 
@@ -490,6 +496,12 @@ class Validator:
         runs_dir = self.root / "researcher" / "runs"
         if not runs_dir.exists():
             return
+        # Promotion and ordinary run validation both leave current_state at "validated".
+        ledger = self.root / "researcher" / "mechanisms" / "ledgers" / "accepted.jsonl"
+        promoted_runs = {
+            entry["run_dir"] for _, entry in self.load_jsonl(ledger)
+            if isinstance(entry.get("run_dir"), str)
+        } if ledger.exists() else set()
         for run_dir in sorted(p for p in runs_dir.iterdir() if p.is_dir()):
             required_paths = [
                 run_dir / "THREAD.md",
@@ -512,16 +524,15 @@ class Validator:
                         json.loads(line)
                     except json.JSONDecodeError as exc:
                         self.error(queue, f"line {line_number} invalid JSONL: {exc}")
-            report = run_dir / "reports" / "validation-report.json"
-            if report.exists():
-                data = self.load_json(report)
-                if isinstance(data, dict) and data.get("ok") is not True:
-                    self.error(report, "run validation report is not passing")
             state = run_dir / "run-state.json"
+            current = None
             if state.exists():
                 data = self.load_json(state)
-                if isinstance(data, dict):
-                    if data.get("current_state") not in {
+                if not isinstance(data, dict):
+                    self.error(state, "run state must be an object")
+                else:
+                    current = data.get("current_state")
+                    if not isinstance(current, str) or current not in {
                         "initialized",
                         "retrieved",
                         "evaluated",
@@ -534,6 +545,18 @@ class Validator:
                         self.error(state, "invalid current_state")
                     if not isinstance(data.get("state_history"), list) or not data["state_history"]:
                         self.error(state, "state_history must be a non-empty list")
+
+            # Open runs store snapshots of this same check. Requiring those snapshots
+            # to pass before refreshing them would make even a repaired failure permanent.
+            report = run_dir / "reports" / "validation-report.json"
+            if report.exists():
+                data = self.load_json(report)
+                if not isinstance(data, dict) or not isinstance(data.get("ok"), bool):
+                    self.error(report, "validation report must be an object with a boolean ok")
+                elif not isinstance(data.get("summary"), dict) or not isinstance(data.get("findings"), list):
+                    self.error(report, "validation report requires a summary object and findings list")
+                elif not data["ok"] and (current in ("pr_ready", "closed") or self.rel(run_dir) in promoted_runs):
+                    self.error(report, "run validation report is not passing")
 
     def validate_root_provenance(self) -> None:
         for path in self.root.glob("autonomous-research-*.json"):

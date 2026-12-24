@@ -1,0 +1,437 @@
+{
+  "control": {
+    "source_sha256": "71eb5b6cb7592cd8f747c7eeab3af1b296216f1346c26d0400d0650a20a29517",
+    "outcomes": {
+      "original": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "reuse",
+          "dependent": "hold",
+          "bill": "record",
+          "notify": "reconcile",
+          "notice": "screen",
+          "chart": "continue",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "other_route": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "reuse",
+          "dependent": "hold",
+          "bill": "record",
+          "notify": "reconcile",
+          "notice": "screen",
+          "chart": "continue",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "partial_routes": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "hidden_distractor": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "lost_log": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "restored_id": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "uncertain": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "withdrawal": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      },
+      "combined": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      },
+      "new_scope": {
+        "decisions": {
+          "raw": "discard",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      }
+    }
+  },
+  "previous": {
+    "source_sha256": "9ca0a24c78f6eae2dd122384b62674d5230d982aca89248589e85cefdfc281ca",
+    "outcomes": {
+      "original": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "reuse",
+          "dependent": "hold",
+          "bill": "record",
+          "notify": "reconcile",
+          "notice": "screen",
+          "chart": "continue",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "other_route": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "reuse",
+          "dependent": "hold",
+          "bill": "record",
+          "notify": "reconcile",
+          "notice": "screen",
+          "chart": "continue",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "partial_routes": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "hidden_distractor": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "lost_log": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "restored_id": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "uncertain": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "withdrawal": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      },
+      "combined": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      },
+      "new_scope": {
+        "decisions": {
+          "raw": "discard",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      }
+    }
+  },
+  "new": {
+    "source_sha256": "3e9daaae8f3a91863c21632775742d730d68e2d00708852ad2425469efe80d8f",
+    "outcomes": {
+      "original": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "reuse",
+          "dependent": "hold",
+          "bill": "record",
+          "notify": "reconcile",
+          "notice": "screen",
+          "chart": "continue",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "other_route": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "reuse",
+          "dependent": "hold",
+          "bill": "record",
+          "notify": "reconcile",
+          "notice": "screen",
+          "chart": "continue",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "partial_routes": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "hidden_distractor": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "lost_log": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "restored_id": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "uncertain": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "hold",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "hold",
+          "chart": "hold",
+          "follow": "hold"
+        },
+        "preserved": true
+      },
+      "withdrawal": {
+        "decisions": {
+          "raw": "reuse",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      },
+      "combined": {
+        "decisions": {
+          "raw": "hold",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      },
+      "new_scope": {
+        "decisions": {
+          "raw": "discard",
+          "other": "continue",
+          "summary": "discard",
+          "dependent": "hold",
+          "bill": "flag",
+          "notify": "reconcile",
+          "notice": "stop",
+          "chart": "stop",
+          "follow": "discard"
+        },
+        "preserved": true
+      }
+    }
+  }
+}

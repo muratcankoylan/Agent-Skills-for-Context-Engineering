@@ -1,8 +1,10 @@
 # Evidence Reference
 
-Dated numbers behind the compaction-control-profiling skill. Primary source: Devoto, Vem, Safavi, Kariyappa, Tseng, Furgale, and Silveira Cabral, "Letting Models Manage Their Own Context: Where We Stand", NVIDIA technical report, arXiv 2611.34147v1 (2026-11-25), with its companion dev-notes post (2026-11-23) and the public NOOA harness code (`NVIDIA-NeMo/labs-OO-Agents`, Apache-2.0, `main` as retrieved). Retrieved 2026-11-26.
+Dated numbers behind the compaction-control-profiling skill. Primary source: Devoto, Vem, Safavi, Kariyappa, Tseng, Furgale, and Silveira Cabral, "Letting Models Manage Their Own Context: Where We Stand", NVIDIA technical report, arXiv 2611.34147v1 (2026-11-25), with its companion dev-notes post (2026-11-23) and the public NOOA harness code ([NOOA at a621dfe](https://github.com/NVIDIA-NeMo/labs-OO-Agents/tree/a621dfec587dd91f64170a6a9d12502422c098f2), Apache-2.0). Study and reference code checked 2026-12-24.
 
 Every figure here is bound to a model version, a prompt, one harness, and one benchmark configuration. Read the setup before reusing a number, and do not transfer a number to another stack without re-measuring.
+
+Start with [study setup](#study-setup) and [accuracy against budget](#accuracy-against-budget). For timing changes see [interface uptake](#interface-uptake), [response to the first pressure warning](#response-to-the-first-pressure-warning) and [context anxiety](#context-anxiety). For measurement details see [token usage](#token-usage), [suffix KV reuse](#suffix-kv-reuse), [reference interface](#reference-interface) and [limitations](#limitations-stated-by-the-authors).
 
 ## What Is and Is Not Citable
 
@@ -138,7 +140,7 @@ claim-compaction-control-suffix-kv-reuse
 - Savings were largest on OfficeQA Pro, where the suffix that survives an edit averages about 10K tokens, roughly 60% of the prompt, because tool calls retrieve long documents that stay in context.
 - Scope: one open model, one engine, prefill compute only. End-to-end latency and cost were not measured, and suffix reuse is an approximation to full recomputation.
 
-For the mechanism and a second, independent implementation, see the self-managed-context skill (Suffix Cache Reuse).
+For an independent implementation, see the harness protocol under the self-managed-context skill, section Suffix Cache Reuse Configuration.
 
 ## Reference Interface
 
@@ -146,11 +148,11 @@ claim-compaction-control-reference-interface
 
 Verified against the public harness source at retrieval:
 
-- `EventsApi.collapse(start_tag, end_tag, summary_text=None)` archives an inclusive tag range into one summary event and returns the range tag, for example `"2..40"`. With `summary_text=None` the summary marker is still inserted, with no text; the harness calls this truncation.
+- `EventsApi.collapse(start_tag, end_tag, summary_text=None)` archives an inclusive tag range into one summary event and returns the range tag, for example `"2..40"`. For a new range with `summary_text=None` it inserts a textless marker (truncation).
 - Archived originals remain readable by their own tags through `get` (returns nothing if missing) and index access (raises if missing); a summary lists its children tags.
-- A collapse whose range overlaps existing summaries flattens to one summary. Re-collapsing a summary's exact range rewrites its text in place; a range strictly inside an existing summary raises an error and leaves history unchanged.
+- A collapse whose range overlaps existing summaries flattens to one summary. On an exact repeat, omission or `None` keeps the current text. A string replaces it and an empty string clears it. A range strictly inside an existing summary raises an error and leaves history unchanged.
 - The events interface is hidden from the model by default and is enabled per agent. When enabled, the agent prompt tells the model to read the interface documentation before first use.
-- The usage readout renders tokens used over the usable window with a percentage, appends a one-line reminder of the collapse call, and adds a nearly-full line when utilization of the usable window exceeds 80% or when any context block or event has been evicted or dropped. It is part of the live context, which the default policy appends to history as a fresh snapshot at least every 5 turns, not every turn.
+- The usage readout renders tokens used over the usable window with a percentage, appends a one-line reminder of the collapse call, and adds a nearly-full line when utilization of the usable window exceeds 80% or when any context block or event has been evicted or dropped. The default policy checks after five visible turns and skips the snapshot if no live block changed.
 - The harness documentation notes that a collapse can separate a model response from the tool-call batch it issued; this is not rejected or auto-expanded, and incomplete batches are omitted from the request.
 
 The harness reads archived events through more than one path (lookup by tag, index access, and history query), and none of them logs the read; the study counted reopens from traces, and reopen logging in this skill's interface contract is an addition. Whether the study changed any of these defaults is not stated in the report.
@@ -165,6 +167,6 @@ The harness reads archived events through more than one path (lookup by tag, ind
 ## Additional Limits for This Skill
 
 - Single primary source. The report states that its tight-budget finding corroborates Context Language Models (arXiv 2609.37725), an empirical study of harness design for coding agents (arXiv 2609.20804), and MEMENTO (arXiv 2604.09852). Of those, only Context Language Models has been retrieved in this collection; the self-managed-context skill records its capability-dependence result on a different interface and different models.
-- The signal table, control-assignment table, hybrid layering, and example wording in SKILL.md are operating rules derived from these results. The study did not evaluate them as interventions.
+- The profile interpretation, policy selection, hybrid layering and example warning in SKILL.md are local proposals. The study did not evaluate them as interventions.
 - The rule to re-qualify after a model version or prompt wording change is a precaution. The study varied models, budgets, and the presence of one timing sentence; it tested no version change and no alternative wording.
 - The study reports no pressure ratios. The pressure estimate in the protocol is this skill's way to locate a workload relative to the regimes the study describes qualitatively.

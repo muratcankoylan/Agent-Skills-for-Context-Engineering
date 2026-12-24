@@ -9,7 +9,6 @@ parked queue.
 
 from __future__ import annotations
 
-import errno
 import fcntl
 import hashlib
 import json
@@ -108,10 +107,7 @@ def write_jsonl(path: Path, records: Iterable[dict[str, Any]]) -> None:
 def append_jsonl(path: Path, record: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as handle:
-        try:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-        except OSError:
-            pass
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
         handle.write(json.dumps(record, sort_keys=True) + "\n")
         handle.flush()
         try:
@@ -128,11 +124,8 @@ def queue_lock(name: str) -> Iterator[None]:
     lock_path = LOCK_DIR / f"{name}.lock"
     handle = open(lock_path, "a+")
     try:
-        try:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-        except OSError as exc:
-            if exc.errno not in {errno.EACCES, errno.EAGAIN}:
-                raise
+        # If a filesystem refuses the lock, never enter a shared write section.
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
         yield
     finally:
         try:

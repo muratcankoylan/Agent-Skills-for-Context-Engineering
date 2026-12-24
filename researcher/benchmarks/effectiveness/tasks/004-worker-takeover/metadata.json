@@ -1,0 +1,9 @@
+{
+  "id": "004",
+  "slug": "worker-takeover",
+  "target_skill": "runtime-continuity",
+  "irrelevant_skill": "bdi-mental-states",
+  "category": "recovery",
+  "difficulty": "hard",
+  "notes": "Prioritize the next authorized operation across expired deduplication, an active lease, misleading status evidence and independent safe work."
+}

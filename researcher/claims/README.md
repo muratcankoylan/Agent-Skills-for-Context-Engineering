@@ -7,7 +7,7 @@ Each line in `index.jsonl` records:
 - `claim_id`: stable identifier
 - `claim_text`: concise statement of the claim
 - `owning_skill`: skill that uses the claim
-- `section`: section where the claim appears
+- `section` gives the skill-relative file and exact heading, for example `SKILL.md / Protect the decision` or `references/evidence.md / Study design`. CI checks that the heading exists and that the owner indexes the claim. A reviewer verifies that the passage supports it.
 - `source_url`: upstream source
 - `retrieved_at`: date or run artifact that captured the source
 - `evidence_strength`: `primary`, `secondary`, `anecdotal`, or `derived`

@@ -35,6 +35,22 @@ Use these query families when running web or paper discovery:
 - `AlphaEvolve FunSearch autoresearch autonomous experimentation`
 - `OpenAI Anthropic Cohere DeepMind agent engineering blog`
 
+## Follow a failure across publications
+
+Use the [release study](../docs/skill-design-and-evaluation.md) as a worked example. Begin with the observation that could change a decision. Pair the most promising result with a simpler baseline, replication or failure report. Look for negative results and differences in model, task, budget, judge and deployment. Record the original version and which later revision you evaluated.
+
+| Failure | Search for | Evidence to extract |
+| --- | --- | --- |
+| A restarted worker repeats a write | Acknowledgment loss, delayed retries, lease fencing, idempotency expiry | Exact request identity, guarantee lifetime, enforcement point, observable final state |
+| Multiple agents agree on a wrong fact | Source dependence, frequency bias, retrieval conflict, correction | Original observation, derivative paths, contradicted revision and comparison after changing the number of copies |
+| Retrieval succeeds but synthesis fails | Distributed evidence, aggregation, position and length ablations | Which facts were visible, matched distractors and multi-step task outcome |
+| A model compacts too early | Model-driven context management, timing ablations, reopen cost | Baseline, budget pressure, model, API uptake and task success after reopening |
+| A skill helps one agent and hurts another | Skill utility, harness interaction, negative transfer | Same tasks and model, alternate host, exposure, observed reads and failures per condition |
+
+Search alphaXiv, arXiv and conference indexes for leads. Resolve a mirror, commentary and a paper revision to one origin before counting independent support. Follow citations to the method, supplementary material and released implementation. A paper that changes no decision may still provide a useful counterexample for an existing skill. Distinguish this from a proposal for a new mechanism.
+
+The default discovery command reads [manual seeds](discovery/manual-seed.jsonl). Check candidates with `python3 researcher/scripts/loop_discover.py --dry-run`. A queued URL has no evaluation or novelty verdict. For long documents, confirm that retrieval reached the supporting passage before marking the evidence complete.
+
 ## Source Metadata
 
 Every candidate source must record:

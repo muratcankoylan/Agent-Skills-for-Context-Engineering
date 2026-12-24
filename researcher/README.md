@@ -18,7 +18,7 @@ Maintain this repository as the source of truth for context engineering and harn
 4. Mapping mechanisms to new skills, existing skill updates, or reference-only notes.
 5. Preparing reviewable PRs after gates pass.
 
-Agents may prepare branches and PR content after passing gates, but humans decide what merges. No workflow in this directory authorizes auto-merge.
+A successful check records readiness. Branches, commits, PRs, pushes and merges each require explicit user approval.
 
 ## Lifecycle
 
@@ -62,7 +62,8 @@ discover -> triage -> evaluate -> extract -> map -> draft -> validate -> prepare
 - `scripts/research_loop.py` - creates durable run directories and validation reports.
 - `scripts/novelty_check.py` - checks proposal overlap against existing skills and prior runs.
 - `scripts/compare_skill_revisions.py` - deterministic pre-check for pairwise skill revisions.
-- `scripts/check_activation_cases.py` - deterministic activation-boundary regression checks.
+- `scripts/check_activation_cases.py` - check routing labels, prepare blind requests and grade supplied predictions.
+- `scripts/package_skills.py` assembles the installable files and checks manifests and links after extraction.
 - `scripts/run_benchmarks.py` - deterministic benchmark harness with optional history recording.
 
 ## Governance Rules
@@ -86,6 +87,8 @@ python researcher/scripts/check_activation_cases.py
 python researcher/scripts/run_benchmarks.py
 ```
 
-## Current Published Research Skills
+## Research and evaluation
 
-The first published skill from this operating system is `harness-engineering`. Skill evolution remains internal to this directory until the process has enough examples and validation data to justify a standalone published skill.
+Read the [design study](../docs/skill-design-and-evaluation.md) for the evidence behind skill boundaries. [Harness engineering](../skills/harness-engineering/SKILL.md) defines the controller. [Self-improvement loops](../skills/self-improvement-loops/SKILL.md) describes what can change between trials. [Benchmark methodology](benchmarks/PLAN.md) separates packaging, routing and outcomes.
+
+The default discoverer processes the curated [source list](discovery/manual-seed.jsonl). An optional [arXiv query](runbooks/continuous-operation.md#discover-recent-preprints) adds unreviewed results after the curated sources. Use the [operations guide](runbooks/continuous-operation.md) for the local queue, retrieval and review handoff. Keep candidate changes separate from their verifier and accepted mechanisms.

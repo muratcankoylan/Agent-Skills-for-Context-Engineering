@@ -1,28 +1,31 @@
 /**
  * Stage 2: Skill router benchmark.
  *
- * Hypothesis: the activation-scenario descriptions in v2.2.0 frontmatter let a
+ * Hypothesis: the activation-scenario descriptions in frontmatter let a
  * frontier model route prompts to the correct skill at high top-1 accuracy.
  *
  * Procedure (per the methodology in researcher/benchmarks/PLAN.md):
- *   1. Load 50+ ground-truth prompts from router/prompts.jsonl.
+ *   1. Load ground-truth prompts from router/prompts.jsonl.
  *   2. For each (prompt, model, replication), build a routing prompt with the
- *      15 skill descriptions in deterministically-shuffled order.
+ *      current skill descriptions in deterministically-shuffled order.
  *   3. Call Agent.prompt() with settingSources: [] (no skills loaded; the
  *      descriptions in the prompt are the only signal).
  *   4. Parse strict JSON ranking. Score top-1 and top-3 accuracy.
- *   5. Persist per-run JSON + transcript; append a summary to history.
+ *   5. Persist per-run JSON with final text and append a summary to history.
  *
  * Runs only execute when CURSOR_API_KEY is set AND a cost cap is provided.
  * --dry-run prints the plan and cost forecast and exits cleanly.
  */
 
-import { join } from "node:path";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 
 import {
   RESEARCHER_DIR,
-  REPO_ROOT,
+  type RunPlanItem,
   apiKeyFingerprint,
   appendHistoryEntry,
   assertBudget,
@@ -53,6 +56,7 @@ interface RouterPrompt {
 }
 
 interface RouterRunRecord {
+  sweep_sha: string;
   prompt_id: string;
   model_id: string;
   rep: number;
@@ -90,7 +94,7 @@ async function main(): Promise<number> {
   console.log(`concurrency: ${config.concurrency}`);
   console.log(`resume: ${!config.noResume}`);
   console.log(`dry-run: ${config.dryRun}`);
-  console.log(`api key: ${apiKeyFingerprint()}`);
+  if (!config.dryRun) console.log(`api key: ${apiKeyFingerprint()}`);
 
   const prompts = loadJsonl<RouterPrompt>(config.fixturePath);
   console.log(`prompts loaded: ${prompts.length}`);
@@ -108,6 +112,14 @@ async function main(): Promise<number> {
     config.reps,
     config.seed,
   );
+  const promptTemplate = readFileSync(ROUTING_PROMPT_TEMPLATE, "utf-8");
+  const revision = repoCommitSha();
+  const fixture = fixtureSha(config.fixturePath);
+  const sweep = prepareSweep({
+    prompts, skills, plan, template: promptTemplate, revision, fixture, seed: config.seed,
+  });
+  const runName = `${todayUtc()}-${config.seed}-${sweep.sha}`;
+  console.log(`sweep: ${runName}${config.noResume ? "-<fresh>" : ""}`);
   const forecast = forecastCost(
     plan,
     ESTIMATED_TOKENS_INPUT,
@@ -157,11 +169,8 @@ async function main(): Promise<number> {
   }
   const { Agent, CursorAgentError } = cursorSdk;
 
-  const promptTemplate = await loadPromptTemplate();
-  const runDir = join(RESULTS_DIR, `${todayUtc()}-${config.seed}`);
-  mkdirSync(runDir, { recursive: true });
-
-  const existingResults = config.noResume ? new Map<string, RouterRunRecord>() : loadExistingResults(runDir);
+  const runDir = createRunDirectory(RESULTS_DIR, runName, config.noResume);
+  const existingResults = loadExistingResults(runDir, sweep);
   const remaining = plan.filter((item) => !existingResults.has(resultFileName(item.promptId, item.modelId, item.rep)));
   if (existingResults.size) {
     console.log(`resume: ${existingResults.size} prior results found, ${remaining.length} runs remaining`);
@@ -174,12 +183,12 @@ async function main(): Promise<number> {
   const printLock = { value: Promise.resolve() };
 
   await runConcurrently(remaining, config.concurrency, async (item, _index) => {
-    const prompt = prompts.find((p) => p.prompt_id === item.promptId);
-    if (!prompt) return;
+    const prompt = sweep.byId.get(item.promptId)!;
     const shuffledSkills = shuffleSeeded(skills, item.shuffleSeed);
     const filled = renderPrompt(promptTemplate, shuffledSkills, prompt.prompt);
 
     const record: RouterRunRecord = {
+      sweep_sha: sweep.sha,
       prompt_id: item.promptId,
       model_id: item.modelId,
       rep: item.rep,
@@ -191,25 +200,24 @@ async function main(): Promise<number> {
     try {
       for (let attempt = 1; attempt <= MAX_FORMAT_ATTEMPTS; attempt++) {
         record.attempts = attempt;
-        const result = await Agent.prompt(filled, {
+        const result = await withEmptyWorkspace(cwd => Agent.prompt(filled, {
           apiKey: process.env.CURSOR_API_KEY!,
           model: { id: item.modelId },
-          local: { cwd: REPO_ROOT, settingSources: [] },
-        });
+          local: { cwd, settingSources: [] },
+        }));
         record.status = result.status;
         record.raw_text = result.result ?? "";
-        const parsed = parseRouterJson(result.result ?? "");
-        if (parsed) {
-          record.predicted_primary = parsed[0];
-          record.predicted_top3 = parsed.slice(0, 3);
-          record.top1_correct = parsed[0] === prompt.expected_primary_skill;
-          record.top3_correct = parsed.slice(0, 3).includes(prompt.expected_primary_skill);
+        if (record.status !== "finished") break;
+        const score = gradeRanking(record.raw_text, prompt.expected_primary_skill, sweep.skillNames);
+        if (score) {
+          Object.assign(record, score);
           break;
         }
         record.status = "format_failure";
-        record.notes = attempt < MAX_FORMAT_ATTEMPTS ? "format failure; retrying once" : "format failure after retry";
+        if (attempt === MAX_FORMAT_ATTEMPTS) record.notes = "format failure after retry";
       }
     } catch (error) {
+      record.status = "error";
       if (CursorAgentError && error instanceof CursorAgentError) {
         record.status = "model_unavailable";
         record.notes = error.message;
@@ -242,8 +250,11 @@ async function main(): Promise<number> {
   const summary = summarize(results, prompts);
   const metadata = {
     timestamp: utcNow(),
-    repo_sha: repoCommitSha(),
-    fixture_sha: fixtureSha(config.fixturePath),
+    repo_sha: revision,
+    fixture_sha: fixture,
+    sweep_sha: sweep.sha,
+    run_dir: basename(runDir),
+    skills: skills.length,
     seed: config.seed,
     models: config.models,
     reps: config.reps,
@@ -257,12 +268,15 @@ async function main(): Promise<number> {
   return 0;
 }
 
-async function loadPromptTemplate(): Promise<string> {
-  const { readFileSync, existsSync } = await import("node:fs");
-  if (!existsSync(ROUTING_PROMPT_TEMPLATE)) {
-    throw new Error(`Routing prompt template missing: ${ROUTING_PROMPT_TEMPLATE}`);
+// Keep the answer key and earlier attempts out of the default working directory.
+// A temp directory does not enforce process-level isolation.
+export async function withEmptyWorkspace<T>(run: (cwd: string) => Promise<T>): Promise<T> {
+  const cwd = mkdtempSync(join(tmpdir(), "router-attempt-"));
+  try {
+    return await run(cwd);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
   }
-  return readFileSync(ROUTING_PROMPT_TEMPLATE, "utf-8");
 }
 
 function renderPrompt(
@@ -279,33 +293,103 @@ function renderPrompt(
     .replace("{{SKILL_COUNT}}", String(shuffledSkills.length));
 }
 
-function parseRouterJson(raw: string): string[] | null {
-  const match = raw.match(/\{[\s\S]*\}/);
-  if (!match) return null;
+export function gradeRanking(raw: string, expected: string, skillNames: ReadonlySet<string>) {
+  let parsed;
   try {
-    const parsed = JSON.parse(match[0]);
-    if (Array.isArray(parsed.ranking)) {
-      return parsed.ranking.map((value: unknown) => String(value));
-    }
-    return null;
+    parsed = JSON.parse(raw);
   } catch {
     return null;
   }
+  if (!parsed || typeof parsed !== "object" || Object.keys(parsed).length !== 3) return null;
+  const { ranking, confidence, rationale } = parsed;
+  if (
+    !Array.isArray(ranking) || !ranking.length ||
+    !ranking.every((name) => typeof name === "string" && skillNames.has(name)) ||
+    new Set(ranking).size !== ranking.length ||
+    !Number.isFinite(confidence) || confidence < 0 || confidence > 1 ||
+    typeof rationale !== "string" || !rationale.trim()
+  ) return null;
+  return {
+    predicted_primary: ranking[0] as string,
+    predicted_top3: ranking.slice(0, 3) as string[],
+    top1_correct: ranking[0] === expected,
+    top3_correct: ranking.slice(0, 3).includes(expected),
+  };
 }
 
-function loadExistingResults(runDir: string): Map<string, RouterRunRecord> {
+export function prepareSweep(input: {
+  prompts: RouterPrompt[];
+  skills: Array<{ name: string; description: string }>;
+  plan: RunPlanItem[];
+  template: string;
+  revision: string | null;
+  fixture: string;
+  seed: number;
+}) {
+  const skillNames = new Set(input.skills.map(skill => skill.name));
+  const byId = new Map(input.prompts.map(prompt => [prompt.prompt_id, prompt]));
+  if (byId.size !== input.prompts.length || input.prompts.some(prompt =>
+    typeof prompt.prompt_id !== "string" || !prompt.prompt_id.trim() ||
+    typeof prompt.prompt !== "string" || !prompt.prompt.trim() || !skillNames.has(prompt.expected_primary_skill)
+  )) throw new Error("Invalid router prompt, duplicate ID or unknown target skill");
+
+  const files = new Map<string, RunPlanItem>();
+  for (const item of input.plan) {
+    const file = resultFileName(item.promptId, item.modelId, item.rep);
+    if (!byId.has(item.promptId) || file.includes("/") || file.includes("\\") || files.has(file)) {
+      throw new Error(`Invalid or duplicate router result filename: ${file}`);
+    }
+    files.set(file, item);
+  }
+  // Bind the actual in-memory prompt inputs, including uncommitted description edits.
+  const sha = createHash("sha256").update(JSON.stringify({
+    protocol: "router-v2", maxAttempts: MAX_FORMAT_ATTEMPTS, ...input,
+  })).digest("hex");
+  return { sha, skillNames, byId, files };
+}
+
+export function createRunDirectory(root: string, name: string, fresh: boolean): string {
+  const path = join(root, name);
+  mkdirSync(root, { recursive: true });
+  if (fresh) return mkdtempSync(`${path}-`);
+  mkdirSync(path, { recursive: true });
+  return path;
+}
+
+export function loadExistingResults(runDir: string, sweep: ReturnType<typeof prepareSweep>): Map<string, RouterRunRecord> {
   const map = new Map<string, RouterRunRecord>();
-  if (!existsSync(runDir)) return map;
   for (const entry of readdirSync(runDir)) {
     if (entry === "summary.json" || !entry.endsWith(".json")) continue;
+    const item = sweep.files.get(entry);
+    // The report renderer scans all JSONs. Refuse a mixed directory before any calls.
+    if (!item) throw new Error(`Off-plan result ${entry}. Use --no-resume for a fresh directory.`);
+    const text = readFileSync(join(runDir, entry), "utf-8");
+    let record: RouterRunRecord;
     try {
-      const parsed = JSON.parse(readFileSync(join(runDir, entry), "utf-8")) as RouterRunRecord;
-      if (parsed && parsed.prompt_id && parsed.model_id !== undefined && parsed.rep !== undefined) {
-        map.set(entry, parsed);
-      }
+      record = JSON.parse(text);
     } catch {
-      // Skip malformed leftovers; next sweep will overwrite.
+      continue; // A partial file is pending work.
     }
+    if (
+      !record || record.sweep_sha !== sweep.sha || record.prompt_id !== item.promptId ||
+      record.model_id !== item.modelId || record.rep !== item.rep || record.shuffle_seed !== item.shuffleSeed ||
+      !Number.isInteger(record.attempts) || !record.attempts || record.attempts < 1 ||
+      record.attempts > MAX_FORMAT_ATTEMPTS || typeof record.raw_text !== "string" ||
+      !Number.isInteger(record.duration_ms) || record.duration_ms === undefined || record.duration_ms < 0
+    ) continue;
+    const expected = sweep.byId.get(item.promptId)!.expected_primary_skill;
+    const score = gradeRanking(record.raw_text, expected, sweep.skillNames);
+    if (record.status === "finished" && score &&
+      record.predicted_primary === score.predicted_primary &&
+      JSON.stringify(record.predicted_top3) === JSON.stringify(score.predicted_top3) &&
+      record.top1_correct === score.top1_correct && record.top3_correct === score.top3_correct
+    ) map.set(entry, record);
+    // Keep exhausted format failures in the sample. Resuming must not select
+    // for compliant output by giving these cases additional attempts.
+    if (record.status === "format_failure" && !score && record.attempts === MAX_FORMAT_ATTEMPTS &&
+      record.predicted_primary === undefined && record.predicted_top3 === undefined &&
+      record.top1_correct === undefined && record.top3_correct === undefined
+    ) map.set(entry, record);
   }
   return map;
 }
@@ -321,34 +405,40 @@ function formatDuration(ms: number): string {
   return `${s}s`;
 }
 
-function summarize(results: RouterRunRecord[], prompts: RouterPrompt[]): Record<string, unknown> {
-  const perModel: Record<string, { total: number; format_failures: number; top1: number; top3: number }> = {};
+export function summarize(results: RouterRunRecord[], prompts: RouterPrompt[]): Record<string, unknown> {
+  const perModel: Record<string, { total: number; finished: number; format_failures: number; top1: number; top3: number }> = Object.create(null);
   for (const r of results) {
-    const bucket = perModel[r.model_id] ?? { total: 0, format_failures: 0, top1: 0, top3: 0 };
+    const bucket = perModel[r.model_id] ?? { total: 0, finished: 0, format_failures: 0, top1: 0, top3: 0 };
     bucket.total += 1;
     if (r.status === "format_failure") bucket.format_failures += 1;
-    if (r.top1_correct) bucket.top1 += 1;
-    if (r.top3_correct) bucket.top3 += 1;
+    if (r.status === "finished") {
+      bucket.finished += 1;
+      if (r.top1_correct) bucket.top1 += 1;
+      if (r.top3_correct) bucket.top3 += 1;
+    }
     perModel[r.model_id] = bucket;
   }
-  const summary: Record<string, unknown> = {};
+  const summary: Record<string, unknown> = Object.create(null);
   for (const [model, b] of Object.entries(perModel)) {
     summary[model] = {
       total: b.total,
+      finished: b.finished,
       format_failure_rate: Number((b.format_failures / b.total).toFixed(4)),
       top1_accuracy: Number((b.top1 / b.total).toFixed(4)),
       top3_accuracy: Number((b.top3 / b.total).toFixed(4)),
+      top1_accuracy_finished: b.finished ? Number((b.top1 / b.finished).toFixed(4)) : null,
+      top3_accuracy_finished: b.finished ? Number((b.top3 / b.finished).toFixed(4)) : null,
     };
   }
   summary["promptCount"] = prompts.length;
   return summary;
 }
 
-void writeFileSync;
-
-main()
-  .then((code) => process.exit(code))
-  .catch((error) => {
-    console.error(error);
-    process.exit(2);
-  });
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main()
+    .then((code) => process.exit(code))
+    .catch((error) => {
+      console.error(error);
+      process.exit(2);
+    });
+}

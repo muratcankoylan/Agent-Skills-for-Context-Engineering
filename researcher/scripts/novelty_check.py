@@ -11,6 +11,11 @@ from pathlib import Path
 from typing import Any
 
 
+if __package__:
+    from .skill_frontmatter import split_frontmatter
+else:
+    from skill_frontmatter import split_frontmatter
+
 ROOT = Path(__file__).resolve().parents[2]
 STOPWORDS = {
     "the",
@@ -143,30 +148,11 @@ def load_mechanisms(root: Path) -> list[dict[str, Any]]:
 
 
 def salient_text(text: str) -> str:
-    """Keep the parts of a proposal most likely to contain real mechanism text."""
-    section_names = [
-        "Mechanism",
-        "Proposed Delta",
-        "Risks And Gaps",
-        "Recommendation",
-        "Core Concepts",
-        "Detailed Topics",
-        "Practical Guidance",
-        "Guidelines",
-        "Gotchas",
-    ]
-    chunks: list[str] = []
-    for section in section_names:
-        match = re.search(rf"^## {re.escape(section)}\n(.+?)(?:\n## |\Z)", text, flags=re.DOTALL | re.MULTILINE)
-        if match:
-            chunks.append(match.group(1))
-    reduced = "\n".join(chunks) if chunks else text
+    """Proposals have a schema. Published skills may use any heading."""
     lines: list[str] = []
-    for line in reduced.splitlines():
+    for line in text.splitlines():
         stripped = line.strip()
         if not stripped:
-            continue
-        if stripped.startswith("- ["):
             continue
         if stripped in {"| --- | --- | --- |", "| --- | --- |"}:
             continue
@@ -181,13 +167,22 @@ def corpus_documents(root: Path, exclude: Path | None = None) -> list[dict[str, 
     for path in sorted((root / "skills").glob("*/SKILL.md")):
         if exclude and path.resolve() == exclude.resolve():
             continue
-        docs.append({"path": str(path.relative_to(root)), "text": salient_text(path.read_text(encoding="utf-8"))})
+        _, instructions = split_frontmatter(path.read_text(encoding="utf-8"))
+        docs.append({"path": str(path.relative_to(root)), "text": instructions})
     for path in sorted((root / "researcher" / "fixtures").glob("**/*.md")):
         if exclude and path.resolve() == exclude.resolve():
             continue
         docs.append({"path": str(path.relative_to(root)), "text": salient_text(path.read_text(encoding="utf-8"))})
-    for path in sorted((root / "researcher" / "runs").glob("**/*.md")):
-        if exclude and path.resolve() == exclude.resolve():
+    runs = root / "researcher" / "runs"
+    # A proposal's own thread, captured sources and readiness notes are not
+    # independent prior work. Keep every other run, skill and registry entry.
+    proposal_run = None
+    if exclude and exclude.resolve().is_relative_to(runs.resolve()):
+        parts = exclude.resolve().relative_to(runs.resolve()).parts
+        if len(parts) >= 2:
+            proposal_run = parts[0]
+    for path in sorted(runs.glob("**/*.md")):
+        if path.relative_to(runs).parts[0] == proposal_run or (exclude and path.resolve() == exclude.resolve()):
             continue
         if path.name == "skill-proposal.md":
             text = path.read_text(encoding="utf-8")

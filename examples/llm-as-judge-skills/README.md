@@ -1,15 +1,13 @@
 # LLM-as-a-Judge Skills
 
-> A practical implementation of LLM evaluation skills built using insights from [Eugene Yan's LLM-Evaluators research](https://eugeneyan.com/writing/llm-evaluators/) and [Vercel AI SDK 6](https://vercel.com/blog/ai-sdk-6).
+> A practical implementation of LLM evaluation skills built using insights from [Eugene Yan's LLM-Evaluators research](https://eugeneyan.com/writing/llm-evaluators/) and the Vercel AI SDK.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue.svg)](https://www.typescriptlang.org/)
-[![AI SDK](https://img.shields.io/badge/AI%20SDK-4.1-green.svg)](https://sdk.vercel.ai/)
-[![Tests](https://img.shields.io/badge/Tests-19%20passed-brightgreen.svg)](#test-results)
 
 ## 🎯 Purpose
 
-This repository demonstrates how to build **production-ready LLM evaluation skills** as part of the [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) project. It serves as a practical example of:
+This repository demonstrates how to build a TypeScript evaluation prototype as part of the [Agent Skills for Context Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) project. It serves as a practical example of:
 
 1. **Skill Development**: How to transform research insights into executable agent skills
 2. **Tool Design**: Best practices for building AI tools with proper schemas and error handling
@@ -42,9 +40,9 @@ Evaluating AI-generated content is challenging. Traditional metrics (BLEU, ROUGE
 | Chain-of-thought improves reliability | All evaluations require justification with evidence |
 | Clear rubrics reduce variance | `generateRubric` tool for consistent standards |
 
-### Vercel AI SDK 6 Patterns
+### Vercel AI SDK Patterns
 
-We leveraged AI SDK 6's new patterns:
+The example uses the dependencies declared in [package.json](package.json).
 
 - **Agent Abstraction**: Reusable `EvaluatorAgent` class with multiple capabilities
 - **Type-safe Tools**: Zod schemas for all inputs/outputs
@@ -127,7 +125,7 @@ llm-as-judge-skills/
 ├── src/                             # TypeScript implementation
 │   ├── tools/evaluation/
 │   │   ├── direct-score.ts          # 165 lines - Direct scoring implementation
-│   │   ├── pairwise-compare.ts      # 255 lines - Pairwise with bias mitigation
+│   │   ├── pairwise-compare.ts      # Pairwise comparison with review on disagreement
 │   │   └── generate-rubric.ts       # 162 lines - Rubric generation
 │   ├── agents/
 │   │   └── evaluator.ts             # 112 lines - EvaluatorAgent class
@@ -215,69 +213,26 @@ const result = await executeDirectScore({
 
 ### 2. Pairwise Compare Tool (`pairwiseCompare`)
 
-**Purpose**: Compare two responses and determine which is better, with position bias mitigation.
-
-**When to Use**:
-- A/B testing responses
-- Preference evaluation
-- Style and tone assessment
-- Ranking quality differences
-
-**Implementation Highlights**:
-
-```typescript
-// Position bias mitigation: evaluate twice with swapped positions
-if (input.swapPositions) {
-  // First pass: A first, B second
-  const pass1 = await evaluatePair(input.responseA, input.responseB, ...);
-  
-  // Second pass: B first, A second
-  const pass2 = await evaluatePair(input.responseB, input.responseA, ...);
-  
-  // Map pass2 result back and check consistency
-  const pass2WinnerMapped = pass2.winner === 'A' ? 'B' : pass2.winner === 'B' ? 'A' : 'TIE';
-  const consistent = pass1.winner === pass2WinnerMapped;
-  
-  // If inconsistent, return TIE with lower confidence
-  if (!consistent) {
-    finalWinner = 'TIE';
-    finalConfidence = 0.5;
-  }
-}
-```
-
-**Key Features**:
-- **Position Swapping**: Automatically runs evaluation twice with swapped positions
-- **Consistency Check**: Detects when position affects judgment
-- **Confidence Scoring**: 0-1 confidence based on consistency
-- **Per-criterion Comparison**: Detailed breakdown for each aspect
-- **Bias-aware Prompting**: Explicit instructions to ignore length and position
-
-**Example Usage**:
+Use [pairwise comparison](tools/evaluation/pairwise-compare.md) when a reviewer must choose between two responses on subjective criteria. By default the tool runs both presentation orders. It maps structured evidence to the original candidate IDs and matches rows by criterion name.
 
 ```typescript
 const result = await executePairwiseCompare({
-  responseA: GOOD_RESPONSE,
-  responseB: POOR_RESPONSE,
-  prompt: 'Explain quantum entanglement',
-  criteria: ['accuracy', 'clarity', 'completeness', 'engagement'],
-  allowTie: true,
-  swapPositions: true  // Enable position bias mitigation
+  responseA: 'Check the logs.',
+  responseB: 'Check receipt E7 before resuming the export.',
+  prompt: 'Give the next worker a recovery step.',
+  criteria: ['clarity', 'specificity']
 });
 
-// Output:
-// {
-//   success: true,
-//   winner: 'A',
-//   confidence: 0.85,
-//   positionConsistency: { consistent: true, firstPassWinner: 'A', secondPassWinner: 'A' },
-//   comparison: [
-//     { criterion: 'accuracy', winner: 'A', reasoning: '...' },
-//     { criterion: 'clarity', winner: 'A', reasoning: '...' },
-//     ...
-//   ]
-// }
+if (result.success) {
+  console.log(result.winner);
+} else if (result.status === 'review') {
+  console.log(result.positionConsistency);
+} else {
+  console.error('No valid comparison. Check the request and completed passes.');
+}
 ```
+
+A judge that picks the first slot twice disagrees with itself after remapping. The result now requires **review**. Both passes remain available in `result.passes`. For review or invalid judgments, `winner` and `confidence` are null. A genuine tie requires explicit agreement when both orders are used. Self-reported confidence needs separate calibration.
 
 ---
 
@@ -384,106 +339,15 @@ export class EvaluatorAgent {
 
 ---
 
-## 📊 Test Results
+## Testing the judge
 
-All 19 tests pass successfully. Here are the actual test logs from our test run:
+Run the [offline pairwise tests](tests/pairwise-offline.test.ts) with the command below. They use synthetic judgments to check mapping, criterion disagreement, ties and invalid results. The other test files call a model and can incur charges.
 
-### Test Output
-
-```
-> readwren-agent-system@1.0.0 test
-> vitest run --testTimeout=120000
-
- RUN  v2.1.9 /Users/muratcankoylan/app_readwren
-
- ✓ tests/skills.test.ts (10 tests) 159317ms
-   ✓ LLM Evaluator Skill Tests > Direct Scoring Skill > should use chain-of-thought in scoring 4439ms
-   ✓ LLM Evaluator Skill Tests > Direct Scoring Skill > should handle multiple weighted criteria 7218ms
-   ✓ LLM Evaluator Skill Tests > Pairwise Comparison Skill > should mitigate position bias with swap 13002ms
-   ✓ LLM Evaluator Skill Tests > Pairwise Comparison Skill > should identify clear winner for quality difference 25914ms
-   ✓ LLM Evaluator Skill Tests > Rubric Generation Skill > should generate domain-specific rubrics 37165ms
-   ✓ LLM Evaluator Skill Tests > Rubric Generation Skill > should provide edge case guidance 29088ms
-   ✓ LLM Evaluator Skill Tests > Context Fundamentals Skill Application > should utilize provided context in evaluation 11133ms
-   ✓ Skill Input/Output Validation > should validate DirectScore input schema 4733ms
-   ✓ Skill Input/Output Validation > should validate PairwiseCompare output structure 4123ms
-   ✓ Skill Input/Output Validation > should validate GenerateRubric output structure 22500ms
-
- ✓ tests/evaluation.test.ts (9 tests) 216353ms
-   ✓ Direct Score Tool > should score a response against criteria 13219ms
-   ✓ Direct Score Tool > should provide lower scores for poor responses 14834ms
-   ✓ Pairwise Compare Tool > should correctly identify the better response 29254ms
-   ✓ Pairwise Compare Tool > should handle similar responses appropriately 14418ms
-   ✓ Pairwise Compare Tool > should provide comparison details for each criterion 9931ms
-   ✓ Generate Rubric Tool > should generate a complete rubric 24106ms
-   ✓ Generate Rubric Tool > should respect strictness setting 57919ms
-   ✓ Evaluator Agent > should provide integrated evaluation workflow 48112ms
-   ✓ Evaluator Agent > should support chat-based evaluation 4558ms
-
- Test Files  2 passed (2)
-      Tests  19 passed (19)
-   Start at  00:25:16
-   Duration  216.66s (transform 68ms, setup 32ms, collect 148ms, tests 375.67s, environment 0ms, prepare 105ms)
+```sh
+npm test -- tests/pairwise-offline.test.ts --retry=0
 ```
 
-### Test Coverage Summary
-
-| Test Category | Tests | Pass Rate | Avg Duration |
-|--------------|-------|-----------|--------------|
-| Direct Scoring | 4 | 100% | 9.9s |
-| Pairwise Comparison | 4 | 100% | 17.9s |
-| Rubric Generation | 4 | 100% | 33.2s |
-| Context Integration | 1 | 100% | 11.1s |
-| Agent Integration | 2 | 100% | 26.3s |
-| Schema Validation | 4 | 100% | 8.8s |
-
----
-
-## 📚 Key Learnings
-
-### 1. Position Bias is Real
-
-During testing, we confirmed Eugene Yan's research findings:
-
-```
-Test: "should mitigate position bias with swap" - 13002ms
-Result: Position consistency check correctly detected and mitigated bias
-```
-
-When comparing identical responses, the system correctly returns `TIE`. When comparing clearly different quality responses, the winner is consistent across position swaps.
-
-### 2. Chain-of-Thought Improves Quality
-
-Tests confirm that requiring justification produces more reliable evaluations:
-
-```
-Test: "should use chain-of-thought in scoring" - 4439ms
-Result: All scores include justifications >20 characters with specific evidence
-```
-
-### 3. Domain-Specific Rubrics Matter
-
-The rubric generator adapts to the specified domain:
-
-```
-Test: "should generate domain-specific rubrics" - 37165ms
-Result: Software engineering rubric included terms like "variable", "function", "comment"
-```
-
-### 4. Weighted Criteria Enable Nuanced Evaluation
-
-```
-Test: "should handle multiple weighted criteria" - 7218ms
-Result: weightedScore differs from overallScore when weights are unequal
-```
-
-### 5. Context Affects Evaluation
-
-The context fundamentals skill proves valuable:
-
-```
-Test: "should utilize provided context in evaluation" - 11133ms
-Result: Medical context allowed technical terminology to score well
-```
+Historical live runs used a different implementation. Validate preference quality separately against independent labels and check false approvals on the target workload. An order check can identify disagreement without establishing which judgment was correct.
 
 ---
 
@@ -492,8 +356,7 @@ Result: Medical context allowed technical terminology to score well
 ### Installation
 
 ```bash
-git clone https://github.com/muratcankoylan/llm-as-judge-skills.git
-cd llm-as-judge-skills
+cd examples/llm-as-judge-skills
 npm install
 ```
 
@@ -504,12 +367,6 @@ Create a `.env` file:
 ```bash
 OPENAI_API_KEY=your_openai_api_key_here
 OPENAI_MODEL=gpt-5.2  
-```
-
-### Run Tests
-
-```bash
-npm test
 ```
 
 ### Basic Usage
@@ -540,7 +397,7 @@ const compareResult = await agent.compare({
   swapPositions: true
 });
 
-console.log(`Winner: ${compareResult.winner} (confidence: ${compareResult.confidence})`);
+console.log(compareResult.success ? compareResult.winner : compareResult.status);
 ```
 
 ---
@@ -629,7 +486,7 @@ interface GenerateRubricInput {
 ```bash
 npm run build       # Compile TypeScript
 npm run dev         # Watch mode
-npm test            # Run tests
+npm test            # Includes live provider calls
 npm run lint        # ESLint
 npm run format      # Prettier
 npm run typecheck   # Type check

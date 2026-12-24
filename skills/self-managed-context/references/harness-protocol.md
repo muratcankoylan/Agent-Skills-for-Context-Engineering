@@ -1,11 +1,15 @@
 # Harness Protocol Reference
 
-Implementation detail for the self-managed-context skill. Source: the released Context Language Models code at `github.com/facebookresearch/context-language-models`, commit `18dc111` (retrieved 2026-10-01), licensed CC BY-NC 4.0, plus the paper's Appendix E where a protocol is described but not shipped. Prompt wording below is paraphrased with attribution. Defaults are pinned to that commit and are volatile (claim-self-managed-context-harness-defaults).
+Implementation detail for the self-managed-context skill. Source: the released Context Language Models code at [commit 18dc111](https://github.com/facebookresearch/context-language-models/tree/18dc11115f50f261233c5bba7937834491e307e8) (checked 2026-12-24), licensed CC BY-NC 4.0, plus the paper's Appendix E where a protocol is described but not shipped. Prompt wording below is paraphrased with attribution. Defaults are pinned to that commit and are volatile (claim-self-managed-context-harness-defaults).
+
+**Scope.** These are reproduction notes for the research implementation. Its permissive role conversion, prefix protection and rollback behavior assume the experiment's message format. For a deployed system use the stricter transaction in the skill entrypoint. Keep every trusted instruction and outstanding action in runtime-owned records, preserve tool pairings and treat edits as untrusted data. The runtime must bound time and spend independently of edit accounting.
+
+For implementation details see [Mirror File](#mirror-file), [Parse-Back Rules](#parse-back-rules), [Edit Gate](#edit-gate), [Receipts](#receipts) and [Budget Controller Defaults](#budget-controller-defaults). For experiments see [Skill Evolution Loop](#skill-evolution-loop), [RL Advantage](#rl-advantage) and [Suffix Cache Reuse Configuration](#suffix-cache-reuse-configuration).
 
 ## Mirror File
 
 - One file per agent context (the reference uses a path under `/tmp/.live_ctx/`). It is refreshed from the live messages before every command.
-- The pinned prefix (system prompt and initial task, `protect=2`) is never written to the file.
+- The protected prefix initially contains the system prompt and initial task (`protect=2`). It grows to include the ledger on first rollback. The mirror excludes the protected prefix.
 - Each editable turn is rendered as a header line followed by its text:
 
 ```text
@@ -22,14 +26,14 @@ grep -n "split(',')" src/parser.py
 
 ## Parse-Back Rules
 
-`parse_back(edited, protected)` maps any edited string to a legal message list:
+The reference parser `parse_back(edited, protected)` reconstructs the experimental message format as follows.
 
 1. Re-pin the protected prefix from the original messages, never from the file.
 2. Surviving headers define the remaining turns. Text before the first header, or a file with no headers, becomes a user turn.
 3. `assistant` stays `assistant`; every other role (including `system`, `tool`, and invented roles such as `notes`) becomes `user`. Tool-call structure is not reconstructed.
 4. Drop turns whose body is empty (emptying a turn deletes it) and merge consecutive same-role turns.
 
-Consequence: tool results become plain user turns after any applied edit. That is acceptable for chat-completion APIs but loses tool-call pairing; any harness feature that depends on tool-call identifiers must run before the first edit or tolerate their absence.
+This conversion loses tool-call pairing and can make generated text look like a user request. Reproducing that behavior in a controlled experiment provides no authority guarantees. In a system with privileged actions, preserve original roles and identifiers out of band. Reject forged roles, stale revisions and orphaned tool calls before publishing the new view.
 
 ## Edit Gate
 
@@ -76,7 +80,7 @@ Tool outputs longer than the observation cap are head- and tail-truncated (5,000
 | Reserve | 2,048 tokens | Strict target is budget minus reserve |
 | Protected prefix | 2 messages | Rollback and parse never touch system and task |
 | Tokenizer | Local o200k count times a calibration ratio | Deterministic; corrected toward the served tokenizer |
-| Calibration clamp | Ratio accepted only within [0.5, 3.0] | A wild ratio means a truncated or cached prompt or a gateway miscount |
+| Calibration filter | Ignore ratios outside [0.5, 3.0] | An outlier can indicate a truncated or cached prompt or a gateway miscount |
 | Nudge tiers | 25%, 50%, 75% of the budget; each fires once and re-arms after compacting below it | See below |
 | Adaptive urgent band | On by default: max(10% of limit, 2x largest of the last 3 tool outputs), capped at 50% of limit; fires every turn inside the band | Fires before one large output can jump past the limit |
 | Retry on limit | Up to 50 rollbacks per run at the agent level (the standalone controller defaults to 0, meaning final turn then stop) | Overflow becomes a recoverable event instead of the end of the run |
@@ -95,7 +99,7 @@ Nudge message classes:
 
 Note contract, appended to mid and high tiers: when writing a replacement note, copy facts forward from the text being replaced, including every ruled-out candidate with its reason and a "do not retry" marker, the exact queries or commands already tried, exact values marked verified or unverified, and a next-step line.
 
-Rollback notice on overflow: states that the newest turns were rolled back and are unrecoverable, the cumulative turns lost, the remaining room, an instruction to condense this turn only, and the list of commands whose output blew the budget with advice to re-run them with less output. Only an applied context edit resets escalation; dipping under the limit does not, because that happens every cycle of a livelock.
+On overflow the reference notice identifies the lost turns, remaining room and commands whose output exceeded the budget, and suggests repeating them with less output. Only an applied context edit resets escalation. In a deployed runtime, reconcile the effect record before any retry. Restoring a context view does not undo an external write.
 
 Final-turn notice: when the budget is exhausted and retries are spent, the model gets one turn to put its answer in place before grading.
 

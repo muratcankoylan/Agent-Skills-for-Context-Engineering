@@ -1,3 +1,5 @@
+> Historical snapshot. The [current authoring guide](../../CONTRIBUTING.md) supersedes earlier heading requirements and lexical routing checks.
+
 # How We Built v2.3.0
 
 A narrative companion to `auto-research-experiment.md`. That document captures the technical findings. This one captures the process: what we read, how we worked, what each session produced, what shipped, and how to talk about it without overselling.

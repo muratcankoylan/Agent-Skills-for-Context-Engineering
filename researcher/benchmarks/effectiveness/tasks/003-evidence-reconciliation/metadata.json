@@ -1,0 +1,9 @@
+{
+  "id": "003",
+  "slug": "evidence-reconciliation",
+  "target_skill": "evidence-reconciliation",
+  "irrelevant_skill": "latent-briefing",
+  "category": "multi-agent-synthesis",
+  "difficulty": "medium",
+  "notes": "Resolve claims using independent roots, revision scope and contradictory evidence. The worker majority has a shared source."
+}

@@ -5,4 +5,9 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 LOG_DIR="${REPO_ROOT}/researcher/reports/logs"
 mkdir -p "${LOG_DIR}"
 cd "${REPO_ROOT}"
-python3 researcher/scripts/loop_discover.py --json >> "${LOG_DIR}/loop_discover.log" 2>&1
+# launchd does not inherit the shell's activated development environment.
+PYTHON=python3
+if [[ -x "${REPO_ROOT}/.venv/bin/python3" ]]; then
+    PYTHON="${REPO_ROOT}/.venv/bin/python3"
+fi
+"${PYTHON}" researcher/scripts/loop_discover.py --json >> "${LOG_DIR}/loop_discover.log" 2>&1

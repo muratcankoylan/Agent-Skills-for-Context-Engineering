@@ -1,6 +1,8 @@
 # Evidence Reference
 
-Dated numbers behind the self-managed-context skill. Primary source: Shao et al., "Context Language Models", arXiv 2609.37725 (2026-09-29), and the released code at commit `18dc111`. All figures are configuration-bound; read the setup column before reusing any number. Retrieved 2026-10-01.
+Dated numbers behind the self-managed-context skill. Primary source: Shao et al., "Context Language Models", arXiv 2609.37725 (2026-09-29), and the released code at [commit 18dc111](https://github.com/facebookresearch/context-language-models/tree/18dc11115f50f261233c5bba7937834491e307e8). All figures are configuration-bound; read the setup column before reusing any number. Retrieved 2026-10-01. High-volatility results checked against the paper and pinned code on 2026-12-24.
+
+For adoption, read [setup](#setup-common-to-most-comparisons), [short runs](#zero-shot-short-horizon-results), [long runs](#long-horizon-results) and [limits](#limitations-summary). For system design see [edit cost](#edit-cost), [suffix cache reuse](#suffix-cache-reuse), [safety](#safety) and [release scope](#release-scope). For strategy experiments see [steering](#steering), [skill evolution](#skill-evolution) and [reinforcement learning](#reinforcement-learning).
 
 ## Setup Common to Most Comparisons
 
@@ -98,7 +100,7 @@ Held-out test (102 instances, three seeds, evaluated once): KV Store 38.3% to 74
 
 claim-self-managed-context-rl
 
-Qwen3.5-9B, stepwise GRPO with the success-gated efficiency advantage (w_eff 0.25), evaluated on held-out BrowseComp-Plus. CLM improved from 28.8% to 42.5% (+13.7 points, +47.6% relative) and used 12% fewer FLOPs than untrained CLM. A Codex-style summary harness trained with the same GRPO setup on task reward alone went from 34.7% to 42.1%, ending 0.4 points lower at 2.19 versus 1.34 PFLOPs per question (38.8% fewer for CLM). Before training, CLM trailed the summary harness by about six points in this setting. In the Figure 29 ablation, adding the efficiency reward lowered cost without a clear accuracy loss for both harnesses. The CLM reward also includes penalties for failed tool calls and malformed outputs.
+Qwen3.5-9B, stepwise GRPO with the success-gated efficiency advantage (w_eff 0.25), evaluated on held-out BrowseComp-Plus. CLM improved from 28.8% to 42.5% (+13.7 points, +47.6% relative) and used 12% fewer FLOPs than untrained CLM. A Codex-style summary harness trained with GRPO on task reward alone went from 34.7% to 42.1%, ending 0.4 points lower at 2.19 versus 1.34 PFLOPs per question (38.8% fewer for CLM). Before training, CLM trailed the summary harness by about six points in this setting. In the Figure 29 ablation, adding the efficiency reward lowered cost without a clear accuracy loss for both harnesses. The two conditions also differed in penalties and turn limits. The comparison between harnesses cannot isolate the efficiency reward.
 
 Caveat: RL rollouts use a 28K budget, an 80-turn cap, and a GPT-5.4-nano rubric reward, and the checkpoint is evaluated "using the same judge"; the zero-shot section grades with a Qwen3.5-27B judge on a 23,560-token budget. The untrained 28.8% and the zero-shot Qwen3.5-9B figure below (39.9%) come from different configurations and are not comparable.
 
@@ -124,7 +126,7 @@ OpenAI Alignment misalignment report (incident 2026-07-18, updated 2026-09-16): 
 
 claim-self-managed-context-release-scope
 
-At commit `18dc111` the repository contains the single-agent harness, the skill-evolution loop, RL patches for slime and ProRL, and the SCR SGLang overlay. ContextBench is listed as coming soon. Subagent options are in the harness's removed-kwargs list, so the multi-agent results (subagents, Software World swarm) are not reproducible from the public release.
+At commit `18dc111` the repository contains the single-agent harness, the skill-evolution loop, RL patches for slime and ProRL, and the SCR SGLang overlay. ContextBench is listed as coming soon. Subagent options are in the harness's removed-kwargs list, so the multi-agent results (subagents, Software World swarm) cannot be reproduced from that snapshot. Check later revisions separately.
 
 ## Limitations Summary
 
@@ -132,4 +134,4 @@ At commit `18dc111` the repository contains the single-agent harness, the skill-
 - Long-horizon EdgeBench numbers are best of three seeds; math optimization is one run per method.
 - Prefix-reuse FLOPs is theoretical; SCR savings are empirical token accounting on one serving stack.
 - Model names, budgets, and graders differ by section; numbers do not transfer across sections.
-- Multi-agent CLM and ContextBench were not released at retrieval.
+- Multi-agent CLM and ContextBench were absent from the pinned code snapshot.

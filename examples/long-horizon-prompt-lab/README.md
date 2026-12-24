@@ -117,8 +117,8 @@ irrelevant to a single-agent run). The total is over applicable dimensions only.
 - Every pair carries a **residual risk** the brief cannot remove (harness-enforced budgets,
   lenient proof verification, solvability framing on ill-posed problems, prompt-advisory scope
   limits). These are shown in the UI, not hidden.
-- The CDC candidate proof in `report/` had **no peer review or formalization at publication**.
-  The validated artifact of interest is the prompt structure, not the theorem. See
+- The PDFs in `report/` establish the prompt text and candidate proof.
+  Independent mathematical verification is outside this lab. See
   `report/PROVENANCE.md`.
 - `.cursor/` is gitignored in this repo, so the installed skill copy is not committed;
   `scripts/install_skill.sh` is the reproducible record of the install.

@@ -1,25 +1,29 @@
-# Mechanism Registry
+# Review a proposed mechanism
 
-The mechanism registry is the durable index of accepted patterns that can update skills. It exists so novelty checks compare proposed behavior changes, not broad keyword overlap.
+A mechanism records a change in what an agent does. Compare the decision, the evidence that changes it and the failure it prevents with existing [registry entries](registry.jsonl). Two proposals with different titles can describe the same behavior.
 
-Each line in `registry.jsonl` is one accepted mechanism with:
+Start with the [proposal template](../templates/mechanism-proposal.jsonl) in the run's `proposals/mechanism-proposal.jsonl`. Give each mechanism a stable lowercase, hyphenated ID. Name the owning skill, activation scenario, behavior change, failure modes and evidence. For evidence, use known claim IDs, public HTTP(S) source URLs or repository paths to committed files. Keep private material out of the public rationale.
 
-- `mechanism_id`: stable kebab-case identifier
-- `owning_skill`: published skill that owns the pattern
-- `activation_scenario`: situation where the mechanism applies
-- `behavior_change`: what a future agent should do differently
-- `evidence`: source URLs or repo artifacts supporting the mechanism
-- `failure_modes`: failures the mechanism prevents
-- `status`: `accepted`, `candidate`, `deprecated`, or `rejected`
+## Record a decision
 
-Only `accepted` and `candidate` mechanisms participate in novelty checks. Rejected mechanisms should remain in run logs or rejected proposal files unless they are useful enough to prevent repeated rediscovery.
+1. Complete the [run checks](../runs/README.md) through `validate-run`. Leave `status_recommendation` at `candidate` while waiting for human review. A candidate blocks the entire batch.
+2. Have the reviewer set each decision to `accepted` or `rejected` and explain why in `review_rationale`. For acceptance, the owning skill's entrypoint and the proposal's single target file must already be committed and match the bytes at `HEAD`. Any commit requires separate approval. The target can be the entrypoint or a resource under that skill.
+3. From the repository root, set `run` to the run directory and `reviewer` to the person who made the decision. Run the command with the development dependencies installed.
 
-## Promotion Flow
+```sh
+python3 researcher/scripts/research_loop.py promote-mechanisms --run-dir "$run" --reviewed-by "$reviewer"
+```
 
-Runs propose mechanisms in `proposals/mechanism-proposal.jsonl`. Promotion is gated:
+The command checks the batch before writing. It records accepted mechanisms in the registry and [accepted ledger](ledgers/accepted.jsonl). Each promotion names the reviewer, rationale, source commit and source path. Rejections go only to the [rejected ledger](ledgers/rejected.jsonl). A rejection-only batch closes the run as rejected. A reviewer must still assess whether the committed source implements the proposed behavior.
 
-1. The run must pass run-readiness validation for `accepted` or `candidate` mechanisms.
-2. A human reviewer must be recorded.
-3. Accepted and candidate mechanisms append to `registry.jsonl`.
-4. Every promotion appends an event to `ledgers/accepted.jsonl`.
-5. Rejected mechanisms append to `ledgers/rejected.jsonl` so future agents do not rediscover them.
+Immediately add each accepted ID to the owning skill in [the corpus index](../corpus/index.json). Regenerate schema evidence before the inventory, then check the [release checklist](../runbooks/pr-readiness.md).
+
+```sh
+python3 researcher/scripts/validate_schemas.py --write
+python3 researcher/scripts/build_inventory.py --write
+python3 researcher/scripts/validate_repo.py --strict
+```
+
+## Recover after an interruption
+
+The CLI serializes research commands with a file lock. Each file replacement is atomic. An interruption between replacements can leave part of a batch on disk. Inspect the registry and both ledgers against the original decisions before retrying. Check the recorded commit and path, preserve existing events and reconcile missing records with a maintainer. Repeated mechanism or event IDs can block a retry.

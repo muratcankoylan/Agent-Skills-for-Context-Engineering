@@ -18,7 +18,7 @@ https://arxiv.org/abs/2606.09498
 - Failure clustering signature is three-part: terminal verifier-level cause, causal status of the agent behavior, and the abstract agent mechanism exposed by the trace. Clustering is by exact signature agreement, not embeddings or error strings.
 - Proposer context is exactly four inputs: editable surfaces, verifier-grounded failure patterns, passing behaviors to preserve, and summaries of prior edit attempts.
 - Acceptance rule: delta on held-in >= 0, delta on held-out >= 0, and max of the two > 0, applied to aggregate pass counts under repeated evaluation. Trade-offs between splits are rejected even when net-positive.
-- Results (claim-self-improvement-two-split-acceptance): Terminal-Bench-2.0, fixed 64-task subset, pass rate over two attempts. MiniMax M2.5 held-out 40.5 -> 61.9; Qwen3.5-35B-A3B held-out 23.8 -> 38.1; GLM-5 held-out 42.9 -> 57.1. Accepted edits were model-specific (artifact-creation discipline, dependency prechecks, persistent-environment handling), with artifact reliability the common theme.
+- Results (claim-self-improvement-two-split-acceptance): Terminal-Bench-2.0, fixed 64-task subset, pass rate over two attempts. MiniMax M2.5 held-out 40.5 -> 61.9; Qwen3.5-35B-A3B held-out 23.8 -> 38.1; GLM-5 held-out 42.9 -> 57.1. Accepted edits were model-specific (artifact-creation discipline, dependency prechecks, persistent-environment handling), with artifact reliability the common theme. The full system changed. The reported held-out split also guided acceptance, so reserve another untouched test set to estimate transfer.
 - Authors' own limits: bounded edits under fixed benchmarks, not open-ended self-improvement; protocol depends on verifier and trace quality; higher-stakes changes need stronger gates than pass-rate non-regression. External criticism: the proposer and approver are the same agent, so an independent reviewer outside the loop is still required.
 
 ## Meta-level harness search (Meta-Harness)
@@ -27,7 +27,7 @@ Lee et al., "Meta-Harness: End-to-End Optimization of Model Harnesses", arXiv 26
 https://arxiv.org/abs/2603.28052
 
 - Outer loop: a coding-agent proposer queries a filesystem of prior candidates (source, scores, raw traces per directory), proposes k new single-file harness programs, evaluates those passing interface validation, and returns the Pareto frontier. No parent-selection rule and no mutation operators; diagnosis is delegated to the coding agent.
-- Trace-access ablation (claim-self-improvement-raw-trace-ablation): scores-only feedback reached 34.6 median accuracy, scores plus LLM-written summaries 34.9, full raw-trace access 50.0 on their text-classification suite. The median full-access candidate beat the best candidate of either ablation; summaries recovered none of the signal and sometimes hurt.
+- Trace-access ablation (claim-self-improvement-raw-trace-ablation). In Meta-Harness Table 3, all proposers saw code. On online text classification, adding trace summaries to scores barely changed median accuracy (34.6 to 34.9) and reduced the best score (41.3 to 38.7). The median with raw traces was 50.0. See [Table 3](https://arxiv.org/html/2603.28052v1).
 - Measured proposer behavior: median 82 files read per iteration, roughly 40% of reads in prior source code and 40% in execution traces; a single evaluation can produce on the order of 10M tokens of diagnostic information, navigated by grep/cat rather than ingested.
 - TerminalBench-2: initialized from Terminus 2 and Terminus-KIRA; discovered winner added roughly 80 lines (an environment-bootstrap snapshot injected into the initial prompt) to Terminus-KIRA and reached 76.4% pass with Opus 4.6 versus 74.7% for the seed.
 - Stated limits: search and final evaluation share the same 89-task benchmark on TerminalBench-2 (overfitting checked by manual audit only); all experiments use one strong proposer; evaluation cost dominates.
@@ -88,7 +88,7 @@ Bubeck et al., "Early science acceleration experiments with GPT-5", arXiv 2511.1
 
 Meng et al., "ScientistOne: Towards Human-Level Autonomous Research via Chain-of-Evidence", arXiv 2605.26340, 2026. https://arxiv.org/abs/2605.26340
 
-- Verifiability by construction: every claim (citation, numerical, methodological, conclusion) traces to a recorded evidence source at claim-production time. Audit of 75 autonomous-research papers found hallucinated references in up to 20.9% of one baseline's citations while retrieval-grounded systems produced zero, and documented cross-stage score cherry-picking where a writeup stage reported the most favorable intermediate score rather than the shipped artifact's score.
+- Verifiability by construction: every claim (citation, numerical, methodological, conclusion) traces to a recorded evidence source when the claim is written. Audit of 75 autonomous-research papers found hallucinated references in up to 20.9% of one baseline's citations while retrieval-grounded systems produced zero, and documented cross-stage score cherry-picking where a writeup stage reported the most favorable intermediate score rather than the shipped artifact's score.
 
 Anthropic Alignment, "Automated Researchers Can Subtly Sandbag", 2025.
 https://alignment.anthropic.com/2025/automated-researchers-sandbag/

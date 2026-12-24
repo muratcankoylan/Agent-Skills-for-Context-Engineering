@@ -8,10 +8,8 @@ A single invocation either:
 3. Parks runs that need human or model judgment.
 4. Returns exit code 78 when there is no safe work to do.
 
-The loop is intentionally conservative. It never invokes LLMs and never makes
-network calls that are not whitelisted. The default `--allow-fetch` is off, so
-the loop scheduler that runs unattended only manages bookkeeping until a human
-or another adapter retrieves the source.
+The loop never invokes LLMs. The CLI requires --allow-fetch to retrieve
+HTTP(S) sources. The launchd wrapper enables retrieval.
 """
 
 from __future__ import annotations
@@ -23,7 +21,8 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from http.client import HTTPException
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from typing import Any
 
@@ -191,65 +190,35 @@ def fetch_url(url: str, dest_dir: Path) -> dict[str, Any]:
     dest_dir.mkdir(parents=True, exist_ok=True)
     safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", url).strip("-")[:120] or "source"
     target = dest_dir / f"{safe_name}.html"
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
     try:
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
         with urllib.request.urlopen(request, timeout=30) as response:
             final_url = getattr(response, "url", url)
             if not final_url.lower().startswith(("http://", "https://")):
                 return {"ok": False, "error": "redirect changed scheme", "url": final_url}
             content_type = response.headers.get("Content-Type", "")
+            if response.status != 200:
+                return {"ok": False, "error": f"http {response.status}", "url": url}
             data = response.read(MAX_FETCH_BYTES + 1)
-            truncated = len(data) > MAX_FETCH_BYTES
-            data = data[:MAX_FETCH_BYTES]
+            expected = response.headers.get("Content-Length")
+            if len(data) > MAX_FETCH_BYTES:
+                return {"ok": False, "error": "response exceeds byte limit", "url": url}
+            if not data or (expected is not None and int(expected) != len(data)):
+                return {"ok": False, "error": "empty or incomplete response", "url": url}
             target.write_bytes(data)
             return {
                 "ok": True,
-                "path": str(target.relative_to(ROOT)),
+                "path": str(target),
                 "bytes": len(data),
                 "content_type": content_type,
-                "truncated": truncated,
                 "final_url": final_url,
             }
     except urllib.error.HTTPError as exc:
         return {"ok": False, "error": f"http {exc.code}", "url": url}
     except urllib.error.URLError as exc:
         return {"ok": False, "error": f"network error: {exc.reason}", "url": url}
-    except TimeoutError:
-        return {"ok": False, "error": "timeout", "url": url}
-
-
-def attempt_retrieval(run_dir: Path, url: str) -> dict[str, Any]:
-    raw_dir = run_dir / "sources" / "evidence" / "raw"
-    return fetch_url(url, raw_dir)
-
-
-def append_evidence_pointer(run_dir: Path, raw_record: dict[str, Any]) -> None:
-    summary_path = run_dir / "sources" / "evidence" / "retrieval.md"
-    summary_path.parent.mkdir(parents=True, exist_ok=True)
-    line = (
-        f"- {raw_record.get('path', '')} ({raw_record.get('bytes', 0)} bytes, "
-        f"{raw_record.get('content_type', '')}) retrieved at {utc_now()}\n"
-    )
-    with summary_path.open("a", encoding="utf-8") as handle:
-        handle.write(line)
-
-
-def update_run_queue_retrieval(run_dir: Path, status: str, raw_paths: list[str], notes: str) -> None:
-    queue = run_dir / "sources" / "queue.jsonl"
-    if not queue.exists():
-        return
-    records = [json.loads(line) for line in queue.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if not records:
-        return
-    records[0].update(
-        {
-            "retrieval_status": status,
-            "retrieved_at": utc_now(),
-            "raw_evidence": raw_paths,
-            "retrieval_notes": notes,
-        }
-    )
-    queue.write_text("\n".join(json.dumps(record, sort_keys=True) for record in records) + "\n", encoding="utf-8")
+    except (OSError, HTTPException, ValueError) as exc:
+        return {"ok": False, "error": str(exc), "url": url}
 
 
 def advance_initialized(run_dir: Path, state: dict[str, Any], allow_fetch: bool) -> dict[str, Any]:
@@ -261,33 +230,22 @@ def advance_initialized(run_dir: Path, state: dict[str, Any], allow_fetch: bool)
     if not allow_fetch:
         park_run(run_id, "automatic retrieval disabled; needs manual retrieve")
         return {"action": "parked", "run_id": run_id, "reason": "fetch disabled"}
-    fetched = attempt_retrieval(run_dir, url)
-    if not fetched.get("ok"):
-        park_run(run_id, f"retrieval failed: {fetched.get('error')}")
-        record_failure({"phase": "retrieval", "run_id": run_id, "url": url, "error": fetched.get("error")})
-        return {"action": "parked", "run_id": run_id, "reason": fetched.get("error")}
-    append_evidence_pointer(run_dir, fetched)
-    update_run_queue_retrieval(
-        run_dir,
-        status="retrieved",
-        raw_paths=[fetched["path"]],
-        notes=f"auto fetch via loop_step; content_type={fetched.get('content_type', '')}",
-    )
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(RESEARCH_LOOP),
-            "retrieve",
-            "--run-dir",
-            str(run_dir),
-            "--notes",
-            "auto fetch via loop_step",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    # The retrieve command owns both the evidence copy and the queue receipt.
+    # Staging outside the run also keeps a failed transfer out of evidence/raw.
+    with TemporaryDirectory() as stage:
+        fetched = fetch_url(url, Path(stage))
+        if not fetched["ok"]:
+            park_run(run_id, f"retrieval failed: {fetched['error']}")
+            record_failure({"phase": "retrieval", "run_id": run_id, "url": url, "error": fetched["error"]})
+            return {"action": "parked", "run_id": run_id, "reason": fetched["error"]}
+        notes = f"GET {fetched['final_url']} ({fetched['bytes']} bytes, {fetched['content_type']})"
+        completed = subprocess.run(
+            [sys.executable, str(RESEARCH_LOOP), "retrieve", "--run-dir", str(run_dir),
+             "--if-initialized", "--file", fetched["path"], "--notes", notes],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+    if completed.returncode == 78:
+        return {"action": "no-op", "run_id": run_id, "reason": "run advanced during retrieval"}
     if completed.returncode != 0:
         record_failure(
             {"phase": "retrieve-state", "run_id": run_id, "stderr": completed.stderr.strip()}
@@ -410,7 +368,8 @@ def main() -> int:
     args = parser.parse_args()
 
     config = load_config()
-    result = loop_step(config, args.allow_fetch)
+    with queue_lock("step"):
+        result = loop_step(config, args.allow_fetch)
     if args.json:
         print(json.dumps(result, indent=2))
     else:

@@ -2,8 +2,7 @@
 """Discover candidate sources and append them to the inbox.
 
 By default the discoverer only reads `researcher/discovery/manual-seed.jsonl`.
-Paid feeds (Parallel deep research, web search) are off by default and require
-explicit config opt-in plus separate adapter scripts.
+An explicit arXiv query enables one page of unreviewed metadata per invocation.
 """
 
 from __future__ import annotations
@@ -14,11 +13,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import arxiv_feed
 from loop_common import (
     QUEUE_DIR,
     RESEARCHER,
     active_run_urls,
-    append_jsonl,
     closed_run_urls,
     load_config,
     queue_lock,
@@ -44,7 +43,7 @@ def load_manual_seed(path: Path) -> list[dict[str, Any]]:
 
 
 def _normalize_url(url: str) -> str:
-    return url.strip().lower()
+    return arxiv_feed.paper_key(url.strip().lower())
 
 
 def existing_urls(inbox: list[dict[str, Any]], quarantine: list[dict[str, Any]]) -> set[str]:
@@ -83,7 +82,20 @@ def discover(config: dict[str, Any], dry_run: bool, limit: int | None) -> dict[s
     inbox_path = QUEUE_DIR / "inbox.jsonl"
     quarantine_path = QUEUE_DIR / "quarantine.jsonl"
     discovery_max = limit if limit is not None else config.get("limits", {}).get("discovery_max_new_per_run", 8)
+    if type(discovery_max) is not int or discovery_max < 0:
+        raise ValueError("discovery limit must be a nonnegative integer")
     max_inbox_size = config.get("budgets", {}).get("max_inbox_size", 200)
+
+    if type(max_inbox_size) is not int or max_inbox_size < 0:
+        raise ValueError("max_inbox_size must be a nonnegative integer")
+    candidates = []
+    error = None
+    query = feeds.get("arxiv_query")
+    if query and discovery_max and max_inbox_size:
+        try:
+            candidates = arxiv_feed.search(query)
+        except (ValueError, OSError) as exc:
+            error = f"arXiv discovery failed: {exc}"
 
     with queue_lock("inbox"):
         inbox = read_jsonl(inbox_path)
@@ -92,7 +104,7 @@ def discover(config: dict[str, Any], dry_run: bool, limit: int | None) -> dict[s
         new_records: list[dict[str, Any]] = []
 
         manual_seed_rel = feeds.get("manual_seed")
-        if manual_seed_rel:
+        if manual_seed_rel and discovery_max:
             manual_path = RESEARCHER.parent / manual_seed_rel
             for record in load_manual_seed(manual_path):
                 try:
@@ -107,6 +119,14 @@ def discover(config: dict[str, Any], dry_run: bool, limit: int | None) -> dict[s
                 seen.add(key)
                 if len(new_records) >= discovery_max:
                     break
+
+        for record in candidates:
+            if len(new_records) >= discovery_max:
+                break
+            candidate = normalize_candidate(record, feed="arxiv")
+            if candidate["url_normalized"] not in seen:
+                new_records.append(candidate)
+                seen.add(candidate["url_normalized"])
 
         if feeds.get("enable_parallel_deep_research"):
             print(
@@ -130,7 +150,10 @@ def discover(config: dict[str, Any], dry_run: bool, limit: int | None) -> dict[s
             write_jsonl(inbox_path, inbox)
 
         return {
-            "ok": True,
+            "ok": error is None,
+            "feed_error": error,
+            "arxiv_results": len(candidates),
+            "arxiv_added": sum(item["feed"] == "arxiv" for item in new_records),
             "dry_run": dry_run,
             "new": len(new_records),
             "inbox_size": len(inbox) if not dry_run else len(inbox) + len(new_records),
@@ -144,9 +167,14 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="show what would be added without writing")
     parser.add_argument("--limit", type=int, default=None, help="override discovery_max_new_per_run")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--arxiv-query", help="opt in to one live arXiv query, even in dry-run mode")
     args = parser.parse_args()
+    if args.limit is not None and args.limit < 0:
+        parser.error("--limit must be nonnegative")
 
     config = load_config()
+    if args.arxiv_query is not None:
+        config.setdefault("feeds", {})["arxiv_query"] = args.arxiv_query
     result = discover(config, args.dry_run, args.limit)
     if args.json:
         print(json.dumps(result, indent=2))
@@ -158,7 +186,11 @@ def main() -> int:
         )
         for record in result["first_new"]:
             print(f"- {record['source_id']} {record['url']}")
-    return 0
+        if result["arxiv_results"]:
+            print(f"arXiv contributed {result['arxiv_added']} of {result['arxiv_results']} results")
+        if result["feed_error"]:
+            print(result["feed_error"], file=sys.stderr)
+    return int(not result["ok"])
 
 
 if __name__ == "__main__":

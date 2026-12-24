@@ -9,12 +9,17 @@ reviewable corpus changes.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
+
+from build_inventory import parse_json_text
+from novelty_check import structured_proposal_text
+from validate_repo import REQUIRED_SOURCE_EVAL_KEYS, Validator
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +43,13 @@ PLACEHOLDER_PATTERNS = [
     r'summary: ""',
     r"Verdict: pending",
 ]
+
+
+def novelty_input_digest(proposal: Path) -> str:
+    # The result fields are filled in after the check. Bind only the same
+    # proposal sections that the novelty checker compares.
+    text = structured_proposal_text(proposal.read_text(encoding="utf-8").strip())
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -70,20 +82,21 @@ class RunValidator:
         if not self.run_dir.exists():
             self.error(self.run_dir, "run directory missing")
         else:
-            state_data = self.validate_state()
-            current_state = (state_data or {}).get("current_state")
+            state_data = self.validate_state() or {}
+            current_state = state_data.get("current_state")
             if current_state == "closed":
-                # Closed runs are terminal. validate_run only enforces publish
-                # readiness for active runs; closed runs are validated by their
-                # own closure.json plus repo-level checks.
-                self.validate_closure()
-            else:
-                self.validate_queue()
-                source_status = self.validate_source_evaluation()
-                self.validate_proposal(source_status)
+                self.validate_closure(state_data)
+            # A rejected or reference-only run can stop before retrieval.
+            if current_state != "closed" or state_data.get("close_status") == "accepted":
+                if current_state not in ("novelty_checked", "validated", "pr_ready", "closed"):
+                    self.error("run-state.json", "complete the novelty check before validation")
+                source_url = state_data.get("source_url")
+                self.validate_queue(state_data)
+                source_status = self.validate_source_evaluation(source_url)
+                self.validate_proposal(source_status, source_url)
                 self.validate_novelty()
-                self.validate_pr_readiness()
-                self.validate_closure()
+                if current_state in ("pr_ready", "closed"):
+                    self.validate_pr_readiness()
 
         errors = sum(1 for finding in self.findings if finding.severity == "error")
         warnings = sum(1 for finding in self.findings if finding.severity == "warning")
@@ -100,11 +113,16 @@ class RunValidator:
         if not isinstance(data, dict):
             return None
         current = data.get("current_state")
-        if current not in VALID_STATES:
+        if not isinstance(current, str) or current not in VALID_STATES:
             self.error(path, f"current_state must be one of {sorted(VALID_STATES)}")
         if not isinstance(data.get("state_history"), list) or not data["state_history"]:
             self.error(path, "state_history must be a non-empty list")
-        locked = data.get("locked_surfaces", [])
+        elif not isinstance(data["state_history"][-1], dict) or data["state_history"][-1].get("state") != current:
+            self.error(path, "latest transition disagrees with current_state")
+        locked = data.get("locked_surfaces")
+        if not isinstance(locked, list):
+            self.error(path, "locked_surfaces must be a list")
+            return data
         for required in [
             "researcher/rubrics/content-curation.md",
             "researcher/mechanisms/registry.jsonl",
@@ -115,23 +133,52 @@ class RunValidator:
                 self.error(path, f"locked surface missing: {required}")
         return data
 
-    def validate_queue(self) -> None:
+    def validate_queue(self, state: dict[str, Any]) -> None:
         queue = self.run_dir / "sources" / "queue.jsonl"
-        if not queue.exists():
+        if not queue.is_file():
             self.error(queue, "source queue missing")
             return
-        for line_number, line in enumerate(queue.read_text(encoding="utf-8").splitlines(), start=1):
-            if not line.strip():
-                continue
-            try:
-                record = json.loads(line)
-            except json.JSONDecodeError as exc:
-                self.error(queue, f"line {line_number} invalid JSONL: {exc}")
-                continue
-            if not record.get("id") or not record.get("title"):
-                self.error(queue, f"line {line_number} must include id and title")
+        try:
+            records = [parse_json_text(line) for line in queue.read_text(encoding="utf-8").splitlines() if line.strip()]
+        except ValueError as exc:
+            self.error(queue, f"invalid source queue: {exc}")
+            return
+        if len(records) != 1 or not isinstance(records[0], dict):
+            self.error(queue, "expected one source record per run")
+            return
+        record = records[0]
+        source_url = state.get("source_url")
+        if not record.get("id") or not record.get("title") or record.get("url") != source_url:
+            self.error(queue, "queue must identify the run's source")
+        if record.get("retrieval_status") != "retrieved" or not record.get("retrieved_at"):
+            self.error(queue, "missing completed retrieval")
+        raw = record.get("raw_evidence")
+        if not isinstance(raw, list) or not all(isinstance(name, str) and name for name in raw):
+            self.error(queue, "raw_evidence must list evidence paths")
+            return
+        base = self.run_dir / "sources" / "evidence" / "raw"
+        history = state.get("state_history")
+        if isinstance(history, list):
+            receipt = next((step.get("evidence") for step in reversed(history)
+                            if isinstance(step, dict) and step.get("state") == "retrieved"), None)
+            if receipt != (", ".join(raw) or "manual retrieval recorded"):
+                self.error(queue, "queue disagrees with the last retrieval")
+        if not raw:
+            notes = record.get("retrieval_notes")
+            # Prior daemons sometimes discarded their queue paths on the
+            # second write. Do not relabel those receipts as manual reviews.
+            if (not source_url or not isinstance(notes, str) or not notes.strip()
+                    or (base.parent / "retrieval.md").exists()):
+                self.error(queue, "missing evidence files or manual retrieval notes")
+            else:
+                self.warn(queue, "manual source review without a retained copy")
+        for name in raw:
+            path = self.root / name
+            if (Path(name).is_absolute() or path.parent != base or path.resolve() != path
+                    or not path.is_file() or not path.stat().st_size):
+                self.error(queue, "raw evidence must be a nonempty file in this run's evidence directory")
 
-    def validate_source_evaluation(self) -> str | None:
+    def validate_source_evaluation(self, source_url: str | None = None) -> str | None:
         eval_dir = self.run_dir / "sources" / "evaluations"
         if not eval_dir.exists():
             self.error(eval_dir, "source evaluations directory missing")
@@ -141,21 +188,34 @@ class RunValidator:
         if drafts and not completed:
             self.error(eval_dir, "run has only draft source evaluations")
             return None
-        if not completed:
-            self.error(eval_dir, "completed source evaluation missing")
+        if len(completed) != 1:
+            self.error(eval_dir, "expected one completed source evaluation")
             return None
 
         data = self.load_json(completed[0])
         if not isinstance(data, dict):
             return None
-        status = data.get("source", {}).get("retrieval_status")
+        if (not REQUIRED_SOURCE_EVAL_KEYS.issubset(data)
+                or any(not isinstance(data[key], dict) for key in ("source", "decision", "gatekeeper", "scoring", "extraction"))):
+            self.error(completed[0], "incomplete source evaluation")
+            return None
+        if source_url is not None and data["source"].get("url") != source_url:
+            self.error(completed[0], "evaluation does not match the queued source")
+        checker = Validator(self.root)
+        try:
+            checker.validate_source_eval_shape(completed[0], data)
+        except (AttributeError, TypeError, ValueError):
+            self.error(completed[0], "invalid rubric structure")
+        for finding in checker.findings:
+            self.error(completed[0], finding.message)
+        status = data["source"].get("retrieval_status")
         if status != "retrieved":
             self.error(completed[0], "publish-ready run requires retrieved source evaluation")
         if data.get("decision", {}).get("verdict") == "REJECT":
             self.error(completed[0], "rejected source cannot produce publish-ready changes")
         return str(status) if status else None
 
-    def validate_proposal(self, source_status: str | None) -> None:
+    def validate_proposal(self, source_status: str | None, source_url: str | None = None) -> None:
         path = self.run_dir / "proposals" / "skill-proposal.md"
         if not path.exists():
             self.error(path, "skill proposal missing")
@@ -174,6 +234,7 @@ class RunValidator:
             "- Decision:",
             "- Target path:",
             "- Activation scenario:",
+            "- Command:",
             "- Verdict:",
             "- Max mechanism overlap:",
             "- Top mechanism overlaps:",
@@ -181,19 +242,28 @@ class RunValidator:
             "- Possible duplication:",
             "- Required human review:",
         ]
+        lines = text.splitlines()
         for prefix in required_prefixes:
-            if re.search(rf"^{re.escape(prefix)}\s*$", text, flags=re.MULTILINE):
-                self.error(path, f"proposal field is blank: {prefix}")
+            values = [line[len(prefix):].strip() for line in lines if line.startswith(prefix)]
+            if len(values) != 1 or not values[0]:
+                self.error(path, f"proposal requires one value for {prefix}")
+            elif prefix == "- URL:" and source_url and values[0] != source_url:
+                self.error(path, "proposal names a different source")
+            elif prefix == "- Retrieval status:" and values[0] != "retrieved":
+                self.error(path, "proposal requires a retrieved source")
+        in_evidence = False
         has_evidence_row = False
-        for line in text.splitlines()[30:]:
-            if not line.startswith("|") or line.count("|") < 3:
+        for line in lines:
+            if line.startswith("## "):
+                in_evidence = line.strip() == "## Evidence"
+            if not in_evidence or not line.startswith("|"):
                 continue
             cells = [cell.strip() for cell in line.strip("|").split("|")]
-            if not cells or cells[0] in {"Claim", "---"} or set("".join(cells)) <= {"-", " "}:
-                continue
-            if any(cells):
+            if len(cells) == 3 and all(cells) and cells[0] != "Claim" and set(cells[0]) != {"-"}:
                 has_evidence_row = True
                 break
+        if not has_evidence_row:
+            self.error(path, "proposal requires a claim, supporting evidence and source")
         if source_status != "retrieved" and has_evidence_row:
             self.error(path, "proposal cites evidence from a source that is not fully retrieved")
 
@@ -202,10 +272,15 @@ class RunValidator:
         data = self.load_json(path)
         if not isinstance(data, dict):
             return
+        proposal = self.run_dir / "proposals" / "skill-proposal.md"
+        if ("proposal_sha256" in data and proposal.is_file()
+                and data["proposal_sha256"] != novelty_input_digest(proposal)):
+            self.error(path, "proposal changed after the novelty check")
         verdict = data.get("verdict")
-        if verdict not in {"pass", "human_review", "likely_duplicate"}:
+        if verdict not in ("pass", "human_review", "likely_duplicate") or data.get("error"):
             self.error(path, "novelty verdict is invalid")
-        if verdict != "pass" and not data.get("human_review_rationale"):
+        rationale = data.get("human_review_rationale")
+        if verdict != "pass" and not (isinstance(rationale, str) and rationale.strip()):
             self.error(path, "non-pass novelty verdict requires human_review_rationale")
 
     def validate_pr_readiness(self) -> None:
@@ -218,25 +293,32 @@ class RunValidator:
             if required not in text:
                 self.error(path, f"PR readiness notes missing {required}")
 
-    def validate_closure(self) -> None:
+    def validate_closure(self, state: dict[str, Any]) -> None:
         path = self.run_dir / "reports" / "closure.json"
-        if not path.exists():
-            return
         data = self.load_json(path)
         if not isinstance(data, dict):
             return
-        if data.get("status") not in VALID_CLOSE_STATUS:
+        if not isinstance(data.get("status"), str) or data["status"] not in VALID_CLOSE_STATUS:
             self.error(path, f"closure status must be one of {sorted(VALID_CLOSE_STATUS)}")
-        if not data.get("reason"):
+        if not isinstance(data.get("reason"), str) or not data["reason"].strip():
             self.error(path, "closure reason is required")
+        if data.get("status") != state.get("close_status") or data.get("reason") != state.get("close_reason"):
+            self.error(path, "closure disagrees with run state")
+        reviewer = data.get("reviewed_by")
+        if data.get("status") == "accepted" and not (isinstance(reviewer, str) and reviewer.strip()):
+            self.error(path, "acceptance requires a reviewer")
 
     def load_json(self, path: Path) -> Any:
         if not path.exists():
             self.error(path, "JSON file missing")
             return None
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as exc:
+            data = parse_json_text(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                self.error(path, "expected a JSON object")
+                return None
+            return data
+        except (OSError, ValueError) as exc:
             self.error(path, f"invalid JSON: {exc}")
             return None
 

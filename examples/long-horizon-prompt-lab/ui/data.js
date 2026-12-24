@@ -43,7 +43,7 @@ window.PROMPT_LAB_DATA = {
     {
       "id": "return_condition",
       "name": "Return condition",
-      "two": "A predicate over the artifact; fallback scoped to external budget exhaustion only."
+      "two": "An artifact check for success. Report incomplete work on a verified blocker, cancellation or budget stop."
     },
     {
       "id": "diversity",

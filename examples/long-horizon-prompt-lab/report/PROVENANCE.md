@@ -31,9 +31,8 @@ annotated reference is faithful to the primary source, not paraphrased.
 
 ## Caveats (carried from the skill, do not drop)
 
-- The candidate proof had no independent peer review, no Lean/Coq formalization, and no arXiv
-  posting at publication time. The validated artifact of interest is the prompt structure, not
-  the theorem.
+- These PDFs do not establish review status, actual concurrency or elapsed runtime.
+  This lab checks the prompt structure and makes no claim about theorem validity.
 - No public ablation isolates which prompt elements carried the result. Per-element evidence in
   the skill comes from independent academic work (see `references/research-evidence.md`), not
   from this single run.

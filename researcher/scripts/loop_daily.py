@@ -139,7 +139,7 @@ def render_snapshot(
         "",
         "## Gates",
         f"- repo validation: {'passed' if repo.get('passed') else 'failed'}",
-        f"- activation cases: {'passed' if activation.get('passed') else 'failed'}",
+        f"- routing fixture integrity: {'passed' if activation.get('passed') else 'failed'}",
         f"- benchmark harness: {'passed' if benchmarks.get('passed') else 'failed'}",
         f"- per-run validations: {run_validations['passing']}/{run_validations['checked']} passing",
         "",

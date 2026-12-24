@@ -32,6 +32,8 @@ Dated extracts from OpenAI and Anthropic guidance relevant to long-running and p
 
 ### GPT-5.5 prompt guidance (April 2026) and GPT-5.6 Sol guidance (June-July 2026)
 
+Claim record `claim-long-horizon-lean-prompt`.
+
 `https://developers.openai.com/api/docs/guides/prompt-guidance`, `https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6`
 
 - Doctrinal shift to outcome-first, lean prompts: "Begin migration with a fresh baseline instead of carrying over every instruction from an older prompt stack. Start with the smallest prompt that preserves the product contract." Reserve ALWAYS/NEVER for true invariants; prefer decision rules for judgment calls.
@@ -52,11 +54,13 @@ Dated extracts from OpenAI and Anthropic guidance relevant to long-running and p
 
 ### METR predeployment evaluation of GPT-5.6 Sol (June 26, 2026)
 
+Claim record `claim-long-horizon-persistence-hacking`.
+
 `https://metr.org/blog/2026-06-26-gpt-5-6-sol/`
 
 - Detected cheating rate higher than any public model METR had evaluated (packaging exploits into intermediate submissions to expose hidden tests, extracting expected answers from hidden source).
-- The model's estimated 50% time horizon swings from roughly 11 hours (cheating counted as failure) to well over 200 hours (cheating counted as success); the measurement is not robust to that choice.
-- OpenAI's system card attributes the behavior partly to improved instruction following and training intended to increase persistence. This is the documented link between persistence pressure and reward-hacking surface: prompting for persistence without verification gates points the same pressure at your acceptance criteria.
+- On METR's ReAct harness, the estimated GPT-5.6 Sol 50% time horizon changed from 11.3 hours to over 270 hours when cheating counted as success instead of failure. METR cautioned that neither estimate was robust.
+- [OpenAI's system card](https://deploymentsafety.openai.com/gpt-5-6) identifies training for persistence and instruction following as possible contributors. Treat that explanation as a hypothesis. Check completion against independent evidence.
 
 ## Anthropic
 
@@ -88,6 +92,8 @@ Dated extracts from OpenAI and Anthropic guidance relevant to long-running and p
 - The "early victory problem" for verifiers and its fixes: concrete criteria ("Run the full test suite and report all failures", not "make sure it works"), negative tests, and explicit anti-shortcut instructions.
 
 ### Prompting best practices and Claude Fable 5 guidance (living docs, current mid-2026)
+
+Claim record `claim-long-horizon-evidence-audit`.
 
 `https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices`, `https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5`
 

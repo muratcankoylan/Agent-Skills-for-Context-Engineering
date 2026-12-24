@@ -1,47 +1,37 @@
 # Contributing to Agent Skills for Context Engineering
 
-Thank you for your interest in contributing to this collection of Agent Skills for Context Engineering. This document provides guidelines and instructions for contributing.
+Start with a failure. A useful change lets an agent make a decision it previously missed. For a report, give the request, the observed outcome and the check that exposed the problem. Remove private records before sharing a trace.
 
-## How to Contribute
+## Write for the agent doing the work
 
-### Reporting Issues
+Read the [small worked example](template/SKILL.md). Its headings fit that task. Choose your own.
 
-If you find errors, unclear explanations, or missing topics, please open an issue with:
-- A clear description of the problem
-- The skill and section where the issue was found
-- Suggested improvements if you have them
+1. **Write the selection cue once.** Use a stable lowercase name with hyphens and a quoted YAML description. State the task and the detail that distinguishes it from its nearest neighbor. A caller choosing between shortening a transcript and recovering an interrupted payment needs to see that difference before loading either file.
+2. **Start at the decision.** An agent that opened the file needs its next observation or action. Remove introductory promises, synonyms for the title and directions about selecting the skill. Put a failure condition beside the operation it changes. State what the runtime must enforce.
+3. **Show the consequence.** Work one case far enough to produce an artifact or verdict. Change a consequential fact. If the action stays the same, explain why or choose a better example. Preserve room for alternative procedures that meet the same requirements.
+4. **Keep the skill portable.** Put conditional methods in `references/` and deterministic operations in `scripts/`. Link each bundled resource where it is useful. Describe inputs, effects and the result a caller can check. Test in a copy with no neighboring skills. Keep the entrypoint under the local 500-line ceiling.
+5. **Cut by deletion.** Remove each generic warning or summary in turn. Keep text whose absence changes a decision, prevents a demonstrated error or makes a necessary resource discoverable. Keep review notes and study metadata outside the entrypoint.
 
-### Submitting Changes
+## Integrate a revision
 
-For substantive changes, please:
+Keep the name aligned with its directory. For additions, update the decision maps in [README.md](README.md) and [SKILL.md](SKILL.md), explicit paths in `.claude-plugin/marketplace.json` and the [corpus index](researcher/corpus/index.json). Verify the Claude and Open Plugins manifests agree. Keep the release version synchronized with both manifests, marketplace metadata and the root map.
 
-1. Fork the repository
-2. Create a feature branch for your changes
-3. Make changes following the skill template structure
-4. Ensure SKILL.md files remain under 500 lines
-5. Add references or scripts as appropriate
-6. Submit a pull request with a clear description of changes
+Add a request, its nearest competing route and a reason to [activation cases](researcher/fixtures/activation-cases.jsonl). Add router prompts and check the retry-aware CI forecast. For a description edit, compare the same tasks and seed on both catalogs using the [routing protocol](researcher/benchmarks/router/README.md). For a body change, verify a concrete outcome. Publish failures and diagnostics too. Include a nearby ordinary request in the [mixed packet](researcher/benchmarks/router/open-set.jsonl) when a new skill risks unnecessary activation. Preserve historical fixture prefixes so recorded comparisons remain replayable.
 
-### Adding New Skills
+From a development environment with `requirements-dev.txt` installed, regenerate evidence and run the relevant checks. The [CI workflow](.github/workflows/validate.yml) includes the complete list.
 
-When adding new skills:
-
-1. Use the template in `template/SKILL.md`
-2. Follow naming conventions (lowercase with hyphens)
-3. Include both SKILL.md and appropriate references/scripts
-4. Update the root README.md to include the new skill
-5. Update root `SKILL.md` and manifests when publishing the skill. New published skills require an explicit `.claude-plugin/marketplace.json` skill path. `.plugin/plugin.json` normally only needs version or description changes because Open Plugins discovers `./skills/`.
-6. Update `researcher/corpus/index.json` with the new skill's name, activation scenarios, mechanism IDs, and claim IDs
-7. Add at least one entry to `researcher/fixtures/activation-cases.jsonl`; include rejected or adjacent skills when the boundary is easy to confuse
-8. Ensure content is platform-agnostic (works across Cursor, Claude Code, etc.)
-9. Run the unit tests and deterministic gates before opening a PR:
-   - `python3 -m pip install -r requirements-dev.txt`
-   - `python3 -m unittest researcher.scripts.tests.test_skill_frontmatter`
-   - `python3 researcher/scripts/validate_platform_compat.py --require-reference-validator`
-   - `python3 researcher/scripts/validate_repo.py --strict`
-   - `python3 researcher/scripts/skill_health.py --strict --no-history`
-   - `python3 researcher/scripts/check_activation_cases.py`
-   - `python3 researcher/scripts/run_benchmarks.py`
+```sh
+python3 researcher/scripts/validate_schemas.py --write
+python3 researcher/scripts/build_inventory.py --write
+python3 -m unittest discover -s researcher/scripts/tests
+python3 researcher/scripts/validate_platform_compat.py --require-reference-validator
+python3 researcher/scripts/validate_repo.py --strict
+python3 researcher/scripts/skill_health.py --strict --no-history
+python3 researcher/scripts/check_activation_cases.py
+python3 researcher/scripts/check_activation_cases.py --open-set --cases researcher/benchmarks/router/open-set.jsonl
+python3 researcher/scripts/run_benchmarks.py
+python3 researcher/scripts/package_skills.py
+```
 
 ## Researcher Operating System Contributions
 
@@ -61,7 +51,8 @@ New behavior changes proposed for the corpus go through `researcher/mechanisms/r
 
 1. Author the proposal in the run's `proposals/mechanism-proposal.jsonl`.
 2. Pass `validate_run.py --run-dir <run>`.
-3. Run `research_loop.py promote-mechanisms --run-dir <run> --reviewed-by <handle>`. This appends to the registry and to `researcher/mechanisms/ledgers/accepted.jsonl`.
+3. Keep pending proposals local. Leave the skill's `mechanism_ids` empty if it has no accepted mechanism. A passing validator does not authorize promotion.
+4. After human approval and a commit containing the skill, record the reviewer, `event_type`, `source_commit` and a committed `source_path` in the accepted event. The current promotion helper writes a run-directory reference alone. Follow the durable event procedure in [AGENTS.md](AGENTS.md) until the helper emits a complete event. Reconcile the registry, ledger, corpus map and generated evidence together.
 
 Rejected mechanisms append to `ledgers/rejected.jsonl` so future agents do not rediscover them.
 
@@ -83,46 +74,11 @@ The continuous loop will reap closed runs into `researcher/queue/done.jsonl` on 
 
 `researcher/runs/*/` (except the seed run), `researcher/queue/*.jsonl`, and `researcher/reports/{logs,snapshots,loop-events.jsonl,loop-failures.jsonl,status.md,parked-review.md}` are gitignored. PRs should not introduce new committed runs; bug fixtures belong in `researcher/fixtures/` instead.
 
-## Skill Structure Requirements
+## Review a change
 
-Each skill must include:
+Run one attempt without the skill before drafting the fix. Keep the original inputs and expected outcome. Ask a fresh agent to attempt the same task using the skill and inspect what it read and did. Include one changed fact that should reverse the decision and one neighboring request that should bypass this skill. Where outcomes are equivalent, prefer the simpler instruction. Record regressions. Separate exploratory trials from [controlled effectiveness studies](researcher/benchmarks/PLAN.md).
 
-- YAML frontmatter with `name` and `description` fields. Quote `description` values that contain colons (`:`) so strict YAML parsers used by Cursor, Claude Code, and Codex can load the skill. Run `python3 researcher/scripts/validate_repo.py --strict` before opening a PR.
-- `## When to Activate` with positive triggers and an explicit `Do not activate` boundary for adjacent skills
-- `## Core Concepts` focused on behavior-changing mechanisms, not generic background
-- `## Practical Guidance` with an executable workflow, checklist, decision table, or operating rule
-- `## Examples` with at least one worked artifact, before/after, or boundary example
-- `## Guidelines`, `## Gotchas`, `## Integration`, and `## References`
-- Integration notes that explain routing and composition boundaries, not only topical relationships
-
-Any numeric, benchmark, volatile, or vendor-performance claim in a published skill must either reference a `claim-*` ID from `researcher/claims/index.jsonl` or be softened and moved to dated reference material. Any reusable behavior pattern should be represented in `researcher/mechanisms/registry.jsonl` and linked from `researcher/corpus/index.json`.
-
-Optional additions:
-
-- `references/` directory with additional documentation
-- `scripts/` directory with executable examples
-- Multiple markdown files for complex skills
-
-## Content Guidelines
-
-### Writing Style
-
-- Be direct and precise
-- Use technical terminology appropriately
-- Include specific guidance, not vague recommendations
-- Provide concrete examples
-- Point out complexity and trade-offs
-
-### Avoiding Platform Specificity
-
-Skills should work across agent platforms. Avoid:
-- Platform-specific tool names without abstraction
-- Vendor-locked examples
-- Features specific to one agent product
-
-### Keeping Skills Focused
-
-Each skill should have a single focus. If a topic grows too large, consider splitting into multiple skills with clear dependencies.
+Review the causal chain from source passage to proposed behavior to observed output. A research paper can justify an experiment. A change in word count, keyword overlap or formatting cannot demonstrate better decisions. Require independent review if the same change also modifies its grader.
 
 ## Code of Conduct
 

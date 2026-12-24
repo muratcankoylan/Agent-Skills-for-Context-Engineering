@@ -26,7 +26,6 @@ export interface ResolvedConfig {
   seed: number;
   fixturePath: string;
   dryRun: boolean;
-  unsafeNoCostCap: boolean;
   concurrency: number;
   noResume: boolean;
 }
@@ -46,7 +45,6 @@ export interface CliFlags {
   seed?: number;
   fixture?: string;
   dryRun: boolean;
-  unsafeNoCostCap: boolean;
   concurrency?: number;
   noResume: boolean;
 }
@@ -54,15 +52,12 @@ export interface CliFlags {
 const DEFAULT_MODELS = ["composer-2"];
 
 export function parseCliFlags(argv: string[]): CliFlags {
-  const flags: CliFlags = { dryRun: false, unsafeNoCostCap: false, noResume: false };
+  const flags: CliFlags = { dryRun: false, noResume: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     switch (arg) {
       case "--dry-run":
         flags.dryRun = true;
-        break;
-      case "--unsafe-no-cost-cap":
-        flags.unsafeNoCostCap = true;
         break;
       case "--no-resume":
         flags.noResume = true;
@@ -101,22 +96,32 @@ export function resolveConfig(
   flags: CliFlags,
   defaultFixturePath: string,
 ): ResolvedConfig {
-  if (!flags.unsafeNoCostCap && !flags.maxRuns && !flags.maxBudgetUsd && !flags.dryRun) {
+  for (const [name, value] of [
+    ["max-runs", flags.maxRuns], ["reps", flags.reps], ["concurrency", flags.concurrency],
+  ] as const) {
+    if (value !== undefined && (!Number.isSafeInteger(value) || value < 1)) {
+      throw new Error(`--${name} needs a positive integer`);
+    }
+  }
+  if (flags.maxBudgetUsd !== undefined && (!Number.isFinite(flags.maxBudgetUsd) || flags.maxBudgetUsd <= 0)) {
+    throw new Error("--max-budget-usd needs a finite positive amount");
+  }
+  if (flags.seed !== undefined && !Number.isSafeInteger(flags.seed)) throw new Error("--seed needs an integer");
+  if (!flags.maxRuns && !flags.maxBudgetUsd && !flags.dryRun) {
     throw new Error(
-      "Refusing to run without a cost cap. Pass --max-runs or --max-budget-usd or --unsafe-no-cost-cap. " +
+      "Refusing to run without a cost cap. Pass --max-runs or --max-budget-usd. " +
         "Use --dry-run to see the plan without any agent calls.",
     );
   }
   return {
     models: flags.models?.length ? flags.models : DEFAULT_MODELS,
-    reps: flags.reps && flags.reps > 0 ? flags.reps : 3,
+    reps: flags.reps ?? 3,
     maxRuns: flags.maxRuns ?? Number.MAX_SAFE_INTEGER,
     maxBudgetUsd: flags.maxBudgetUsd ?? Number.MAX_SAFE_INTEGER,
     seed: flags.seed ?? 1,
     fixturePath: flags.fixture ?? defaultFixturePath,
     dryRun: flags.dryRun,
-    unsafeNoCostCap: flags.unsafeNoCostCap,
-    concurrency: flags.concurrency && flags.concurrency > 0 ? flags.concurrency : 1,
+    concurrency: flags.concurrency ?? 1,
     noResume: flags.noResume,
   };
 }
@@ -194,7 +199,10 @@ export function todayUtc(): string {
 
 export function repoCommitSha(): string | null {
   try {
-    return execSync("git rev-parse HEAD", { cwd: REPO_ROOT, encoding: "utf-8" }).trim();
+    // Source archives have no .git directory. Their revision is recorded as null.
+    return execSync("git rev-parse HEAD", {
+      cwd: REPO_ROOT, encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
   } catch {
     return null;
   }
@@ -297,7 +305,11 @@ export function extractDescription(text: string): string | null {
       inDescription = true;
       const value = raw.slice("description:".length).trim();
       if (value && value !== ">" && value !== ">-") {
-        lines.push(value.replace(/^"|"$/g, ""));
+        // The corpus uses JSON-compatible double-quoted YAML scalars. Decode
+        // escapes so the model sees the same quoted examples as the host.
+        if (value.startsWith('"')) return JSON.parse(value) as string;
+        if (value.startsWith("'") && value.endsWith("'")) return value.slice(1, -1).replaceAll("''", "'");
+        lines.push(value);
         inDescription = false;
       }
       continue;

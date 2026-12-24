@@ -37,7 +37,7 @@ LLM-Evaluators (LLM-as-a-Judge) are large language models designed to evaluate t
 
 ## Mitigation Strategies
 
-- Swap response positions and average results
+- [Swap response positions](../../tools/evaluation/pairwise-compare.md), map choices to the original candidates and review disagreement
 - Normalize for length when evaluating
 - Use a Panel of LLMs (PoLL) instead of single judge
 - Include "don't overthink" instructions

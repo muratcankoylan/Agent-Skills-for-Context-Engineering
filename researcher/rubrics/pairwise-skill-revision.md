@@ -17,7 +17,7 @@ Score each candidate independently from 0 to 2, then compare.
 | --- | --- | --- |
 | Behavioral Improvement | 35% | The candidate gives future agents clearer actions, decisions, or recovery paths |
 | Evidence Fidelity | 20% | Claims are grounded in retrieved sources and do not overstate evidence |
-| Activation Clarity | 15% | The description and When to Activate section route the skill cleanly |
+| Activation Clarity | 15% | The name and description distinguish a near miss. The first action delivers on their promise. |
 | Corpus Fit | 15% | The candidate avoids duplication and respects related skill boundaries |
 | Simplicity | 15% | The candidate achieves the improvement with fewer concepts, fewer lines, and less maintenance burden |
 
@@ -28,7 +28,7 @@ If totals are within 0.1:
 1. Prefer the simpler candidate.
 2. Prefer the candidate with fewer volatile claims in `SKILL.md`.
 3. Prefer the candidate that updates an existing skill over adding a new one.
-4. Prefer the candidate with clearer gotchas.
+4. Prefer the candidate that exposes the failure at the step where it can be prevented.
 5. Route to human review if the tie remains.
 
 ## Required Output

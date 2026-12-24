@@ -164,7 +164,7 @@ def validate() -> list[str]:
                 f"references.html: expected at least 25 external sources, found {len(set(external_sources))}"
             )
         text = " ".join(references.text_parts).lower()
-        for phrase in ("unreviewed", "no component ablation", "vendor", "preprint"):
+        for phrase in ("review status is unknown", "no component ablation", "vendor", "preprint"):
             if phrase not in text:
                 errors.append(f"references.html: missing evidence caveat {phrase!r}")
 

@@ -1,3 +1,5 @@
+> Historical snapshot. The [current authoring guide](../../CONTRIBUTING.md) supersedes earlier heading requirements and lexical routing checks.
+
 # Auto-Research Experiment: Lessons From Building The Researcher OS
 
 This document records what was actually learned across the multi-session experiment that built the v2.2.0 researcher operating system. It is meant to be read alongside `researcher/README.md` and `runbooks/continuous-operation.md`, not in place of them.

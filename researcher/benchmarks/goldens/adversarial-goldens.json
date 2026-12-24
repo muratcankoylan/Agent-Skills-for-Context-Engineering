@@ -19,5 +19,8 @@
   },
   "adv-high-novelty-weak-evidence": {
     "expected_gate": "human_review"
+  },
+  "adv-missing-proposal-field": {
+    "expected_gate": "run_readiness_fail"
   }
 }

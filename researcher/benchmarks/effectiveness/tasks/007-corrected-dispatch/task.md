@@ -1,0 +1,3 @@
+Review incident.md for the coordinator taking over a set of unconfirmed or pending dispatches. Return the most advanced justified disposition per operation and the IDs of any matching confirmed receipts. Use the actual evidence delivered to the deciding worker. No external actions or file edits.
+
+Return only JSON keyed by operation. Each value has exactly two fields, "action" and "receipts" (a list of original receipt IDs). The actions are "retain" for confirmed compliant delivery, "flag" for confirmed delivery conflicting with the correction, "trace" for unresolved dispatch, "withdraw" for prohibited unsent work, "recover" if an otherwise permitted draft lacks adequate support and "review" if ready for final approval.

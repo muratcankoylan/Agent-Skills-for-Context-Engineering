@@ -1,3 +1,5 @@
+> Historical snapshot. The [current authoring guide](../CONTRIBUTING.md) supersedes earlier heading requirements and lexical routing checks.
+
 # Skills Improvement Analysis: Lessons from Anthropic's "Building Claude Code" Article
 
 *Analysis date: 2026-03-17*

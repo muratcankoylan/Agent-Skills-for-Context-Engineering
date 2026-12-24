@@ -9,14 +9,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import uuid4
+
+from build_inventory import atomic_write_text, parse_json_text
+from loop_common import queue_lock, write_json, write_jsonl
+from skill_frontmatter import parse_frontmatter
+from validate_run import RunValidator, VALID_CLOSE_STATUS, novelty_input_digest
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,10 +35,23 @@ LOCKED_SURFACES = [
     "researcher/rubrics/harness-change.md",
     "researcher/mechanisms/registry.jsonl",
     ".claude-plugin/marketplace.json",
+    ".claude-plugin/plugin.json",
     ".plugin/plugin.json",
     "researcher/scripts/validate_repo.py",
 ]
-VALID_CLOSE_STATUS = {"accepted", "rejected", "reference-only", "abandoned"}
+# A revised source or proposal starts its downstream checks again. Terminal
+# runs can be inspected but never reopened through a mutating command.
+STAGES = ("initialized", "retrieved", "evaluated", "proposed", "novelty_checked", "validated", "pr_ready")
+PREREQUISITE = {
+    "retrieve": "initialized",
+    "evaluate": "retrieved",
+    "propose": "evaluated",
+    "novelty": "proposed",
+    "validate-run": "novelty_checked",
+    "pr-ready": "validated",
+    "promote-mechanisms": "validated",
+    "close": "initialized",
+}
 
 
 def slugify(value: str) -> str:
@@ -45,17 +66,7 @@ def utc_now() -> str:
 
 
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def write_json(path: Path, data: Any) -> None:
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-
-
-def append_jsonl(path: Path, data: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(data, sort_keys=True) + "\n")
+    return parse_json_text(path.read_text(encoding="utf-8"))
 
 
 def run_relative(run_dir: Path) -> str:
@@ -97,8 +108,6 @@ def initial_state(run_dir: Path, title: str, source_url: str | None) -> dict[str
 
 def load_state(run_dir: Path) -> dict[str, Any]:
     path = state_path(run_dir)
-    if not path.exists():
-        return initial_state(run_dir, run_dir.name, None)
     return load_json(path)
 
 
@@ -156,9 +165,10 @@ def create_thread(run_dir: Path, title: str, source_url: str | None) -> None:
 - `researcher/rubrics/harness-change.md`
 - `researcher/mechanisms/registry.jsonl`
 - `.claude-plugin/marketplace.json`
+- `.claude-plugin/plugin.json`
 - `.plugin/plugin.json`
 - `researcher/scripts/validate_repo.py`
-- Merge policy: agents may prepare PRs, but human approval is required for push and merge.
+- Branches, commits, PRs, pushes and merges each require explicit approval.
 
 ## Editable Surfaces
 
@@ -251,18 +261,18 @@ def update_queue(run_dir: Path, **updates: Any) -> None:
     queue = run_dir / "sources" / "queue.jsonl"
     if not queue.exists():
         raise FileNotFoundError(f"source queue missing: {queue}")
-    records = [json.loads(line) for line in queue.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if not records:
-        raise ValueError("source queue is empty")
+    records = load_jsonl(queue)
+    if len(records) != 1 or not isinstance(records[0], dict):
+        raise ValueError("expected one source record per run")
     records[0].update(updates)
-    queue.write_text("\n".join(json.dumps(record, sort_keys=True) for record in records) + "\n", encoding="utf-8")
+    write_jsonl(queue, records)
 
 
 def completed_evaluation(run_dir: Path) -> Path:
     eval_dir = run_dir / "sources" / "evaluations"
     completed = sorted(path for path in eval_dir.glob("*.json") if "draft" not in path.stem)
-    if not completed:
-        raise FileNotFoundError("completed source evaluation missing")
+    if len(completed) != 1:
+        raise ValueError("expected exactly one completed source evaluation")
     return completed[0]
 
 
@@ -275,12 +285,27 @@ def proposal_file(run_dir: Path) -> Path:
 
 def retrieve_source(args: argparse.Namespace) -> int:
     run_dir = args.run_dir.resolve()
+    if args.if_initialized and load_state(run_dir)["current_state"] != "initialized":
+        return 78
     raw_dir = run_dir / "sources" / "evidence" / "raw"
+    files = args.file or []
+    if not files and not (args.notes.strip() and load_state(run_dir).get("source_url")):
+        raise ValueError("provide an evidence file or a source URL with manual retrieval notes")
+    if len({source.name for source in files}) != len(files):
+        raise ValueError("evidence filenames must be unique")
+    if any(not source.is_file() or not source.stat().st_size for source in files):
+        raise ValueError("evidence files must be nonempty regular files")
     raw_dir.mkdir(parents=True, exist_ok=True)
     copied: list[str] = []
-    for source in args.file or []:
+    for source in files:
         target = raw_dir / source.name
-        shutil.copy2(source, target)
+        # A failed copy must never replace the bytes of earlier evidence.
+        with tempfile.TemporaryDirectory(dir=raw_dir) as stage:
+            staged = Path(stage) / source.name
+            shutil.copyfile(source, staged)
+            if not staged.stat().st_size:
+                raise ValueError("empty evidence")
+            os.replace(staged, target)
         copied.append(str(target.relative_to(ROOT)))
     update_queue(
         run_dir,
@@ -301,13 +326,10 @@ def retrieve_source(args: argparse.Namespace) -> int:
 def mark_evaluated(args: argparse.Namespace) -> int:
     run_dir = args.run_dir.resolve()
     eval_path = completed_evaluation(run_dir)
+    # Assessment may not rewrite the retrieval record. Readiness checks both.
     data = load_json(eval_path)
-    update_queue(
-        run_dir,
-        retrieval_status=data.get("source", {}).get("retrieval_status", "retrieved"),
-        evaluation_file=str(eval_path.relative_to(ROOT)),
-        evaluation_decision=data.get("decision", {}).get("verdict", ""),
-    )
+    if not isinstance(data, dict) or not isinstance(data.get("decision"), dict):
+        raise ValueError("source evaluation requires a decision")
     set_state(run_dir, "evaluated", "completed source evaluation recorded", str(eval_path.relative_to(ROOT)))
     return 0
 
@@ -323,6 +345,7 @@ def run_novelty(args: argparse.Namespace) -> int:
     run_dir = args.run_dir.resolve()
     path = proposal_file(run_dir)
     result_path = run_dir / "reports" / "novelty-result.json"
+    digest = novelty_input_digest(path)
     cmd = [
         sys.executable,
         str(RESEARCHER / "scripts" / "novelty_check.py"),
@@ -331,13 +354,14 @@ def run_novelty(args: argparse.Namespace) -> int:
         "--json",
     ]
     completed = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, check=False)
-    if completed.stdout:
-        result = json.loads(completed.stdout)
-    else:
-        result = {
-            "verdict": "human_review",
-            "error": completed.stderr or "novelty_check.py produced no output",
-        }
+    if completed.returncode not in (0, 2) or not completed.stdout:
+        raise ValueError(completed.stderr or "novelty check failed")
+    result = json.loads(completed.stdout)
+    if not isinstance(result, dict) or result.get("verdict") not in ("pass", "human_review", "likely_duplicate"):
+        raise ValueError("novelty check returned no verdict")
+    if digest != novelty_input_digest(path):
+        raise ValueError("proposal changed during the novelty check")
+    result["proposal_sha256"] = digest
     if args.human_review_rationale:
         result["human_review_rationale"] = args.human_review_rationale
     write_json(result_path, result)
@@ -348,29 +372,20 @@ def run_novelty(args: argparse.Namespace) -> int:
 def run_run_validator(run_dir: Path) -> int:
     report_json = run_dir / "reports" / "run-readiness.json"
     report_md = run_dir / "reports" / "run-readiness.md"
-    cmd = [
-        sys.executable,
-        str(RESEARCHER / "scripts" / "validate_run.py"),
-        "--run-dir",
-        str(run_dir),
-        "--json",
-    ]
-    completed = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, check=False)
-    report_json.write_text(completed.stdout or json.dumps({"ok": False, "error": completed.stderr}), encoding="utf-8")
-    try:
-        data = json.loads(completed.stdout)
-        summary = data.get("summary", {})
-        text = (
-            "# Run Readiness Report\n\n"
-            f"Run validation {'passed' if data.get('ok') else 'failed'}: "
-            f"{summary.get('errors', 0)} errors, {summary.get('warnings', 0)} warnings.\n"
-        )
-    except json.JSONDecodeError:
-        text = f"# Run Readiness Report\n\nValidation command failed.\n\n{completed.stderr}\n"
-    report_md.write_text(text, encoding="utf-8")
-    if completed.returncode == 0:
+    data = RunValidator(run_dir).run()
+    write_json(report_json, data)
+    summary = data["summary"]
+    atomic_write_text(report_md, (
+        "# Run Readiness Report\n\n"
+        f"Run validation {'passed' if data['ok'] else 'failed'}: "
+        f"{summary['errors']} errors, {summary['warnings']} warnings.\n"
+    ))
+    if not data["ok"]:
+        print(f"Run failed readiness checks. See {report_json}", file=sys.stderr)
+        return 1
+    if load_state(run_dir)["current_state"] != "pr_ready":
         set_state(run_dir, "validated", "run readiness validation passed", str(report_json.relative_to(ROOT)))
-    return completed.returncode
+    return 0
 
 
 def run_validator(run_dir: Path) -> int:
@@ -423,6 +438,10 @@ def run_validator(run_dir: Path) -> int:
 
 def write_pr_readiness(args: argparse.Namespace) -> int:
     run_dir = args.run_dir.resolve()
+    if not all(value.strip() for value in (args.summary, args.test_plan, args.risks)):
+        raise ValueError("summary, test plan and risks must be nonempty")
+    if not run_readiness_ok(run_dir):
+        raise ValueError("run readiness has changed, repeat validate-run before recording PR notes")
     path = run_dir / "reports" / "pr-readiness.md"
     text = f"""# PR Readiness Notes
 
@@ -440,7 +459,7 @@ def write_pr_readiness(args: argparse.Namespace) -> int:
 
 Merge and push require explicit human approval.
 """
-    path.write_text(text, encoding="utf-8")
+    atomic_write_text(path, text)
     set_state(run_dir, "pr_ready", "PR readiness notes recorded", str(path.relative_to(ROOT)))
     return 0
 
@@ -449,6 +468,13 @@ def close_run(args: argparse.Namespace) -> int:
     if args.status not in VALID_CLOSE_STATUS:
         raise ValueError(f"status must be one of {sorted(VALID_CLOSE_STATUS)}")
     run_dir = args.run_dir.resolve()
+    if not args.reason.strip():
+        raise ValueError("closure requires a reason")
+    if args.status == "accepted" and (
+        not args.reviewed_by.strip() or load_state(run_dir)["current_state"] != "pr_ready"
+        or not run_readiness_ok(run_dir)
+    ):
+        raise ValueError("acceptance requires PR readiness and a recorded reviewer")
     closure = {
         "status": args.status,
         "reason": args.reason,
@@ -482,93 +508,182 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
         if not line.strip():
             continue
         try:
-            records.append(json.loads(line))
-        except json.JSONDecodeError as exc:
+            record = parse_json_text(line)
+            if not isinstance(record, dict):
+                raise ValueError("expected a JSON object")
+            records.append(record)
+        except ValueError as exc:
             raise ValueError(f"{path}:{line_number} invalid JSONL: {exc}") from exc
     return records
 
 
 def run_readiness_ok(run_dir: Path) -> bool:
-    cmd = [
-        sys.executable,
-        str(RESEARCHER / "scripts" / "validate_run.py"),
-        "--run-dir",
-        str(run_dir),
-        "--json",
-    ]
-    completed = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, check=False)
-    if completed.returncode != 0:
-        return False
+    return load_state(run_dir)["current_state"] in {"validated", "pr_ready"} and RunValidator(run_dir).run()["ok"]
+
+
+def _git(*args: str) -> bytes:
+    result = subprocess.run(["git", "--literal-pathspecs", *args], cwd=ROOT, capture_output=True)
+    if result.returncode:
+        raise ValueError(f"git {args[0]} failed while checking promotion provenance")
+    return result.stdout
+
+
+def _committed_file(commit: str, relative: str) -> bytes:
+    from schema_contract import validate_tree_path
+
+    validate_tree_path(relative)
+    path = ROOT / relative
+    if path.resolve() != path or not path.is_file():
+        raise ValueError(f"missing or linked source: {relative}")
+    tree = _git("ls-tree", "-z", "--full-tree", commit, "--", relative)
+    attributes, _, name = tree.partition(b"\t")
+    if name != relative.encode() + b"\0" or not attributes.startswith((b"100644 blob ", b"100755 blob ")):
+        raise ValueError(f"expected a regular file committed at HEAD: {relative}")
+    data = _git("cat-file", "blob", f"{commit}:{relative}")
+    if path.read_bytes() != data:
+        raise ValueError(f"source differs from committed bytes: {relative}")
+    return data
+
+
+def _append_batch(updates: dict[Path, list[dict[str, Any]]]) -> None:
+    # The CLI holds the research-run lock across validation and publication.
+    # Preserve historical bytes, including JSON formatting and line endings.
+    originals = {}
+    replacements = {}
+    for path, rows in updates.items():
+        if not rows:
+            continue
+        if path.resolve() != path:
+            raise ValueError(f"refusing to replace a linked file: {path}")
+        original = path.read_bytes().decode("utf-8")
+        originals[path] = original
+        separator = "\n" if original and not original.endswith("\n") else ""
+        additions = "".join(json.dumps(row, sort_keys=True, allow_nan=False) + "\n" for row in rows)
+        replacements[path] = original + separator + additions
     try:
-        return bool(json.loads(completed.stdout).get("ok"))
-    except json.JSONDecodeError:
-        return False
+        for path, text in replacements.items():
+            atomic_write_text(path, text)
+    except OSError:
+        # Each rename is atomic. Roll back a partial batch on a reported I/O
+        # failure, including a failure flushing the directory after rename.
+        for path, old in originals.items():
+            if path.read_bytes() != old.encode("utf-8"):
+                atomic_write_text(path, old)
+        raise
 
 
 def promote_mechanisms(args: argparse.Namespace) -> int:
-    if not args.reviewed_by:
+    reviewer = args.reviewed_by.strip()
+    if not reviewer:
         raise ValueError("--reviewed-by is required for mechanism promotion")
     run_dir = args.run_dir.resolve()
     proposal_path = run_dir / "proposals" / "mechanism-proposal.jsonl"
     proposals = load_jsonl(proposal_path)
     if not proposals:
         raise ValueError("mechanism proposal file is empty")
+    if any(p.get("status_recommendation") not in ("accepted", "rejected") for p in proposals):
+        raise ValueError("only reviewed accepted or rejected decisions can be recorded, keep candidates local")
 
     registry_path = RESEARCHER / "mechanisms" / "registry.jsonl"
     accepted_ledger = RESEARCHER / "mechanisms" / "ledgers" / "accepted.jsonl"
     rejected_ledger = RESEARCHER / "mechanisms" / "ledgers" / "rejected.jsonl"
-    existing_ids = {
-        record.get("mechanism_id")
-        for record in load_jsonl(registry_path)
-        if record.get("mechanism_id")
+    known_ids = {row["mechanism_id"] for row in load_jsonl(registry_path)}
+    known_events = {
+        row.get("event_id") for ledger in (accepted_ledger, rejected_ledger) for row in load_jsonl(ledger)
     }
-    promoted = 0
-    rejected = 0
-    readiness_ok = run_readiness_ok(run_dir)
+    updates = {registry_path: [], accepted_ledger: [], rejected_ledger: []}
+    if any(p["status_recommendation"] == "accepted" for p in proposals):
+        if not run_readiness_ok(run_dir):
+            raise ValueError("run readiness must pass before promoting an accepted mechanism")
+        # Keep schema dependencies out of the scheduler's retrieval path.
+        from schema_contract import SchemaRegistry
+
+        schemas = SchemaRegistry.load()
+        schemas.resolve_for_write("LegacyMechanism", "1.0.0")
+        claims = {row["claim_id"] for row in load_jsonl(RESEARCHER / "claims" / "index.jsonl")}
+        commit = _git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+        targets = [
+            line.removeprefix("- Target path:").strip().strip("`")
+            for line in proposal_file(run_dir).read_text(encoding="utf-8").splitlines()
+            if line.startswith("- Target path:")
+        ]
+        if len(targets) != 1:
+            raise ValueError("expected a single skill target in the reviewed proposal")
+        target = targets[0]
 
     for proposal in proposals:
-        status = proposal.get("status_recommendation")
+        status = proposal["status_recommendation"]
         mechanism_id = proposal.get("mechanism_id")
-        if not mechanism_id or mechanism_id == "kebab-case-id":
-            raise ValueError("mechanism proposal contains placeholder mechanism_id")
+        if (not isinstance(mechanism_id, str) or mechanism_id == "kebab-case-id"
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", mechanism_id)):
+            raise ValueError("invalid mechanism_id")
+        if mechanism_id in known_ids:
+            raise ValueError(f"duplicate mechanism: {mechanism_id}")
+        known_ids.add(mechanism_id)
+        rationale = proposal.get("review_rationale")
+        if not isinstance(rationale, str) or not rationale.strip():
+            raise ValueError(f"{mechanism_id} requires a review rationale")
+        accepted = status == "accepted"
+        event_id = ("promote-" if accepted else "reject-") + mechanism_id
+        if event_id in known_events:
+            raise ValueError(f"duplicate ledger event: {event_id}")
         event = {
+            "event_id": event_id,
+            "event_type": "promotion" if accepted else "rejection",
             "mechanism_id": mechanism_id,
             "status": status,
-            "reviewed_by": args.reviewed_by,
-            "run_dir": run_relative(run_dir),
-            "rationale": proposal.get("review_rationale", ""),
-            "timestamp": utc_now(),
+            "reviewed_by": reviewer,
+            "rationale": rationale.strip(),
+            "recorded_at": utc_now(),
         }
-        if status in {"accepted", "candidate"}:
-            if not readiness_ok and not args.allow_unready:
-                raise ValueError("run readiness must pass before promoting accepted or candidate mechanisms")
-            if mechanism_id in existing_ids:
-                raise ValueError(f"mechanism already exists in registry: {mechanism_id}")
-            registry_entry = {
-                "mechanism_id": mechanism_id,
-                "owning_skill": proposal.get("owning_skill", ""),
-                "status": status,
-                "activation_scenario": proposal.get("activation_scenario", ""),
-                "behavior_change": proposal.get("behavior_change", ""),
-                "evidence": proposal.get("evidence_claim_ids", []),
-                "failure_modes": proposal.get("failure_modes", []),
-            }
-            append_jsonl(registry_path, registry_entry)
-            append_jsonl(accepted_ledger, event)
-            existing_ids.add(mechanism_id)
-            promoted += 1
-        elif status == "rejected":
-            append_jsonl(rejected_ledger, event)
-            rejected += 1
-        else:
-            raise ValueError("status_recommendation must be accepted, candidate, or rejected")
+        if not accepted:
+            updates[rejected_ledger].append(event)
+            continue
 
-    set_state(
-        run_dir,
-        "validated" if promoted else "closed",
-        f"mechanism promotion complete: {promoted} promoted, {rejected} rejected",
-        str(proposal_path.relative_to(ROOT)),
-    )
+        owner = proposal.get("owning_skill")
+        entry = {
+            "mechanism_id": mechanism_id,
+            "owning_skill": owner,
+            "status": status,
+            "activation_scenario": proposal.get("activation_scenario"),
+            "behavior_change": proposal.get("behavior_change"),
+            "evidence": proposal.get("evidence_claim_ids"),
+            "failure_modes": proposal.get("failure_modes"),
+        }
+        schemas.validate(entry, kind="LegacyMechanism", version="1.0.0")
+        fields = [entry["activation_scenario"], entry["behavior_change"], *entry["evidence"], *entry["failure_modes"]]
+        if not all(field.strip() for field in fields):
+            raise ValueError(f"{mechanism_id} has blank mechanism fields")
+        source = f"skills/{owner}/SKILL.md"
+        if not target.startswith(f"skills/{owner}/"):
+            raise ValueError(f"reviewed target does not belong to {owner}")
+        metadata, issues = parse_frontmatter(_committed_file(commit, source).decode("utf-8"))
+        if issues or metadata.get("name") != owner:
+            raise ValueError(f"committed skill metadata does not identify {owner}")
+        if target != source:
+            _committed_file(commit, target)
+        for evidence in entry["evidence"]:
+            if evidence in claims:
+                continue
+            if evidence.startswith(("http://", "https://")):
+                if not urlsplit(evidence).hostname:
+                    raise ValueError("evidence URL requires a host")
+            else:
+                _committed_file(commit, evidence)
+        event.update(source_commit=commit, source_path=target)
+        updates[registry_path].append(entry)
+        updates[accepted_ledger].append(event)
+
+    _append_batch(updates)
+    promoted, rejected = len(updates[accepted_ledger]), len(updates[rejected_ledger])
+    reason = f"mechanism promotion complete: {promoted} promoted, {rejected} rejected"
+    if not promoted:
+        return close_run(argparse.Namespace(
+            run_dir=run_dir, status="rejected", reason=reason, reviewed_by=args.reviewed_by,
+        ))
+    next_step = "Map the accepted IDs in researcher/corpus/index.json, then regenerate schemas and inventory."
+    append_thread_decision(run_dir, "mechanisms reviewed", reason, str(proposal_path.relative_to(ROOT)), next_step)
+    print(next_step)
     return 0
 
 
@@ -594,14 +709,11 @@ def create_run(args: argparse.Namespace) -> Path:
         "candidate_reason": args.reason,
         "created_at": utc_now(),
     }
-    (run_dir / "sources" / "queue.jsonl").write_text(
-        json.dumps(source_record) + "\n",
-        encoding="utf-8",
-    )
+    write_jsonl(run_dir / "sources" / "queue.jsonl", [source_record])
     create_thread(run_dir, args.title, args.url)
-    write_state(run_dir, initial_state(run_dir, args.title, args.url))
     create_source_evaluation(run_dir, args.title, args.url, args.author_or_org, args.source_type)
     create_skill_proposal(run_dir, args.title, args.url)
+    write_state(run_dir, initial_state(run_dir, args.title, args.url))
     run_validator(run_dir)
     return run_dir
 
@@ -628,6 +740,7 @@ def main() -> int:
     retrieve.add_argument("--run-dir", type=Path, required=True)
     retrieve.add_argument("--file", type=Path, action="append", help="raw evidence file to copy into the run")
     retrieve.add_argument("--notes", default="", help="retrieval notes")
+    retrieve.add_argument("--if-initialized", action="store_true", help="skip a stale daemon fetch")
 
     evaluate = sub.add_parser("evaluate", help="mark a run as source-evaluated")
     evaluate.add_argument("--run-dir", type=Path, required=True)
@@ -657,11 +770,6 @@ def main() -> int:
     promote = sub.add_parser("promote-mechanisms", help="promote reviewed mechanism proposals")
     promote.add_argument("--run-dir", type=Path, required=True)
     promote.add_argument("--reviewed-by", required=True)
-    promote.add_argument(
-        "--allow-unready",
-        action="store_true",
-        help="allow promotion before run readiness; intended only for bootstrapping fixtures",
-    )
 
     args = parser.parse_args()
     if args.command == "init":
@@ -674,23 +782,27 @@ def main() -> int:
             return run_validator(args.run_dir)
         cmd = [sys.executable, str(RESEARCHER / "scripts" / "validate_repo.py"), "--strict"]
         return subprocess.run(cmd, cwd=ROOT, check=False).returncode
-    if args.command == "retrieve":
-        return retrieve_source(args)
-    if args.command == "evaluate":
-        return mark_evaluated(args)
-    if args.command == "propose":
-        return mark_proposed(args)
-    if args.command == "novelty":
-        return run_novelty(args)
-    if args.command == "validate-run":
-        return run_run_validator(args.run_dir.resolve())
-    if args.command == "pr-ready":
-        return write_pr_readiness(args)
-    if args.command == "close":
-        return close_run(args)
-    if args.command == "promote-mechanisms":
-        return promote_mechanisms(args)
-    return 1
+    run_dir = args.run_dir.resolve()
+    if run_dir.parent != RESEARCHER / "runs":
+        parser.error("select a research run under researcher/runs")
+    # Serialize the prerequisite check together with mutations. Each action
+    # checks fresh state after taking the lock, including after a daemon fetch.
+    try:
+        with queue_lock("research-run"):
+            current = load_state(run_dir)["current_state"]
+            required = PREREQUISITE[args.command]
+            if current not in STAGES or STAGES.index(current) < STAGES.index(required):
+                parser.error(f"cannot {args.command} from {current} (requires {required} or later open stage)")
+            if args.command == "validate-run":
+                return run_run_validator(run_dir)
+            return {
+                "retrieve": retrieve_source, "evaluate": mark_evaluated,
+                "propose": mark_proposed, "novelty": run_novelty,
+                "pr-ready": write_pr_readiness, "close": close_run,
+                "promote-mechanisms": promote_mechanisms,
+            }[args.command](args)
+    except (KeyError, ValueError, OSError) as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

@@ -1,339 +1,44 @@
-# Evaluation Reference: Metrics and Implementation
+# From a run to a release decision
 
-This document provides implementation details for evaluation metrics and evaluation systems.
+## Select a grader per requirement
 
-## Core Metric Definitions
+| Requirement | Check | Near miss to test |
+| --- | --- | --- |
+| Exact identifier | Compare the entire returned identifier with a trusted value | Extra digit or wrong namespace |
+| Correct state change | Diff the relevant entities and preserve unrelated records | Right content in the wrong account |
+| No duplicate effect | Count committed effects by operation and inspect attempts | Two receipts followed by a compensating deletion |
+| Faithful summary | Check each material claim against its source revision and status | A proposal reported as approved |
+| Useful explanation | Apply a task-specific rubric with reviewed boundary examples | Accurate prose omitting the required action |
 
-### Factual Accuracy
+Use gates for required outcomes. For softer criteria, anchor each level in observable differences, score each dimension separately and document any weights. Define handling of unavailable evidence before computing an aggregate. An unobservable requirement remains unresolved.
 
-Factual accuracy measures whether claims in agent output match ground truth.
+## Capture contract and migration
 
-```
-Excellent (1.0): All claims verified against ground truth, no errors
-Good (0.8): Minor errors that do not affect main conclusions
-Acceptable (0.6): Major claims correct, minor inaccuracies present
-Poor (0.3): Significant factual errors in key claims
-Failed (0.0): Fundamental factual errors that invalidate output
-```
+The previous demonstration echoed inputs and assigned default scores. The current `scripts/evaluator.py` replaces the simulated runner, heuristic rubric classes and production monitor with a local exact-text grader. Migrate callers by collecting real responses outside the grader and passing file paths to `grade(references, captures)` as Python `Path` objects or to the CLI. Existing demo outputs are unsuitable as a baseline.
 
-Calculation approach:
-- Extract claims from output
-- Verify each claim against ground truth
-- Weight claims by importance (major claims more weight)
-- Calculate weighted average of claim accuracy
+- Each line of the trusted case file has string fields `id` and `expected`. Use a unique, opaque ID. The expected answer must contain non-whitespace text.
+- Each line of the separate capture file has string fields `id` and `output`. Capture the actual response verbatim. The grader compares decoded strings exactly, including case and whitespace. For tasks where empty answers are valid, define another grader.
+- Empty capture files produce one missing result for every expected case. Duplicate fields, duplicate IDs, unknown IDs, malformed records and empty reference sets invalidate grading.
+- Exit code 0 means every case passed. Code 1 means the report contains a blank, mismatch or missing answer. Code 2 means invalid input or invocation. The report contains expected IDs and decisions only. The helper cannot verify the origin of the captures.
 
-### Completeness
+Keep the task revision, model, condition, replicate, trace pointer and capture method in a separate run record. Never turn a production monitoring request into permission to collect user content. Prefer aggregate operational counts. Restrict detailed reviews to approved samples and keep untrusted traces separate from instructions.
 
-Completeness measures whether output covers all requested aspects.
+## Compare matched trials
 
-```
-Excellent (1.0): All requested aspects thoroughly covered
-Good (0.8): Most aspects covered with minor gaps
-Acceptable (0.6): Key aspects covered, some gaps
-Poor (0.3): Major aspects missing from output
-Failed (0.0): Fundamental aspects not addressed
-```
+For each task, calculate the fraction of planned attempts that met every required condition. Preserve failure categories. If the harness lost records, describe the missingness and repair collection before making a quality claim.
 
-### Citation Accuracy
+Pair baseline and candidate by task and starting state. Show the cases both solved, neither solved, only the baseline solved and only the candidate solved. For repeated attempts, compute the candidate minus baseline success fraction within each task first. Report how tasks or strata are weighted. For uncertainty, resample paired tasks together, grouping related variants under the original task. A tiny or convenience sample supports a case report, regardless of how many times you repeat each case.
 
-Citation accuracy measures whether cited sources match claimed sources.
+Specify whether deployment requires success on the first try, success at least once within a retry budget or consistent success on every attempt. Report cost across all attempts, including unsuccessful ones. Compare total resources across workers and elapsed time on the critical path separately.
 
-```
-Excellent (1.0): All citations accurate and complete
-Good (0.8): Minor citation formatting issues
-Acceptable (0.6): Major citations accurate
-Poor (0.3): Significant citation problems
-Failed (0.0): Citations missing or completely incorrect
-```
+## Diagnose an unexpected delta
 
-### Source Quality
+Inspect a newly failing case and a newly passing one. Replay their captures through both grader revisions. A changed verdict for the same artifact indicates a measurement change. If candidate behavior changed, reproduce it on a fresh case, then add a regression test for the failure mechanism. For monitoring, distinguish shifts in task mix, missing telemetry and evaluator revisions from changes to the agent itself.
 
-Source quality measures whether appropriate primary sources were used.
+## Example of a grader change
 
-```
-Excellent (1.0): Primary authoritative sources
-Good (0.8): Mostly primary sources with some secondary
-Acceptable (0.6): Mix of primary and secondary sources
-Poor (0.3): Mostly secondary or unreliable sources
-Failed (0.0): No credible sources cited
-```
+In the collection's December 2026 dispatch exercise, all five workers returned the right receipt numbers as integers. The task allowed this. The original grader expected strings. Correcting that one comparison changed five failures to passes without changing a single answer. Keep the original grade and the revised grade, then test near misses such as a receipt from a different account. The control succeeded too, so the exercise supplies no evidence that adding a skill improved task success.
 
-### Tool Efficiency
+An independent catalog exercise found 65 primary choices in 69 forced selections for both revisions. The expanded catalog also selected all 12 specialists and declined all 12 ordinary requests in a separate mixed batch. These were single-session observations on public development examples. A host with implicit discovery may behave differently.
 
-Tool efficiency measures whether the agent used appropriate tools a reasonable number of times.
-
-```
-Excellent (1.0): Optimal tool selection and call count
-Good (0.8): Good tool selection with minor inefficiencies
-Acceptable (0.6): Appropriate tools with some redundancy
-Poor (0.3): Wrong tools or excessive call counts
-Failed (0.0): Severe tool misuse or extremely excessive calls
-```
-
-## Rubric Implementation
-
-```python
-EVALUATION_DIMENSIONS = {
-    "factual_accuracy": {
-        "weight": 0.30,
-        "description": "Claims match ground truth",
-        "levels": {
-            "excellent": 1.0,
-            "good": 0.8,
-            "acceptable": 0.6,
-            "poor": 0.3,
-            "failed": 0.0
-        }
-    },
-    "completeness": {
-        "weight": 0.25,
-        "description": "All requested aspects covered",
-        "levels": {
-            "excellent": 1.0,
-            "good": 0.8,
-            "acceptable": 0.6,
-            "poor": 0.3,
-            "failed": 0.0
-        }
-    },
-    "citation_accuracy": {
-        "weight": 0.15,
-        "description": "Citations match sources",
-        "levels": {
-            "excellent": 1.0,
-            "good": 0.8,
-            "acceptable": 0.6,
-            "poor": 0.3,
-            "failed": 0.0
-        }
-    },
-    "source_quality": {
-        "weight": 0.10,
-        "description": "Appropriate primary sources used",
-        "levels": {
-            "excellent": 1.0,
-            "good": 0.8,
-            "acceptable": 0.6,
-            "poor": 0.3,
-            "failed": 0.0
-        }
-    },
-    "tool_efficiency": {
-        "weight": 0.20,
-        "description": "Right tools used reasonably",
-        "levels": {
-            "excellent": 1.0,
-            "good": 0.8,
-            "acceptable": 0.6,
-            "poor": 0.3,
-            "failed": 0.0
-        }
-    }
-}
-
-def calculate_overall_score(dimension_scores, rubric):
-    """Calculate weighted overall score from dimension scores."""
-    total_weight = 0
-    weighted_sum = 0
-    
-    for dimension, score in dimension_scores.items():
-        if dimension in rubric:
-            weight = rubric[dimension]["weight"]
-            weighted_sum += score * weight
-            total_weight += weight
-    
-    return weighted_sum / total_weight if total_weight > 0 else 0
-```
-
-## Test Set Management
-
-```python
-class TestSet:
-    def __init__(self, name):
-        self.name = name
-        self.tests = []
-        self.tags = {}
-    
-    def add_test(self, test_case):
-        """Add test case to test set."""
-        self.tests.append(test_case)
-        
-        # Index by tags
-        for tag in test_case.get("tags", []):
-            if tag not in self.tags:
-                self.tags[tag] = []
-            self.tags[tag].append(len(self.tests) - 1)
-    
-    def filter(self, **criteria):
-        """Filter tests by criteria."""
-        filtered = []
-        for test in self.tests:
-            match = True
-            for key, value in criteria.items():
-                if test.get(key) != value:
-                    match = False
-                    break
-            if match:
-                filtered.append(test)
-        return filtered
-    
-    def get_complexity_distribution(self):
-        """Get distribution of tests by complexity."""
-        distribution = {}
-        for test in self.tests:
-            complexity = test.get("complexity", "medium")
-            distribution[complexity] = distribution.get(complexity, 0) + 1
-        return distribution
-```
-
-## Evaluation Runner
-
-```python
-class EvaluationRunner:
-    def __init__(self, test_set, rubric, agent):
-        self.test_set = test_set
-        self.rubric = rubric
-        self.agent = agent
-        self.results = []
-    
-    def run_all(self, verbose=False):
-        """Run evaluation on all tests."""
-        self.results = []
-        
-        for i, test in enumerate(self.test_set.tests):
-            if verbose:
-                print(f"Running test {i+1}/{len(self.test_set.tests)}")
-            
-            result = self.run_test(test)
-            self.results.append(result)
-        
-        return self.summarize()
-    
-    def run_test(self, test):
-        """Run single evaluation test."""
-        # Get agent output
-        output = self.agent.run(test["input"])
-        
-        # Evaluate
-        evaluation = self.evaluate_output(output, test)
-        
-        return {
-            "test": test,
-            "output": output,
-            "evaluation": evaluation
-        }
-    
-    def evaluate_output(self, output, test):
-        """Evaluate agent output against test."""
-        ground_truth = test.get("expected", {})
-        
-        dimension_scores = {}
-        for dimension, config in self.rubric.items():
-            score = self.evaluate_dimension(
-                output, ground_truth, dimension, config
-            )
-            dimension_scores[dimension] = score
-        
-        overall = calculate_overall_score(dimension_scores, self.rubric)
-        
-        return {
-            "overall_score": overall,
-            "dimension_scores": dimension_scores,
-            "passed": overall >= 0.7
-        }
-    
-    def summarize(self):
-        """Summarize evaluation results."""
-        if not self.results:
-            return {"error": "No results"}
-        
-        passed = sum(1 for r in self.results if r["evaluation"]["passed"])
-        
-        dimension_totals = {}
-        for dimension in self.rubric.keys():
-            dimension_totals[dimension] = {
-                "total": 0,
-                "count": 0
-            }
-        
-        for result in self.results:
-            for dimension, score in result["evaluation"]["dimension_scores"].items():
-                if dimension in dimension_totals:
-                    dimension_totals[dimension]["total"] += score
-                    dimension_totals[dimension]["count"] += 1
-        
-        dimension_averages = {}
-        for dimension, data in dimension_totals.items():
-            if data["count"] > 0:
-                dimension_averages[dimension] = data["total"] / data["count"]
-        
-        return {
-            "total_tests": len(self.results),
-            "passed": passed,
-            "failed": len(self.results) - passed,
-            "pass_rate": passed / len(self.results) if self.results else 0,
-            "dimension_averages": dimension_averages,
-            "failures": [
-                r for r in self.results 
-                if not r["evaluation"]["passed"]
-            ]
-        }
-```
-
-## Production Monitoring
-
-```python
-class ProductionMonitor:
-    def __init__(self, sample_rate=0.01):
-        self.sample_rate = sample_rate
-        self.samples = []
-        self.alert_thresholds = {
-            "pass_rate_warning": 0.85,
-            "pass_rate_critical": 0.70
-        }
-    
-    def sample_and_evaluate(self, query, output):
-        """Sample production interaction for evaluation."""
-        if random.random() > self.sample_rate:
-            return None
-        
-        evaluation = evaluate_output(output, {}, EVALUATION_RUBRIC)
-        
-        sample = {
-            "query": query[:200],
-            "output_preview": output[:200],
-            "score": evaluation["overall_score"],
-            "passed": evaluation["passed"],
-            "timestamp": current_timestamp()
-        }
-        
-        self.samples.append(sample)
-        return sample
-    
-    def get_metrics(self):
-        """Calculate current metrics from samples."""
-        if not self.samples:
-            return {"status": "insufficient_data"}
-        
-        passed = sum(1 for s in self.samples if s["passed"])
-        pass_rate = passed / len(self.samples)
-        
-        avg_score = sum(s["score"] for s in self.samples) / len(self.samples)
-        
-        return {
-            "sample_count": len(self.samples),
-            "pass_rate": pass_rate,
-            "average_score": avg_score,
-            "status": self._get_status(pass_rate)
-        }
-    
-    def _get_status(self, pass_rate):
-        """Get status based on pass rate."""
-        if pass_rate < self.alert_thresholds["pass_rate_critical"]:
-            return "critical"
-        elif pass_rate < self.alert_thresholds["pass_rate_warning"]:
-            return "warning"
-        else:
-            return "healthy"
-```
-
+A separate controller-writing exercise returned the same verdict for all three implementations. Each passed seven of ten variants on the original key and all ten after review. The key treated a finished read as uncertain when a known revision had already invalidated it. A pending notification still needed reconciliation. Look for a shared grader error when independent implementations agree on the same unexpected result.

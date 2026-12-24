@@ -12,7 +12,7 @@
 
 ## Mechanism
 
-Describe the implementable mechanism in 3-6 sentences. Include what changes in an agent's behavior, what context or harness surface is affected, and what evidence supports it.
+Name the failing action and the evidence for changing it. Identify what the worker should do differently and what the host must enforce.
 
 ## Skill Target
 
@@ -51,7 +51,8 @@ changes:
 ## Quality Checks
 
 - [ ] Fits an existing activation scenario or justifies a new one.
-- [ ] Adds an operating rule, workflow, artifact, gotcha, or reference.
+- [ ] Separates the discovery cue from the action taken after selection.
+- [ ] Includes a request, the expected artifact, a plausible wrong result and a changed input that should reverse or qualify the decision.
 - [ ] Records novelty-check verdict and top mechanism overlaps.
 - [ ] Avoids duplicating existing skill guidance or accepted mechanisms.
 - [ ] Keeps `SKILL.md` under 500 lines.

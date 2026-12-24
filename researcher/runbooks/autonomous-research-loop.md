@@ -27,8 +27,8 @@ Repeat until source queue is empty or the human stops the run:
 10. If multiple drafts compete, apply `../rubrics/pairwise-skill-revision.md` and run `compare_skill_revisions.py`.
 11. If the proposal passes, prepare repo changes in normal repo structure.
 12. Run deterministic repo and run-readiness validation and record results.
-13. Prepare PR summary and test plan, but do not merge.
-14. Close the run with `accepted`, `rejected`, `reference-only`, or `abandoned` rationale.
+13. Record the local summary, test plan and risks with `pr-ready`. Follow the [release checks](pr-readiness.md), including human review and the separately authorized source commit before promoting any accepted mechanism.
+14. Record a reason when closing the run as `accepted`, `rejected`, `reference-only` or `abandoned`. Acceptance requires PR readiness and a named reviewer.
 
 ## Novelty And Refresh Rules
 
@@ -38,7 +38,7 @@ Repeat until source queue is empty or the human stops the run:
 - Preserve rejected ideas so future agents do not rediscover the same failed path.
 - Require a pruning pass when a proposal adds multiple rules or concepts. Remove any piece that does not change behavior.
 - Store raw source exports under the run's `sources/evidence/raw/` directory, never at the repository root.
-- Promote accepted or candidate mechanisms only through `research_loop.py promote-mechanisms` after run readiness and recorded human review.
+- Keep undecided candidates in the run. Record reviewed decisions through [mechanism promotion](../mechanisms/README.md), then map accepted IDs to their owning skill before regenerating the inventory.
 
 ## Failure Handling
 
@@ -61,7 +61,7 @@ Agents may prepare PRs only after:
 4. The PR body includes unresolved risks.
 5. The PR states that merge requires human approval.
 
-The user rule remains binding: do not push anything to GitHub without explicit approval.
+Branches, commits, PRs, pushes and merges each require explicit approval.
 
 ## Handover
 

@@ -1,3 +1,5 @@
+> Historical proposal. The current [authoring guide](../CONTRIBUTING.md) places selection cues in the description. Use the [proposal form](templates/skill-proposal.md) for new work.
+
 # The Infinite Software Crisis – Jake Nations, Netflix
 
 **Evaluation ID:** `a7f3c8e1-4b2d-4f9a-8c1e-3d5f7a9b2c4e`
