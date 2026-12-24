@@ -1,5 +1,5 @@
 (function () {
-  const INSTALL_REF = "47902b0bbffdb229992c543038aa57578eedfb5f";
+  const INSTALL_REF = "8a523cb4747688115a8a128c80271fb1fa8b0074";
   const REPOSITORY = "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering.git";
   const INSTALL_COMMAND = [
     'dest=".cursor/skills/long-horizon-prompting"',
