@@ -34,7 +34,7 @@ Before dropping the original, verify the reader can retrieve those bytes after p
 
 ## Resume a run after interruption
 
-Keep the coordinator's plan separate from worker evidence. For a research run, maintain a short `THREAD.md` with the objective, latest verified decision, evidence locations and open question. Store the source queue, evaluations, proposals, reports and append-only event log separately. Use a single writer or lock the entire read, change and publish sequence. Atomic replacement alone can lose a concurrent edit.
+Keep the coordinator's plan separate from worker evidence. When requirements span multiple sessions or compactions, anchor workers to a [versioned persistent spec](references/persistent-spec-anchoring.md) and check its revision before resuming. For a research run, maintain a short `THREAD.md` with the objective, latest verified decision, evidence locations and open question. Store the source queue, evaluations, proposals, reports and append-only event log separately. Use a single writer or lock the entire read, change and publish sequence. Atomic replacement alone can lose a concurrent edit.
 
 [Reconcile the plan with published outputs](references/implementation-patterns.md#resume-a-partial-handoff) before assigning a replacement worker. The result may have arrived just before the acknowledgement was lost. Check the attempt, input revision and actual capture. The example above records a complete log of a failed test. The coordinator can accept the artifact while leaving the test failure open.
 
